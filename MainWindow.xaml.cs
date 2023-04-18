@@ -19,12 +19,13 @@ namespace ReImagine
         public static int MaksIteracji = 10;
         public static double PorcentowaSkalaRysowania = 100;//skala mniejsza niż 1 spowoduje zmniejszenie rozdzielczości renderu
         public static bool JuliaMode = true;
+        public static int WybranyWzór = 0;
     }
     
     public partial class MainWindow : Window//code behind dla okna
     {
         public MainWindow() => InitializeComponent();//inicjalizacja okna
-        public FractalSet OstatniFraktal;
+        public SetCalculations OstatniFraktal;
         
 
 
@@ -51,8 +52,7 @@ namespace ReImagine
                 var tempSize = GetCanvasSize();
                 double tempRes = Min(LastHope.PorcentowaSkalaRysowania, procentowaSkalaTymczasowa) / 100d;
                 LastHope.RozmiarFizyczny.max = tempSize;
-                Point FormatObrazu = Draw.Ratio(LastHope.RozmiarFizyczny.min - LastHope.RozmiarFizyczny.max);
-
+                Point FormatObrazu = Conv.Ratio(LastHope.RozmiarFizyczny.min - LastHope.RozmiarFizyczny.max);
                 OstatniFraktal = new(
                     (int)(tempSize.x * tempRes),
                     (int)(tempSize.y * tempRes),
@@ -77,25 +77,30 @@ namespace ReImagine
             ResXYNumber.Text = LastHope.PorcentowaSkalaRysowania.ToString();
             DepthNumber.Text = LastHope.MaksIteracji.ToString();
             LastHope.RozmiarFizyczny = new(new(0, 0), GetCanvasSize());//ustalenie wymiarów obiektu do rysowania
-            SelectPredefined.ItemsSource = SetsExamples.ListaRównań;
+            foreach (var item in SetsExamples.ListaRównań) { SelectPredefined.Items.Add(item.Nazwa); }
+            SelectPredefined.SelectedIndex = 0;
             UpdateCanvas();
         }
 
         private void DrawWindow_MouseWheel(object sender, MouseWheelEventArgs e)
         {//przybliżanie/oddalanie przy użyciu kółka myszy
 
-            double scale = e.Delta > 0 ? 1.1 : 0.9;
+            double scale = e.Delta > 0 ? 2 : 0.5;
+            Point tempMin = LastHope.RozmiarLogiczny.min;
+            Point tempMax = LastHope.RozmiarLogiczny.max;
+            Point mousePos = LastHope.PozLogicznaMyszki;
 
-            var tempMin = LastHope.RozmiarLogiczny.min;
-            var tempMax = LastHope.RozmiarLogiczny.max;
-            var mousePos = LastHope.PozLogicznaMyszki;
+            tempMin -= mousePos;
+            tempMax -= mousePos;
 
-            Point StaryRozmiar = tempMax - tempMin;
-            Point NowyRozmiar = StaryRozmiar * scale;
-            Point Róźnica = NowyRozmiar - StaryRozmiar;
+            tempMin /= scale;
+            tempMax /= scale;
 
-            LastHope.RozmiarLogiczny.min = tempMin - (Róźnica / 2) + (((mousePos - tempMin) / NowyRozmiar) * Róźnica);
-            LastHope.RozmiarLogiczny.max = tempMax - (Róźnica / 2) + (((mousePos - tempMax) / NowyRozmiar) * Róźnica);
+            tempMin += mousePos;
+            tempMax += mousePos;
+
+            LastHope.RozmiarLogiczny.min = tempMin;
+            LastHope.RozmiarLogiczny.max = tempMax;
 
             UpdateCanvas();
         }
@@ -174,7 +179,9 @@ namespace ReImagine
 
         private void SelectPredefined_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
-
+            var temp = e.Source as ComboBox;
+            if(temp is not null) LastHope.WybranyWzór = temp.SelectedIndex;
+            UpdateCanvas();
         }
     }
 }

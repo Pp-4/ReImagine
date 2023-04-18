@@ -2,7 +2,7 @@
 
 namespace ReImagine
 {
-    public class FractalSet
+    public class SetCalculations
     {
         public Point min = new(-2, -2), max = new(2, 2);
         public ComplexNumber C = new(0, 0);
@@ -11,7 +11,7 @@ namespace ReImagine
         Point[,] PointMatrix;           //stores iterated coordinates
         public double[,] DepthMatrix;      //stores escape depth for each point <-this is important part that you want to do display after calling iteration function
         public int CurrentDepth = 0;
-        public FractalSet(int ResolutionX, int ResolutionY, ComplexNumber? C = null, Point? min = null, Point? max = null)
+        public SetCalculations(int ResolutionX, int ResolutionY, ComplexNumber? C = null, Point? min = null, Point? max = null)
         {
             if (C is not null) this.C = C;
             if (max is not null) this.max = max;
@@ -48,7 +48,7 @@ namespace ReImagine
             }
             return -1;
         }
-        static ComplexNumber NextPoint(ComplexNumber z, ComplexNumber c) => SetsExamples.ListaRównań[0].Equation(z,c,null);
+        static ComplexNumber NextPoint(ComplexNumber z, ComplexNumber c) => SetsExamples.ListaRównań[LastHope.WybranyWzór].Equation(z,c,null);
         //oblicza kolejną pozycję punktu używając predefiniowanego wzoru
 
         static bool FinalCheck(ComplexNumber z) => (z.Re*z.Re+z.Im*z.Im) > 4;

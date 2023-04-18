@@ -26,7 +26,7 @@ namespace ReImagine
         }
         public static List<ZbiórZespolony> ListaRównań = new List<ZbiórZespolony> {
             new ZbiórZespolony("Mandelbrott", new(0, 0),new(-2,-2),new(2,2), (ComplexNumber Z,ComplexNumber C,ComplexNumber? P) => Z * Z + C,                                       "Zbiór Mandelbrotta"),
-            new ZbiórZespolony("Mandelbrott", new(0, 0),new(-2,-2),new(2,2), (ComplexNumber Z,ComplexNumber C,ComplexNumber? P) => Math.Pow(Math.Abs(Z.Re) + Math.Abs(Z.Im), 2) + C,"Płonący statek"),
+            new ZbiórZespolony("Burning Ship", new(0, 0),new(-2,-2),new(2,2), (ComplexNumber Z,ComplexNumber C,ComplexNumber? P) => Math.Pow(Math.Abs(Z.Re) + Math.Abs(Z.Im), 2) + C,"Płonący statek"),
             new ZbiórZespolony("Multibrot3",  new(0, 0),new(-2,-2),new(2,2), (ComplexNumber Z,ComplexNumber C,ComplexNumber? P) => Z * Z * Z + C,                                   "brak opisu"),
             new ZbiórZespolony("Phoenix",     new(0, 0),new(-2,-2),new(2,2), (ComplexNumber Z,ComplexNumber C,ComplexNumber? P) => Z * Z + C + P * Z,                               "paulbourke.net/fractals/phoenix_julia/"),
             new ZbiórZespolony("Tricorn",     new(0, 0),new(-2,-2),new(2,2), (ComplexNumber Z,ComplexNumber C,ComplexNumber? P) => (Z * Z + C).Conjugate(),                         "insiders.intel.com/projects/fractal-tricorn-mandel-brot")

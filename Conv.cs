@@ -25,5 +25,20 @@ namespace ReImagine
             );
         public static int StrToInt(string a) => int.TryParse(a, out int b) ? b : -1;
         //try convert string to number , return -1 if fail
+        public static Point Ratio(Point a)
+        {
+            //returns screen ratio , useful for keeping 1:1 ratio of image
+            Point output = new(1, 1);
+            if (a.x < a.y)
+            {
+                output.x = a.x / a.y;
+            }
+            else
+            {
+                output.y = a.y / a.x;
+            }
+            return output;
+        }
+
     }
 }

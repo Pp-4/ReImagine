@@ -107,22 +107,6 @@ namespace ReImagine
             }
             return output;
         }
-    
-    
-    public static Point Ratio(Point a)
-        {
-            //returns screen ratio , useful for keeping 1:1 ratio of fractal image
-            Point output = new (1, 1);
-            if (a.x < a.y)
-            {
-                output.x = a.x / a.y;
-            }
-            else
-            {
-                output.y = a.y / a.x;
-            }
-            return output;
-        }
 
     }
 }
