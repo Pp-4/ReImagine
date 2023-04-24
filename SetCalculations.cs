@@ -29,11 +29,11 @@ namespace ReImagine
             {
                 for (int j = 0; j < y; j++)
                 {
-                    DepthMatrix[i, j] = IterationHelp(new(PointMatrix[i, j]), iterations);
+                    DepthMatrix[i, j] = IterationHelp(iterations, new(PointMatrix[i, j]),new(0,0));
                 }
             }
         }
-        int IterationHelp(ComplexNumber Z, int iterations)
+        int IterationHelp(int iterations, ComplexNumber Z, ComplexNumber? P = null)
         {   //zwróć liczbę iteracji, po których punkt ucieka poza wyznaczony okrąg
             //jeżeli po wyznaczonej liczbie iteracji punkt nie uciekł zwróć -1
             if (!juliaMode)
@@ -48,7 +48,7 @@ namespace ReImagine
             }
             return -1;
         }
-        static ComplexNumber NextPoint(ComplexNumber z, ComplexNumber c) => SetsExamples.ListaRównań[LastHope.WybranyWzór].Equation(z,c,null);
+        static ComplexNumber NextPoint(ComplexNumber z, ComplexNumber c,ComplexNumber? p = null) => SetsExamples.ListaRównań[LastHope.WybranyWzór].Equation(z,c,p);
         //oblicza kolejną pozycję punktu używając predefiniowanego wzoru
 
         static bool FinalCheck(ComplexNumber z) => (z.Re*z.Re+z.Im*z.Im) > 4;

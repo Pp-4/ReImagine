@@ -11,29 +11,27 @@
         <StackPanel Margin="25,25,0,25" Orientation="Vertical" HorizontalAlignment="Left" Cursor="">
             <StackPanel x:Name="górny_panel"       HorizontalAlignment="Left" Margin="0,0,0,0" Orientation="Horizontal" VerticalAlignment="Top">
                 <StackPanel x:Name="lewa_kolumna"  HorizontalAlignment="Left" Margin="0,0,0,0"  Orientation="Vertical"  VerticalAlignment="Top">
-                    <Label Content="Mouse Re"      HorizontalAlignment="Left" Margin="0,00,0,0" VerticalAlignment="Top" FontSize="15" Width="85" Height="30"/>
-                    <Label Content="Mouse Im"      HorizontalAlignment="Left" Margin="0,10,0,0" VerticalAlignment="Top" FontSize="15" Width="85" Height="30"/>
                     <Label Content="Calc Depth"    HorizontalAlignment="Left" Margin="0,10,0,0" VerticalAlignment="Top" FontSize="15" Width="85" Height="30"/>
                     <Label Content="Resolution"    HorizontalAlignment="Left" Margin="0,10,0,0" VerticalAlignment="Top" FontSize="15" Width="85" Height="30"/>
+                    <Label Content="Temp Res"      HorizontalAlignment="Left" Margin="0,10,0,0" VerticalAlignment="Top" FontSize="15" Width="85" Height="30"/>
                     <Label Content="Julia Mode"    HorizontalAlignment="Left" Margin="0,10,0,0" VerticalAlignment="Top" FontSize="15" Width="85" Height="30"/>
                 </StackPanel>
                 <StackPanel x:Name="prawa_kolumna" HorizontalAlignment="Left" Margin="0,0,0,0"  VerticalAlignment="Top" Orientation="Vertical">
-                    <TextBlock x:Name="tbMouse_X"  HorizontalAlignment="Left" Margin="0,0,0,0"  VerticalAlignment="Top" TextWrapping="Wrap" FontSize="15" Background="White" Width="75" Height="30" Text="Re"/>
-                    <TextBlock x:Name="tbMouse_Y"  HorizontalAlignment="Left" Margin="0,10,0,0" VerticalAlignment="Top" TextWrapping="Wrap" FontSize="15" Background="White" Width="75" Height="30" Text="Im"/>
-                    <TextBox x:Name="DepthNumber"  HorizontalAlignment="Left" Margin="0,10,0,0" VerticalAlignment="Top" TextWrapping="Wrap" FontSize="15" Background="White" Width="45" Height="30" Text="10"  Cursor="SizeNS" TextChanged="TextBox_TextChanged"  PreviewMouseWheel="TextBox_PreviewMouseWheel"/>
+                   <TextBox x:Name="DepthNumber"  HorizontalAlignment="Left" Margin="0,10,0,0" VerticalAlignment="Top" TextWrapping="Wrap" FontSize="15" Background="White" Width="45" Height="30" Text="10"  Cursor="SizeNS" TextChanged="TextBox_TextChanged"  PreviewMouseWheel="TextBox_PreviewMouseWheel"/>
                     <TextBox x:Name="ResXYNumber"  HorizontalAlignment="Left" Margin="0,10,0,0" VerticalAlignment="Top" TextWrapping="Wrap" FontSize="15" Background="White" Width="45" Height="30" Text="100" Cursor="SizeNS" TextChanged="TextBox_TextChanged"  PreviewMouseWheel="TextBox_PreviewMouseWheel"/>
+                    <CheckBox x:Name="TempRes"     HorizontalAlignment="Left" Margin="0,18,0,9" VerticalAlignment="Top" IsChecked="True" Click="TempRes_Click"/>
                     <CheckBox x:Name="JuliaMode"   HorizontalAlignment="Left" Margin="0,18,0,0" VerticalAlignment="Top" IsChecked="True" Click="JuliaMode_Checked"/>
                 </StackPanel>
             </StackPanel>
-            <StackPanel Orientation="Horizontal">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Top">
                 <Button Content="Reset"  HorizontalAlignment="Left" Margin="0,10,0,0" VerticalAlignment="Top" Width="90" Height="25" Click="Reset"/>
                 <Button Content="Redraw" HorizontalAlignment="Left" Margin="0,10,0,0" VerticalAlignment="Top" Width="90" Height="25" Click="Redraw"/>
             </StackPanel>
-            <StackPanel Height="200">
-                <ComboBox IsReadOnly="True" x:Name="SelectPredefined" SelectionChanged="SelectPredefined_SelectionChanged">
+            <DockPanel VerticalAlignment="Bottom" UseLayoutRounding="False" MinHeight="500">
+                <ComboBox  x:Name="SelectPredefined" IsReadOnly="True" SelectionChanged="SelectPredefined_SelectionChanged" DockPanel.Dock="Top">
                 </ComboBox>
-                <TextBlock x:Name="InfoBox" TextWrapping="Wrap" Text="IO" FontSize="15" Background="White" Width="160" Height="64" VerticalAlignment="Bottom"/>
-            </StackPanel>
+                <TextBlock x:Name="InfoBox" TextWrapping="Wrap" Text="IO" FontSize="10" Background="White" Width="160" HorizontalAlignment="Left" DockPanel.Dock="Bottom" Margin="0,0,0,10" />
+            </DockPanel>
         </StackPanel>
         <Canvas x:Name="DrawWindow" Margin="210,25,25,25" Panel.ZIndex="1" UseLayoutRounding="True" Background="White" MouseMove="DrawWindow_MouseMove" MouseWheel="DrawWindow_MouseWheel" SizeChanged="DrawWindow_SizeChanged"/>
         <Image x:Name="Img1"        Margin="210,25,25,25" Panel.ZIndex="3" VerticalAlignment="Center" Stretch="Fill" IsHitTestVisible="False" />

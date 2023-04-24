@@ -7,62 +7,68 @@ using System.Windows.Input;
 using static System.Math;
 using System.Data;
 using System.Windows.Media.Media3D;
+using System.Collections.Generic;
 
 namespace ReImagine
 {
     public class LastHope
     {
-        public static Point PozFizycznaMyszki = new(0, 0), PozLogicznaMyszki = new(0, 0);
+        public static Point PozFizycznaMyszki = new(0, 0);
+        public static List<(Point, bool)> PozLogicznaMyszki = new List<(Point, bool)> { (new(0, 0), false), (new(0, 0), false) };
+        //lista kolejnych pozycji logicznych myszki, zaczynając od najnowszej
+
         public static ComplexNumber C = new(0.3305, -0.041);
-        public static Range<Point> RozmiarFizyczny = new(new(0, 0), new(100, 100));//wymiary okna fizycznego w px
-        public static Range<Point> RozmiarLogiczny = new(new(-2, -2), new(2, 2));//wymiary okna logicznego , domyślnie od -2re,-2im do 2re,2im
-        public static int MaksIteracji = 10;
-        public static double PorcentowaSkalaRysowania = 100;//skala mniejsza niż 1 spowoduje zmniejszenie rozdzielczości renderu
-        public static bool JuliaMode = true;
+        public static Range<Point> RozmiarFizyczny = new(new(0, 0), new(100, 100));//wymiary w którym odbywa się rysowanie wyrażone w px
+        public static Range<Point> Kamera = new(new(-2, -2), new(2, 2));//obszar kamery , wyrażony jako para punktów : min(x,y) i max(x,y)
+        public static int MaksIteracji = 20;
+        public static double SkalaRysowania = 100;//skala mniejsza niż 100 spowoduje zmniejszenie rozdzielczości
+        public static bool JuliaMode = false;
         public static int WybranyWzór = 0;
+        public static List<string> Informacje = new List<string> (new string[10]);
     }
-    
+
     public partial class MainWindow : Window//code behind dla okna
     {
         public MainWindow() => InitializeComponent();//inicjalizacja okna
         public SetCalculations OstatniFraktal;
-        
 
 
-        public Point GetCanvasSize()
-        {
-            Point temp;
-            try
-            {
-                if (DrawWindow is not null) temp = new(DrawWindow.ActualWidth, DrawWindow.ActualHeight);
-                else temp = new(0, 0);
-            }
-            catch (Exception ex)
-            {
-                InfoBox.Text = $"{ex.Message}\n";
-                temp = new(0, 0);
-            }
-            return temp;
-        } //return current size of canvas
+        private void Window_Loaded(object sender, RoutedEventArgs e)
+        {   //ustalenie zawartości okna po jego zbudowaniu
+            LastHope.RozmiarFizyczny = new(new(0, 0), GetCanvasSize());//ustalenie wymiarów obiektu do rysowania
 
-        public bool UpdateCanvas(double procentowaSkalaTymczasowa = 100)//aktualizacja obrazu
+            ResXYNumber.Text = LastHope.SkalaRysowania.ToString();
+            DepthNumber.Text = LastHope.MaksIteracji.ToString();
+            JuliaMode.IsChecked = LastHope.JuliaMode;
+            TempRes.IsChecked = false;
+            foreach (var item in SetsExamples.ListaRównań) { SelectPredefined.Items.Add(item.Nazwa); }
+            SelectPredefined.SelectedIndex = 0;
+
+            UpdateCanvas();
+        }
+
+        public bool UpdateCanvas(double lokalnaSkalaRysowania = 100)//aktualizacja obrazu
         {
             try
             {
                 var tempSize = GetCanvasSize();
-                double tempRes = Min(LastHope.PorcentowaSkalaRysowania, procentowaSkalaTymczasowa) / 100d;
+                double tempRes;
+                if (TempRes is not null && TempRes.IsChecked == true) tempRes = Min(LastHope.SkalaRysowania, lokalnaSkalaRysowania) / 100d;
+                else tempRes = LastHope.SkalaRysowania / 100d;
                 LastHope.RozmiarFizyczny.max = tempSize;
+
                 Point FormatObrazu = Conv.Ratio(LastHope.RozmiarFizyczny.min - LastHope.RozmiarFizyczny.max);
+
+                UpdateTextBox(0, $" ratio: {FormatObrazu}");
                 OstatniFraktal = new(
                     (int)(tempSize.x * tempRes),
                     (int)(tempSize.y * tempRes),
                     LastHope.C,
-                    LastHope.RozmiarLogiczny.min*FormatObrazu,
-                    LastHope.RozmiarLogiczny.max*FormatObrazu);
+                    LastHope.Kamera.min * FormatObrazu,
+                    LastHope.Kamera.max * FormatObrazu);
 
                 OstatniFraktal.juliaMode = LastHope.JuliaMode;
                 OstatniFraktal.Iteration(LastHope.MaksIteracji);
-
 
                 Img1.Source = Draw.DrawImage(Draw.ColorMap(OstatniFraktal.DepthMatrix));
             }
@@ -72,71 +78,56 @@ namespace ReImagine
             }
             return true;
         }
-        private void Window_Loaded(object sender, RoutedEventArgs e)
-        {   //ustalenie zawartości okna po jego zbudowaniux
-            ResXYNumber.Text = LastHope.PorcentowaSkalaRysowania.ToString();
-            DepthNumber.Text = LastHope.MaksIteracji.ToString();
-            LastHope.RozmiarFizyczny = new(new(0, 0), GetCanvasSize());//ustalenie wymiarów obiektu do rysowania
-            foreach (var item in SetsExamples.ListaRównań) { SelectPredefined.Items.Add(item.Nazwa); }
-            SelectPredefined.SelectedIndex = 0;
-            UpdateCanvas();
+        public void UpdateTextBox(int pozycja, string tekst, bool updateNow = true) {
+            //pozycja określa kolejność wiadomości
+            //tekst zawiera wiadomość do wypisania
+            //updateNow określa czy TextBox ma zostać od razu nadpisany
+            LastHope.Informacje[pozycja] = tekst;
+            if (updateNow)
+            {
+                string output = "";
+                foreach (string info in LastHope.Informacje) output += info + "\n";
+                InfoBox.Text = output;
+            }
         }
-
         private void DrawWindow_MouseWheel(object sender, MouseWheelEventArgs e)
         {//przybliżanie/oddalanie przy użyciu kółka myszy
-
             double scale = e.Delta > 0 ? 2 : 0.5;
-            Point tempMin = LastHope.RozmiarLogiczny.min;
-            Point tempMax = LastHope.RozmiarLogiczny.max;
-            Point mousePos = LastHope.PozLogicznaMyszki;
-
-            tempMin -= mousePos;
-            tempMax -= mousePos;
-
-            tempMin /= scale;
-            tempMax /= scale;
-
-            tempMin += mousePos;
-            tempMax += mousePos;
-
-            LastHope.RozmiarLogiczny.min = tempMin;
-            LastHope.RozmiarLogiczny.max = tempMax;
-
+            LastHope.Kamera = AffineTransformations.Zoom(scale, LastHope.Kamera, LastHope.PozLogicznaMyszki[0].Item1);
             UpdateCanvas();
         }
 
         private void DrawWindow_MouseMove(object sender, MouseEventArgs e) //do stuff while mouse moves over canvas
         {
+            bool PPM = e.RightButton == MouseButtonState.Pressed;
+            bool LPM = e.LeftButton == MouseButtonState.Pressed;
+
             LastHope.PozFizycznaMyszki = (Point)Mouse.GetPosition(DrawWindow); //pozycja myszki względem obiektu rysującego
-            LastHope.PozLogicznaMyszki = Conv.PositionMap(
-                LastHope.PozFizycznaMyszki,
-                LastHope.RozmiarFizyczny.min,
-                LastHope.RozmiarFizyczny.max,
-                LastHope.RozmiarLogiczny.min,
-                LastHope.RozmiarLogiczny.max);//zamiana pozycji myszki z systemu fizycznego na logiczny
+            LastHope.PozLogicznaMyszki[1] = LastHope.PozLogicznaMyszki[0];
+            LastHope.PozLogicznaMyszki[0] = (Conv.PositionMap(  LastHope.PozFizycznaMyszki,
+                                                                LastHope.RozmiarFizyczny.min,
+                                                                LastHope.RozmiarFizyczny.max,
+                                                                LastHope.Kamera.min,
+                                                                LastHope.Kamera.max),
+                                                             LPM);//zamiana pozycji myszki z systemu fizycznego na logiczny
+            var (poz1, press1) = LastHope.PozLogicznaMyszki[0];
+            var (poz2, press2) = LastHope.PozLogicznaMyszki[1];
 
-            tbMouse_X.Text = LastHope.PozLogicznaMyszki.x.ToString();//uptade current position of mouse on the screen
-            tbMouse_Y.Text = (LastHope.PozLogicznaMyszki.y * -1).ToString();
+            UpdateTextBox(1, $"Pozycja Fizyczna:\n{LastHope.PozFizycznaMyszki}",false);
+            UpdateTextBox(2, $"Pozycja Logiczna:\n{(ComplexNumber)LastHope.PozLogicznaMyszki[0].Item1}");
 
-            InfoBox.Text = $"Pozycja x na canvas:{LastHope.PozFizycznaMyszki.x}\nPozycja y na canvas:{LastHope.PozFizycznaMyszki.y}\n";
-            if (e.RightButton == MouseButtonState.Pressed)
-            {
-                LastHope.C = new(LastHope.PozLogicznaMyszki);//odtworzenie punktu C z obecnej pozycji logicznej myszki
-                UpdateCanvas(25);
-            }
-            if (e.LeftButton == MouseButtonState.Pressed)
-            {
-                //przesunięcie obrazu przez mysz
-                //jak to zrobić jeszce nwm
-                
-                UpdateCanvas(25);
-            }
+            Point Delta = poz1 - poz2 * (press1&press2?1:0);//Delta będzie różnicą, tylko jeżeli przy obu ruchach myszy LPM był wciśnięty
+
+            if (PPM) LastHope.C = new(LastHope.PozLogicznaMyszki[0].Item1);//odtworzenie punktu C z obecnej pozycji logicznej myszki
+            if (LPM) LastHope.Kamera = AffineTransformations.Pan(LastHope.Kamera, Delta);//przesuwanie kamery myszką
+            if ((PPM && LastHope.JuliaMode) | LPM) UpdateCanvas(25);
         }
+
         private void TextBox_TextChanged(object sender, TextChangedEventArgs e)//aktualizacja po zmianie zawartości
         {
             if (mainW.IsLoaded &
                 int.TryParse(DepthNumber.Text, out LastHope.MaksIteracji) &&
-                double.TryParse(ResXYNumber.Text, out LastHope.PorcentowaSkalaRysowania))//for some reason this event fires before window initialization
+                double.TryParse(ResXYNumber.Text, out LastHope.SkalaRysowania))//for some reason this event fires before window initialization
             {
                 UpdateCanvas(25);
             }
@@ -148,12 +139,12 @@ namespace ReImagine
             if (element is not null)
             {
                 int temp = Conv.StrToInt(element.Text);
-                if (element.Name == "ResXYNumber") element.Text = Min(Max(temp + (e.Delta > 0 ? 1 : -1), 1),100).ToString(); //frontend update
+                if (element.Name == "ResXYNumber") element.Text = Min(Max(temp + (e.Delta > 0 ? 1 : -1), 1), 100).ToString(); //frontend update
                 else element.Text = Max(temp + (e.Delta > 0 ? 1 : -1), 1).ToString();
             }
         }
 
-        private void JuliaMode_Checked(object sender, RoutedEventArgs e)
+        private void JuliaMode_Checked(object sender, RoutedEventArgs e)//przełącza rysowanie w tryb Julii
         {
             var temp = e.Source as CheckBox;
             if (temp is not null && temp.IsChecked == true) LastHope.JuliaMode = true;
@@ -168,7 +159,7 @@ namespace ReImagine
 
         private void Reset(object? sender = null, RoutedEventArgs? e = null)//odtwarza domyślny zbiór po kliknięciu na przycisk
         {
-            LastHope.RozmiarLogiczny = new(new(-2, -2), new(2, 2));
+            LastHope.Kamera = new(new(-2, -2), new(2, 2));
             LastHope.C = new(0.3305, -0.041);
             UpdateCanvas();
         }
@@ -177,11 +168,32 @@ namespace ReImagine
             UpdateCanvas();
         }
 
-        private void SelectPredefined_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        private void SelectPredefined_SelectionChanged(object sender, SelectionChangedEventArgs e)//zmienia rysowany wzór
         {
             var temp = e.Source as ComboBox;
-            if(temp is not null) LastHope.WybranyWzór = temp.SelectedIndex;
+            if (temp is not null) LastHope.WybranyWzór = temp.SelectedIndex;
             UpdateCanvas();
         }
+
+        private void TempRes_Click(object sender, RoutedEventArgs e)//zmniejsza rozdzielczość rysowania
+        {
+            UpdateCanvas(25);
+        }
+
+        public Point GetCanvasSize()//zwraca rozmiar obszaru rysującego w pikselach
+        {
+            Point wymiary;
+            try
+            {
+                if (DrawWindow is not null) wymiary = new(DrawWindow.ActualWidth, DrawWindow.ActualHeight);
+                else wymiary = new(0, 0);
+            }
+            catch (Exception ex)
+            {
+                UpdateTextBox(5, $"{ex.Message}");
+                wymiary = new(0, 0);
+            }
+            return wymiary;
+        } 
     }
 }

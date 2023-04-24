@@ -1,4 +1,5 @@
-﻿using static System.Math;
+﻿using System;
+using static System.Math;
 namespace ReImagine
 {
     public class ComplexNumber//klasa reprezenutjąca liczbę zespoloną , wraz z podstawowaymi operacjami
@@ -39,7 +40,14 @@ namespace ReImagine
         }
         public static ComplexNumber operator /(double a, ComplexNumber b) => new ComplexNumber(a, 0d) / b;
         public static ComplexNumber operator /(ComplexNumber a, double b) => a / new ComplexNumber(b, 0d);
+
+        public static explicit operator ComplexNumber(Point a)
+        {
+            return new(a.x,a.y);
+        }
+
         public double Abs() => Sqrt(Re * Re + Im * Im);//Wartość absolutna (działa jak c=sqrt(a^2+b^2))
+        public ComplexNumber Absolute() => new(Re >= 0 ? Re : -Re, Im >= 0 ? Im : -Im);//bardziej klasyczna wartość abolutna
         public ComplexNumber Conjugate() => new(Re, -Im);//Wartość sprzężona  (część urojona *-1)
     }
 }
