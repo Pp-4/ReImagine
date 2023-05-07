@@ -54,28 +54,17 @@ namespace ReImagine
                 var tempSize = GetCanvasSize();
                 double tempRes;
                 if (TempRes is not null && TempRes.IsChecked == true) tempRes = Min(LastHope.SkalaRysowania, lokalnaSkalaRysowania) / 100d;
-                else tempRes = LastHope.SkalaRysowania / 100d;
+                else tempRes = LastHope.SkalaRysowania / 100d;//ustawienie skali rysowania
                 LastHope.RozmiarFizyczny.max = tempSize;
-
-                Point FormatObrazu = Conv.Ratio(LastHope.RozmiarFizyczny.min - LastHope.RozmiarFizyczny.max);
-
-                UpdateTextBox(0, $" ratio: {FormatObrazu}");
-                OstatniFraktal = new(
-                    (int)(tempSize.x * tempRes),
-                    (int)(tempSize.y * tempRes),
-                    LastHope.C,
-                    LastHope.Kamera.min * FormatObrazu,
-                    LastHope.Kamera.max * FormatObrazu);
-
-                OstatniFraktal.juliaMode = LastHope.JuliaMode;
-                OstatniFraktal.Iteration(LastHope.MaksIteracji);
-
-                Img1.Source = Draw.DrawImage(Draw.ColorMap(OstatniFraktal.DepthMatrix));
+                tempSize *= tempRes;
+                (LastHope.Kamera, string inf) = AffineTransformations.Ratio(LastHope.Kamera, LastHope.RozmiarFizyczny.min - LastHope.RozmiarFizyczny.max);
+                UpdateTextBox(0, $" ratio: {inf}");//ustalenie proporcji rysowania
+                OstatniFraktal = new((int)tempSize.x, (int)tempSize.y, LastHope.C, LastHope.Kamera);
+                OstatniFraktal.juliaMode = LastHope.JuliaMode;//wybranie trybu Julli
+                OstatniFraktal.Iteration(LastHope.MaksIteracji);//rendering
+                Img1.Source = Draw.DrawImage(Draw.ColorMap(OstatniFraktal.DepthMatrix));//rysowanie wyniku
             }
-            catch
-            {
-                return false;
-            }
+            catch { return false; }
             return true;
         }
         public void UpdateTextBox(int pozycja, string tekst, bool updateNow = true) {
@@ -101,22 +90,17 @@ namespace ReImagine
         {
             bool PPM = e.RightButton == MouseButtonState.Pressed;
             bool LPM = e.LeftButton == MouseButtonState.Pressed;
-
             LastHope.PozFizycznaMyszki = (Point)Mouse.GetPosition(DrawWindow); //pozycja myszki względem obiektu rysującego
             LastHope.PozLogicznaMyszki[1] = LastHope.PozLogicznaMyszki[0];
-            LastHope.PozLogicznaMyszki[0] = (Conv.PositionMap(  LastHope.PozFizycznaMyszki,
-                                                                LastHope.RozmiarFizyczny.min,
-                                                                LastHope.RozmiarFizyczny.max,
-                                                                LastHope.Kamera.min,
-                                                                LastHope.Kamera.max),
-                                                             LPM);//zamiana pozycji myszki z systemu fizycznego na logiczny
+            LastHope.PozLogicznaMyszki[0] = (Conv.PositionMap(LastHope.PozFizycznaMyszki, LastHope.RozmiarFizyczny, LastHope.Kamera), LPM);
+            //zamiana pozycji myszki z systemu fizycznego na logiczny
             var (poz1, press1) = LastHope.PozLogicznaMyszki[0];
             var (poz2, press2) = LastHope.PozLogicznaMyszki[1];
 
-            UpdateTextBox(1, $"Pozycja Fizyczna:\n{LastHope.PozFizycznaMyszki}",false);
+            UpdateTextBox(1, $"Pozycja Fizyczna:\n{LastHope.PozFizycznaMyszki}", false);
             UpdateTextBox(2, $"Pozycja Logiczna:\n{(ComplexNumber)LastHope.PozLogicznaMyszki[0].Item1}");
 
-            Point Delta = poz1 - poz2 * (press1&press2?1:0);//Delta będzie różnicą, tylko jeżeli przy obu ruchach myszy LPM był wciśnięty
+            Point Delta = poz1 - poz2 * (press1 & press2 ? 1 : 0);//Delta będzie różnicą, tylko jeżeli przy obu ruchach myszy LPM był wciśnięty
 
             if (PPM) LastHope.C = new(LastHope.PozLogicznaMyszki[0].Item1);//odtworzenie punktu C z obecnej pozycji logicznej myszki
             if (LPM) LastHope.Kamera = AffineTransformations.Pan(LastHope.Kamera, Delta);//przesuwanie kamery myszką

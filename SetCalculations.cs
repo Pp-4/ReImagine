@@ -11,11 +11,13 @@ namespace ReImagine
         Point[,] PointMatrix;           //stores iterated coordinates
         public double[,] DepthMatrix;      //stores escape depth for each point <-this is important part that you want to do display after calling iteration function
         public int CurrentDepth = 0;
-        public SetCalculations(int ResolutionX, int ResolutionY, ComplexNumber? C = null, Point? min = null, Point? max = null)
+        public SetCalculations(int ResolutionX, int ResolutionY, ComplexNumber? C = null, Range<Point>? Size = null)
         {
             if (C is not null) this.C = C;
-            if (max is not null) this.max = max;
-            if (min is not null) this.min = min;
+            if (Size is not null) {
+                min = Size.min;
+                max = Size.max;
+            }
             res = new(Abs(ResolutionX), Abs(ResolutionY));
             PointMatrix = new Point[res.x, res.y];
             DepthMatrix = new double[res.x, res.y];
