@@ -37,10 +37,15 @@ namespace ReImagine
         }
         public static (Range<Point>,string) Ratio(Range<Point> Kamera, Point RozmiarOdniesienia)//Zmiana proporcji kamery
         {//Rozmiar odniesienia może być wymiarem źródłowym, proporcjami, lub znormalizowanymi proporcjami
-            Point temp = Ratio(RozmiarOdniesienia) / Ratio(Kamera.min - Kamera.max);
+            Point temp = Ratio(RozmiarOdniesienia) / Ratio(Kamera.min - Kamera.max);//o ile % zmieniły się proporcje kamery
+            Point temp2 = (Kamera.max + Kamera.min)/2;
+            Kamera.min -= temp2;
+            Kamera.max -= temp2;
             Kamera.min *= temp;
             Kamera.max *= temp;
-            return (Kamera,$"\n{Kamera.min}\n{Kamera.max}");
+            Kamera.min += temp2;
+            Kamera.max += temp2;
+            return (Kamera,$"\n{temp2}");
         }
         public static Point Ratio(Point a)
         {//zwraca znormalizowane proporcje ekranu
