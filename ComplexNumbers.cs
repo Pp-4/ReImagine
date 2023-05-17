@@ -41,13 +41,17 @@ namespace ReImagine
         public static ComplexNumber operator /(double a, ComplexNumber b) => new ComplexNumber(a, 0d) / b;
         public static ComplexNumber operator /(ComplexNumber a, double b) => a / new ComplexNumber(b, 0d);
 
-        public static explicit operator ComplexNumber(Point a)
-        {
-            return new(a.x,a.y);
-        }
+        public static explicit operator ComplexNumber(Point a) => new(a.x,a.y);
 
-        public double Abs() => Sqrt(Re * Re + Im * Im);//Wartość absolutna (działa jak c=sqrt(a^2+b^2))
-        public ComplexNumber Absolute() => new(Re >= 0 ? Re : -Re, Im >= 0 ? Im : -Im);//bardziej klasyczna wartość abolutna
+        public double Moduł() => Sqrt(Re * Re + Im * Im);   //Moduł liczby zespolonej (działa jak c=sqrt(a^2+b^2))
+        public double Argument() => Atan2(Re,Im);             //Argument liczby zespolonej
+        public ComplexNumber Power(double potęga)//Potęga liczby zespolonej wzorem de Moivre’a
+        {
+            var M = Moduł();
+            var A = Argument();
+            return new(Pow(M, potęga) * Cos(potęga * A), Pow(M, potęga) * Sin(potęga * A));
+        }
+        public ComplexNumber Absolute() => new(Re >= 0 ? Re : -Re, Im >= 0 ? Im : -Im);//bardziej klasyczna wartość absolutna
         public ComplexNumber Conjugate() => new(Re, -Im);//Wartość sprzężona  (część urojona *-1)
     }
 }

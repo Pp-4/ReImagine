@@ -72,7 +72,7 @@ namespace ReImagine
         }
         private void DrawWindow_MouseWheel(object sender, MouseWheelEventArgs e)
         {//przybliżanie i oddalanie przy użyciu kółka myszy
-            double scale = e.Delta > 0 ? 2 : 0.5;
+            double scale = e.Delta > 0 ? 1.25 : 0.8;
             LastHope.Kamera = AffineTransformations.Zoom(scale, LastHope.Kamera, LastHope.PozLogMyszki[0]);
             UpdateCanvas();
         }
