@@ -1,9 +1,10 @@
 ﻿using System;
 using System.Windows;
-using System.Windows.Controls;
 using System.Windows.Input;
-using static System.Math;
+using System.Windows.Controls;
 using System.Collections.Generic;
+
+using static System.Math;
 
 namespace ReImagine
 {
@@ -48,8 +49,8 @@ namespace ReImagine
             TempRes.IsChecked = false;
             foreach (var item in SetsExamples.ListaRównań) { SelectPredefined.Items.Add(item.Nazwa); }
             SelectPredefined.SelectedIndex = 0;
+            OstatniFraktal.CreatePanel(FuntionAddArgumentsField);
 
-            UpdateCanvas();
         }
         public bool UpdateCanvas(double lokalnaSkalaRysowania = 100)//aktualizacja obrazu na płótnie
         {
@@ -61,9 +62,9 @@ namespace ReImagine
                 else tempRes = LastHope.SkalaRysowania / 100d;//ustawienie skali rysowania
                 LastHope.RozmiarFizyczny.max = tempSize;
                 tempSize *= tempRes;
-
+                UpdateTextBox(10, FuntionAddArgumentsField.GetType().ToString());
                 OstatniFraktal = new((int)tempSize.x, (int)tempSize.y, LastHope.C, LastHope.Kamera);
-                OstatniFraktal.juliaMode = LastHope.JuliaMode;//wybranie trybu Julii
+                OstatniFraktal.JuliaMode = LastHope.JuliaMode;//wybranie trybu Julii
                 OstatniFraktal.Iteration(LastHope.MaksIteracji);//obliczenia
                 Img1.Source = Draw.DrawImage(Draw.ColorMap(OstatniFraktal.DepthMatrix));//rysowanie obrazu
             }

@@ -1,67 +1,70 @@
-﻿using static System.Math;
+﻿using System.Windows.Controls;
+using static System.Math;
 
 namespace ReImagine
 {
     public class SetCalculations
     {
-        public Point min = new(-2, -2), max = new(2, 2);
+        public Point min, max;
         public ComplexNumber C = new(0, 0);
-        public bool juliaMode = false;
-        IntegralPoint res;
-        Point[,] PointMatrix;           //stores iterated coordinates
-        public double[,] DepthMatrix;      //stores escape depth for each point <-this is important part that you want to do display after calling iteration function
+        public bool JuliaMode = false;
+        IntegralPoint Rozdzielczość;
+        Point[,] PointMatrix;               //Punkty na których przeprowadzane są operacje
+        public double[,] DepthMatrix;      //macierz przechowująca momenty ucieczki punktów
         public int CurrentDepth = 0;
-        public SetCalculations(int ResolutionX, int ResolutionY, ComplexNumber? C = null, Range<Point>? Size = null)
+        public SetCalculations(int ResolutionX, int ResolutionY, ComplexNumber C, Range<Point> Size)
         {
-            if (C is not null) this.C = C;
-            if (Size is not null) {
-                min = Size.min;
-                max = Size.max;
-            }
-            res = new(Abs(ResolutionX), Abs(ResolutionY));
-            PointMatrix = new Point[res.x, res.y];
-            DepthMatrix = new double[res.x, res.y];
+            min = Size.min;
+            max = Size.max;
+            Rozdzielczość = new(Abs(ResolutionX), Abs(ResolutionY));
+            PointMatrix = new Point[Rozdzielczość.x, Rozdzielczość.y];
+            DepthMatrix = new double[Rozdzielczość.x, Rozdzielczość.y];
             PopulateMatrix();
         }
-
-        public void Iteration(int iterations) //less accurate but faster
+        public void CreatePanel(System.Windows.Controls.StackPanel content) {
+            content.Children.Clear();
+            Button myButton = new Button();
+            myButton.Content = "Press me";
+            content.Children.Add(myButton);
+        }
+        public void Iteration(int iterations) //wykonuje test ucieczki na macierzy punktów
         {
-            int x = res.x, y = res.y;
+            int x = Rozdzielczość.x, y = Rozdzielczość.y;
             for (int i = 0; i < x; i++)
             {
                 for (int j = 0; j < y; j++)
                 {
-                    DepthMatrix[i, j] = IterationHelp(iterations, new(PointMatrix[i, j]),new(0,0));
+                    DepthMatrix[i, j] = EscapeTime(iterations, PointMatrix[i, j]);
                 }
             }
         }
-        int IterationHelp(int iterations, ComplexNumber Z, ComplexNumber? P = null)
-        {   //zwróć liczbę iteracji, po których punkt ucieka poza wyznaczony okrąg
+        int EscapeTime(int iterations, Point punkt)
+        {   //zwróć liczbę iteracji, po których punkt ucieka poza wyznaczony obszar
             //jeżeli po wyznaczonej liczbie iteracji punkt nie uciekł zwróć -1
-            if (!juliaMode)
+            ComplexNumber Z = new(punkt);
+            if (!JuliaMode)
             {
                 C = Z;
                 Z = new ComplexNumber(0, 0);
             }
             for (int i = 0; i <= iterations; i++)
             {
-                if (FinalCheck(Z)) return i;
+                if (EscapeCheck(Z)) return i;
                 Z = NextPoint(Z, C);
             }
             return -1;
         }
-        static ComplexNumber NextPoint(ComplexNumber z, ComplexNumber c,ComplexNumber? p = null) => SetsExamples.ListaRównań[LastHope.WybranyWzór].Equation(z,c,p);
+        static ComplexNumber NextPoint(ComplexNumber z, ComplexNumber c) => SetsExamples.ListaRównań[LastHope.WybranyWzór].Equation(z,c);
         //oblicza kolejną pozycję punktu używając predefiniowanego wzoru
 
-        static bool FinalCheck(ComplexNumber z) => (z.Re*z.Re+z.Im*z.Im) > 4;
-        //sprawdza ,czy punkt ucieka poza granicę
-        void PopulateMatrix() //generates staring matrix
-        {
-            Point delta = new((max.x - min.x) / res.x, (max.y - min.y) / res.y);//delta is used to move from min to max
+        static bool EscapeCheck(ComplexNumber z) => (z.Re*z.Re+z.Im*z.Im) > 4;//sprawdza ,czy punkt ucieka poza granicę
 
-            for (int i = 0; i < res.x; i++)
+        void PopulateMatrix() //tworzy początkową macierz punktów
+        {
+            Point delta = new((max.x - min.x) / Rozdzielczość.x, (max.y - min.y) / Rozdzielczość.y);//delta is used to move from min to max
+            for (int i = 0; i < Rozdzielczość.x; i++)
             {
-                for (int j = 0; j < res.y; j++) PointMatrix[i, j] = new(min.x + delta.x * i, min.y + delta.y * j);
+                for (int j = 0; j < Rozdzielczość.y; j++) PointMatrix[i, j] = new(min.x + delta.x * i, min.y + delta.y * j);
             }
         }
     }

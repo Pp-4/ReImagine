@@ -2,7 +2,7 @@
 using static System.Math;
 namespace ReImagine
 {
-    public class ComplexNumber//klasa reprezenutjąca liczbę zespoloną , wraz z podstawowaymi operacjami
+    public class ComplexNumber//klasa reprezentująca liczbę zespoloną , wraz z podstawowymi operacjami
     {
         public double Re, Im;
         public ComplexNumber(double re, double im)
