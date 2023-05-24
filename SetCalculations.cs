@@ -41,13 +41,14 @@ namespace ReImagine
                 }
             }
         }
-        int EscapeTime(int iterations, Point punkt, Set sets)
+        int EscapeTime(int iterations, Point punkt, SetExamples sets)
         {   //zwróć liczbę iteracji, po których punkt ucieka poza wyznaczony obszar
             //jeżeli po wyznaczonej liczbie iteracji punkt nie uciekł zwróć -1
-
+            
             ComplexNumber Z = new(punkt);
             ComplexNumber P = new(0, 0);
             ComplexNumber K = new(0, 0);
+            if (FieldsKeys.Pola.ContainsKey("P")) P.Re = FieldsKeys.Pola["P"];
 
             if (!JuliaMode)
             {
@@ -61,7 +62,7 @@ namespace ReImagine
             }
             return -1;
         }
-        static ComplexNumber NextPoint(Set sets, ComplexNumber z, ComplexNumber c, ComplexNumber p, ComplexNumber k) => sets.Równanie(new ComplexNumber[] { z, c, p, k });
+        static ComplexNumber NextPoint(SetExamples sets, ComplexNumber z, ComplexNumber c, ComplexNumber p, ComplexNumber k) => sets.Równanie(new ComplexNumber[] { z, c, p, k });
         //oblicza kolejną pozycję punktu używając predefiniowanego wzoru
 
         static bool EscapeCheck(ComplexNumber z) => (z.Re * z.Re + z.Im * z.Im) > 4;//sprawdza ,czy punkt ucieka poza granicę

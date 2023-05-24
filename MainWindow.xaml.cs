@@ -6,6 +6,7 @@ using System.Collections.Generic;
 
 using static System.Math;
 using System.Reflection.Metadata;
+using System.Windows.Media;
 
 namespace ReImagine
 {
@@ -34,13 +35,18 @@ namespace ReImagine
         public static bool JuliaMode = false, RelativeJuliaPosition = false;
         public static int WybranyWzór = 0;
         public static List<string> Informacje = new List<string>(new string[100]);
+        public static ComplexNumber[] DodatkoweZmienne = new ComplexNumber[] { new(0, 0), new(0, 0), new(0, 0), new(0, 0) };
 
+    }
+    public class FieldsKeys
+    {
+        public static Dictionary<string, double> Pola = new Dictionary<string, double>();
     }
     public partial class MainWindow : Window//code behind dla okna
     {
         public MainWindow() => InitializeComponent();//inicjalizacja okna
         public SetCalculations OstatniFraktal;
-        public Set sets = new();
+        public SetExamples sets = new();
         private void Window_Loaded(object sender, RoutedEventArgs e)
         {   //ustalenie zawartości okna po jego zbudowaniu
             LastHope.RozmiarFizyczny = new(new(0, 0), GetCanvasSize());//ustalenie wymiarów obiektu do rysowania
@@ -53,17 +59,11 @@ namespace ReImagine
             //SetsExamples.ListaRównań[LastHope.WybranyWzór].Interface(FunctionAddArgumentsField);
 
             sets.DodajMetodę("Burning Ship", (ComplexNumber[] n) => n[0].Absolute() * n[0].Absolute() + n[1]).DodajWzór("|Z|*|Z|+C").DodajOpis("Płonący statek");
-            sets.DodajMetodę("Multibrot", (ComplexNumber[] n) => n[0].Power(3) + n[1]).DodajWzór("Z^N+C").DodajZmienną("P",new(2,2)).DodajOpis("Zgeneralizowana wersja zbioru Mandelbrota");
-            sets.DodajMetodę("Phoenix", (ComplexNumber[] n) => n[0] * n[0] + n[1] + n[0] * n[2]).DodajWzór("Z*Z+C+K*Z").DodajZmienną("K",new(1,1)).DodajOpis("paulbourke.net/fractals/phoenix_julia/");
+            sets.DodajMetodę("Multibrot", (ComplexNumber[] n) => n[0].Power(n[2].Re) + n[1]).DodajWzór("Z^N+C").DodajZmienną(new(2, 2)).DodajOpis("Zgeneralizowana wersja zbioru Mandelbrota");
+            sets.DodajMetodę("Phoenix", (ComplexNumber[] n) => n[0] * n[0] + n[1] + n[0] * n[2]).DodajWzór("Z*Z+C+K*Z").DodajZmienną(new(1, 1)).DodajOpis("paulbourke.net/fractals/phoenix_julia/");
             sets.DodajMetodę("Tricorn", (ComplexNumber[] n) => (n[0] * n[0] + n[1]).Conjugate()).DodajWzór("~(Z*Z+C)").DodajOpis("insiders.intel.com/projects/fractal-tricorn-mandel-brot");
             foreach (string item in sets.ListaWzorów()) { SelectPredefined.Items.Add(item); }
             sets.Aktywuj("Mandelbrot");
-            //sets.addSet("test");
-            //sets.method("test").addVariables("p");
-            //sets.method("test").addEquation("z*z+c+p*z");
-            //sets.select("test");
-            //sets.getEquation();
-            //sets.getSetList();
         }
 
         public bool UpdateCanvas(double lokalnaSkalaRysowania = 100)//aktualizacja obrazu na płótnie
@@ -106,10 +106,14 @@ namespace ReImagine
         }
         public void TextBox_TextChanged(object sender, RoutedEventArgs e)//aktualizacja po zmianie zawartości
         {
-            if (mainW.IsLoaded &
+            var element = e.Source as TextBox;
+            if (mainW.IsLoaded && element is not null &&
                 int.TryParse(DepthNumber.Text, out LastHope.MaksIteracji) &&
                 double.TryParse(ResXYNumber.Text, out LastHope.SkalaRysowania))//for some reason this event fires before window initialization
             {
+                bool temp = double.TryParse(element.Text, out double ret);
+                if (FieldsKeys.Pola.ContainsKey(element.Name)) FieldsKeys.Pola[element.Name] = temp ? ret : 0;
+                else FieldsKeys.Pola.Add(element.Name, temp ? ret : 0);
                 UpdateCanvas(25);
             }
         }
@@ -149,13 +153,16 @@ namespace ReImagine
         private void SelectPredefined_SelectionChanged(object sender, SelectionChangedEventArgs e)//zmienia rysowany wzór
         {
             var temp = e.Source as ComboBox;
-            
-            if (temp is not null) {
+
+            if (temp is not null)
+            {
                 LastHope.WybranyWzór = temp.SelectedIndex;
                 sets.Aktywuj(sets.ListaWzorów()[temp.SelectedIndex]);
+                AdtVars.Children.Clear();
+                UpdateTextBox(23, $"Ilość nadmiarowych zmiennych:\n{sets.DodatkoweZmienne()}");
+                if (sets.DodatkoweZmienne() > 0) Interface(AdtVars,"P");
+
             }
-            
-            //SetsExamples.ListaRównań[LastHope.WybranyWzór].Interface(FuntionAddArgumentsField);
             UpdateCanvas();
         }
         private void TempRes_Click(object sender, RoutedEventArgs e)//zmniejsza rozdzielczość rysowania
@@ -189,6 +196,32 @@ namespace ReImagine
                 foreach (string info in LastHope.Informacje) if (info is not null) output += info + "\n";
                 InfoBox.Text = output;
             }
+        }
+        public StackPanel Interface(StackPanel content, string name)
+        {
+            TextBox P = new();
+            P.HorizontalAlignment = HorizontalAlignment.Left;
+            P.VerticalAlignment = VerticalAlignment.Top;
+            Thickness margin = P.Margin;
+            margin.Left = 10; margin.Right = 10; margin.Top = 10; margin.Bottom = 10;
+            P.Margin = margin;
+            P.TextWrapping = TextWrapping.Wrap;
+            P.FontSize = 15;
+            P.Background = Brushes.White;
+            P.Width = 45;
+            P.Height = 30;
+            P.Text = "2";
+            P.Name = name;
+            P.Cursor = Cursors.SizeNS;
+            var main = App.Current.MainWindow as MainWindow;
+            if (main is not null)
+            {
+                P.TextChanged += main.TextBox_TextChanged;
+                P.PreviewMouseWheel += main.TextBox_PreviewMouseWheel;
+            }
+            content.Children.Add(P);
+            return content;
+
         }
     }
 }
