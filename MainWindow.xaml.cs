@@ -5,6 +5,7 @@ using System.Windows.Controls;
 using System.Collections.Generic;
 
 using static System.Math;
+using System.Reflection.Metadata;
 
 namespace ReImagine
 {
@@ -33,12 +34,13 @@ namespace ReImagine
         public static bool JuliaMode = false, RelativeJuliaPosition = false;
         public static int WybranyWzór = 0;
         public static List<string> Informacje = new List<string>(new string[100]);
-    }
 
+    }
     public partial class MainWindow : Window//code behind dla okna
     {
         public MainWindow() => InitializeComponent();//inicjalizacja okna
         public SetCalculations OstatniFraktal;
+        public Set sets = new();
         private void Window_Loaded(object sender, RoutedEventArgs e)
         {   //ustalenie zawartości okna po jego zbudowaniu
             LastHope.RozmiarFizyczny = new(new(0, 0), GetCanvasSize());//ustalenie wymiarów obiektu do rysowania
@@ -47,11 +49,23 @@ namespace ReImagine
             DepthNumber.Text = LastHope.MaksIteracji.ToString();
             JuliaMode.IsChecked = LastHope.JuliaMode;
             TempRes.IsChecked = false;
-            foreach (var item in SetsExamples.ListaRównań) { SelectPredefined.Items.Add(item.Nazwa); }
             SelectPredefined.SelectedIndex = 0;
-            OstatniFraktal.CreatePanel(FuntionAddArgumentsField);
+            //SetsExamples.ListaRównań[LastHope.WybranyWzór].Interface(FunctionAddArgumentsField);
 
+            sets.DodajMetodę("Burning Ship", (ComplexNumber[] n) => n[0].Absolute() * n[0].Absolute() + n[1]).DodajWzór("|Z|*|Z|+C").DodajOpis("Płonący statek");
+            sets.DodajMetodę("Multibrot", (ComplexNumber[] n) => n[0].Power(3) + n[1]).DodajWzór("Z^N+C").DodajZmienną("P",new(2,2)).DodajOpis("Zgeneralizowana wersja zbioru Mandelbrota");
+            sets.DodajMetodę("Phoenix", (ComplexNumber[] n) => n[0] * n[0] + n[1] + n[0] * n[2]).DodajWzór("Z*Z+C+K*Z").DodajZmienną("K",new(1,1)).DodajOpis("paulbourke.net/fractals/phoenix_julia/");
+            sets.DodajMetodę("Tricorn", (ComplexNumber[] n) => (n[0] * n[0] + n[1]).Conjugate()).DodajWzór("~(Z*Z+C)").DodajOpis("insiders.intel.com/projects/fractal-tricorn-mandel-brot");
+            foreach (string item in sets.ListaWzorów()) { SelectPredefined.Items.Add(item); }
+            sets.Aktywuj("Mandelbrot");
+            //sets.addSet("test");
+            //sets.method("test").addVariables("p");
+            //sets.method("test").addEquation("z*z+c+p*z");
+            //sets.select("test");
+            //sets.getEquation();
+            //sets.getSetList();
         }
+
         public bool UpdateCanvas(double lokalnaSkalaRysowania = 100)//aktualizacja obrazu na płótnie
         {
             try
@@ -62,7 +76,6 @@ namespace ReImagine
                 else tempRes = LastHope.SkalaRysowania / 100d;//ustawienie skali rysowania
                 LastHope.RozmiarFizyczny.max = tempSize;
                 tempSize *= tempRes;
-                UpdateTextBox(10, FuntionAddArgumentsField.GetType().ToString());
                 OstatniFraktal = new((int)tempSize.x, (int)tempSize.y, LastHope.C, LastHope.Kamera);
                 OstatniFraktal.JuliaMode = LastHope.JuliaMode;//wybranie trybu Julii
                 OstatniFraktal.Iteration(LastHope.MaksIteracji);//obliczenia
@@ -83,15 +96,15 @@ namespace ReImagine
 
             LastHope.PozFizMyszki = (Point)Mouse.GetPosition(DrawWindow); //pozycja myszki na płótnie
             LastHope.PozLogMyszki[0] = Conv.PositionMap(LastHope.PozFizMyszki, LastHope.RozmiarFizyczny, LastHope.Kamera); //pozycja myszki na obrazie
-            //UpdateTextBox(10, $"Pop poz Log Mysz:\n{LastHope.PozLogMyszki[1]}", false);
+            UpdateTextBox(10, $"Zmienna C:\n{LastHope.C}", false);
             UpdateTextBox(20, $"Pozycja Log Mysz:\n{LastHope.PozLogMyszki[0]}");
             Point delta = LastHope.PozLogMyszki[0] - LastHope.PozLogMyszki[1];
             if (LPM) (LastHope.Kamera, LastHope.PozLogMyszki) = AffineTransformations.Pan(LastHope.Kamera, LastHope.PozLogMyszki);
-            if (PPM) LastHope.C -= (ComplexNumber)delta;
+            if (PPM) LastHope.C += (ComplexNumber)delta;
             if (LPM | PPM) UpdateCanvas(25);
             LastHope.PozLogMyszki[1] = LastHope.PozLogMyszki[0];
         }
-        private void TextBox_TextChanged(object sender, TextChangedEventArgs e)//aktualizacja po zmianie zawartości
+        public void TextBox_TextChanged(object sender, RoutedEventArgs e)//aktualizacja po zmianie zawartości
         {
             if (mainW.IsLoaded &
                 int.TryParse(DepthNumber.Text, out LastHope.MaksIteracji) &&
@@ -100,7 +113,7 @@ namespace ReImagine
                 UpdateCanvas(25);
             }
         }
-        private void TextBox_PreviewMouseWheel(object sender, MouseWheelEventArgs e)//wykrywa scrolling nad elementami ui
+        public void TextBox_PreviewMouseWheel(object sender, MouseWheelEventArgs e)//wykrywa scrolling nad elementami ui
         {
             var element = e.Source as TextBox;
             if (element is not null)
@@ -136,7 +149,13 @@ namespace ReImagine
         private void SelectPredefined_SelectionChanged(object sender, SelectionChangedEventArgs e)//zmienia rysowany wzór
         {
             var temp = e.Source as ComboBox;
-            if (temp is not null) LastHope.WybranyWzór = temp.SelectedIndex;
+            
+            if (temp is not null) {
+                LastHope.WybranyWzór = temp.SelectedIndex;
+                sets.Aktywuj(sets.ListaWzorów()[temp.SelectedIndex]);
+            }
+            
+            //SetsExamples.ListaRównań[LastHope.WybranyWzór].Interface(FuntionAddArgumentsField);
             UpdateCanvas();
         }
         private void TempRes_Click(object sender, RoutedEventArgs e)//zmniejsza rozdzielczość rysowania

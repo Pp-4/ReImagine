@@ -44,7 +44,7 @@ namespace ReImagine
         public static explicit operator ComplexNumber(Point a) => new(a.x,a.y);
 
         public double Moduł() => Sqrt(Re * Re + Im * Im);   //Moduł liczby zespolonej (działa jak c=sqrt(a^2+b^2))
-        public double Argument() => Atan2(Re,Im);             //Argument liczby zespolonej
+        public double Argument() => Atan2(Im,Re);             //Argument liczby zespolonej
         public ComplexNumber Power(double potęga)//Potęga liczby zespolonej wzorem de Moivre’a
         {
             var M = Moduł();
@@ -53,5 +53,6 @@ namespace ReImagine
         }
         public ComplexNumber Absolute() => new(Re >= 0 ? Re : -Re, Im >= 0 ? Im : -Im);//bardziej klasyczna wartość absolutna
         public ComplexNumber Conjugate() => new(Re, -Im);//Wartość sprzężona  (część urojona *-1)
+        public ComplexNumber AntiConjugate() => new(-Re, Im);//nwm czy to jest do czegoś potrzebne
     }
 }

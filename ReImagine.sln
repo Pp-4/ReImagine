@@ -5,7 +5,7 @@ VisualStudioVersion = 17.5.33516.290
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ReImagine", "ReImagine.csproj", "{14EFCCC5-C5AE-4AED-A0C4-D83282CE4E34}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ReImagineWPF-RuntimeConstructor", "..\ReImagineWPF-RuntimeConstructor\ReImagineWPF-RuntimeConstructor.csproj", "{FD8D1942-AA3C-4E8F-A8F0-1FA218884051}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "test funkcji", "..\test funkcji\test funkcji.csproj", "{5AB6148B-3465-46E8-8CFE-4B426865E2CA}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -17,10 +17,10 @@ Global
 		{14EFCCC5-C5AE-4AED-A0C4-D83282CE4E34}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{14EFCCC5-C5AE-4AED-A0C4-D83282CE4E34}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{14EFCCC5-C5AE-4AED-A0C4-D83282CE4E34}.Release|Any CPU.Build.0 = Release|Any CPU
-		{FD8D1942-AA3C-4E8F-A8F0-1FA218884051}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{FD8D1942-AA3C-4E8F-A8F0-1FA218884051}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{FD8D1942-AA3C-4E8F-A8F0-1FA218884051}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{FD8D1942-AA3C-4E8F-A8F0-1FA218884051}.Release|Any CPU.Build.0 = Release|Any CPU
+		{5AB6148B-3465-46E8-8CFE-4B426865E2CA}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{5AB6148B-3465-46E8-8CFE-4B426865E2CA}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{5AB6148B-3465-46E8-8CFE-4B426865E2CA}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{5AB6148B-3465-46E8-8CFE-4B426865E2CA}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

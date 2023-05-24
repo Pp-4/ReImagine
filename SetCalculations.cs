@@ -1,5 +1,8 @@
-﻿using System.Windows.Controls;
+﻿using System.Windows;
+using System;
+using System.Windows.Controls;
 using static System.Math;
+using System.Windows.Input;
 
 namespace ReImagine
 {
@@ -19,29 +22,33 @@ namespace ReImagine
             Rozdzielczość = new(Abs(ResolutionX), Abs(ResolutionY));
             PointMatrix = new Point[Rozdzielczość.x, Rozdzielczość.y];
             DepthMatrix = new double[Rozdzielczość.x, Rozdzielczość.y];
+            this.C = C;
             PopulateMatrix();
-        }
-        public void CreatePanel(System.Windows.Controls.StackPanel content) {
-            content.Children.Clear();
-            Button myButton = new Button();
-            myButton.Content = "Press me";
-            content.Children.Add(myButton);
         }
         public void Iteration(int iterations) //wykonuje test ucieczki na macierzy punktów
         {
-            int x = Rozdzielczość.x, y = Rozdzielczość.y;
-            for (int i = 0; i < x; i++)
+            var main = App.Current.MainWindow as MainWindow;
+            if (main is not null)
             {
-                for (int j = 0; j < y; j++)
+
+                int x = Rozdzielczość.x, y = Rozdzielczość.y;
+                for (int i = 0; i < x; i++)
                 {
-                    DepthMatrix[i, j] = EscapeTime(iterations, PointMatrix[i, j]);
+                    for (int j = 0; j < y; j++)
+                    {
+                        DepthMatrix[i, j] = EscapeTime(iterations, PointMatrix[i, j], main.sets);
+                    }
                 }
             }
         }
-        int EscapeTime(int iterations, Point punkt)
+        int EscapeTime(int iterations, Point punkt, Set sets)
         {   //zwróć liczbę iteracji, po których punkt ucieka poza wyznaczony obszar
             //jeżeli po wyznaczonej liczbie iteracji punkt nie uciekł zwróć -1
+
             ComplexNumber Z = new(punkt);
+            ComplexNumber P = new(0, 0);
+            ComplexNumber K = new(0, 0);
+
             if (!JuliaMode)
             {
                 C = Z;
@@ -50,14 +57,14 @@ namespace ReImagine
             for (int i = 0; i <= iterations; i++)
             {
                 if (EscapeCheck(Z)) return i;
-                Z = NextPoint(Z, C);
+                Z = NextPoint(sets, Z, C, P, K);
             }
             return -1;
         }
-        static ComplexNumber NextPoint(ComplexNumber z, ComplexNumber c) => SetsExamples.ListaRównań[LastHope.WybranyWzór].Equation(z,c);
+        static ComplexNumber NextPoint(Set sets, ComplexNumber z, ComplexNumber c, ComplexNumber p, ComplexNumber k) => sets.Równanie(new ComplexNumber[] { z, c, p, k });
         //oblicza kolejną pozycję punktu używając predefiniowanego wzoru
 
-        static bool EscapeCheck(ComplexNumber z) => (z.Re*z.Re+z.Im*z.Im) > 4;//sprawdza ,czy punkt ucieka poza granicę
+        static bool EscapeCheck(ComplexNumber z) => (z.Re * z.Re + z.Im * z.Im) > 4;//sprawdza ,czy punkt ucieka poza granicę
 
         void PopulateMatrix() //tworzy początkową macierz punktów
         {
