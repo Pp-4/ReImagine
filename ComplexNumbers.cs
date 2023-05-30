@@ -49,10 +49,11 @@ namespace ReImagine
         {
             var M = Moduł();
             var A = Argument();
-            return new(Pow(M, potęga) * Cos(potęga * A), Pow(M, potęga) * Sin(potęga * A));
+            var temp = Pow(M, potęga);
+            return new( temp * Cos(potęga * A), temp * Sin(potęga * A));
         }
         public ComplexNumber Absolute() => new(Re >= 0 ? Re : -Re, Im >= 0 ? Im : -Im);//bardziej klasyczna wartość absolutna
         public ComplexNumber Conjugate() => new(Re, -Im);//Wartość sprzężona  (część urojona *-1)
         public ComplexNumber AntiConjugate() => new(-Re, Im);//nwm czy to jest do czegoś potrzebne
     }
-}
+}   

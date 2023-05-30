@@ -30,39 +30,39 @@ namespace ReImagine
             var main = App.Current.MainWindow as MainWindow;
             if (main is not null)
             {
-
-                int x = Rozdzielczość.x, y = Rozdzielczość.y;
-                for (int i = 0; i < x; i++)
+                int x = Rozdzielczość.x, y = Rozdzielczość.y, k;
+                ComplexNumber Z, P = new(0, 0), K = new(0, 0);
+                if (FieldsKeys.Pola.ContainsKey("P")) P.Re = FieldsKeys.Pola["P"];
+                if (JuliaMode)
                 {
-                    for (int j = 0; j < y; j++)
+                    for (int i = 0; i < x; i++)
                     {
-                        DepthMatrix[i, j] = EscapeTime(iterations, PointMatrix[i, j], main.sets);
+                        for (int j = 0; j < y; j++)
+                        {
+                            Z = new(PointMatrix[i, j]);
+                            k = 0;
+                            while (!EscapeCheck(Z) && k++ < iterations) Z = main.sets.Równanie(new ComplexNumber[] { Z, C, P, K });
+                            DepthMatrix[i, j] = (k <= iterations) ? k : -1;
+                        }
+                    }
+                }
+                else
+                {
+                    for (int i = 0; i < x; i++)
+                    {
+                        for (int j = 0; j < y; j++)
+                        {
+                            C = new(PointMatrix[i, j]);
+                            Z = new(0, 0);
+                            k = 0;
+                            while (!EscapeCheck(Z) && k++ < iterations) Z = main.sets.Równanie(new ComplexNumber[] { Z, C, P, K});
+                            DepthMatrix[i, j] = (k <= iterations) ? k : -1;
+                        }
                     }
                 }
             }
         }
-        int EscapeTime(int iterations, Point punkt, SetExamples sets)
-        {   //zwróć liczbę iteracji, po których punkt ucieka poza wyznaczony obszar
-            //jeżeli po wyznaczonej liczbie iteracji punkt nie uciekł zwróć -1
-            
-            ComplexNumber Z = new(punkt);
-            ComplexNumber P = new(0, 0);
-            ComplexNumber K = new(0, 0);
-            if (FieldsKeys.Pola.ContainsKey("P")) P.Re = FieldsKeys.Pola["P"];
 
-            if (!JuliaMode)
-            {
-                C = Z;
-                Z = new ComplexNumber(0, 0);
-            }
-            for (int i = 0; i <= iterations; i++)
-            {
-                if (EscapeCheck(Z)) return i;
-                Z = NextPoint(sets, Z, C, P, K);
-            }
-            return -1;
-        }
-        static ComplexNumber NextPoint(SetExamples sets, ComplexNumber z, ComplexNumber c, ComplexNumber p, ComplexNumber k) => sets.Równanie(new ComplexNumber[] { z, c, p, k });
         //oblicza kolejną pozycję punktu używając predefiniowanego wzoru
 
         static bool EscapeCheck(ComplexNumber z) => (z.Re * z.Re + z.Im * z.Im) > 4;//sprawdza ,czy punkt ucieka poza granicę
