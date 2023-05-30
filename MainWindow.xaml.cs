@@ -7,6 +7,7 @@ using System.Collections.Generic;
 using static System.Math;
 using System.Reflection.Metadata;
 using System.Windows.Media;
+using static System.Net.Mime.MediaTypeNames;
 
 namespace ReImagine
 {
@@ -111,7 +112,7 @@ namespace ReImagine
                 int.TryParse(DepthNumber.Text, out LastHope.MaksIteracji) &&
                 double.TryParse(ResXYNumber.Text, out LastHope.SkalaRysowania))//for some reason this event fires before window initialization
             {
-                bool temp = double.TryParse(element.Text, out double ret);
+                bool temp = double.TryParse(element.Text.Replace('.', ','), out double ret);
                 if (FieldsKeys.Pola.ContainsKey(element.Name)) FieldsKeys.Pola[element.Name] = temp ? ret : 0;
                 else FieldsKeys.Pola.Add(element.Name, temp ? ret : 0);
                 UpdateCanvas(25);

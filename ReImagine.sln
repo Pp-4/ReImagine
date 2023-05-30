@@ -5,7 +5,9 @@ VisualStudioVersion = 17.5.33516.290
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ReImagine", "ReImagine.csproj", "{14EFCCC5-C5AE-4AED-A0C4-D83282CE4E34}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "test funkcji", "..\test funkcji\test funkcji.csproj", "{5AB6148B-3465-46E8-8CFE-4B426865E2CA}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "test funkcji", "..\test funkcji\test funkcji.csproj", "{5AB6148B-3465-46E8-8CFE-4B426865E2CA}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BibliotekaTestowa", "..\BibliotekaTestowa\BibliotekaTestowa.csproj", "{EEA258F0-5B19-4945-9F67-2D99B9D8447E}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -21,6 +23,10 @@ Global
 		{5AB6148B-3465-46E8-8CFE-4B426865E2CA}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{5AB6148B-3465-46E8-8CFE-4B426865E2CA}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{5AB6148B-3465-46E8-8CFE-4B426865E2CA}.Release|Any CPU.Build.0 = Release|Any CPU
+		{EEA258F0-5B19-4945-9F67-2D99B9D8447E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{EEA258F0-5B19-4945-9F67-2D99B9D8447E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{EEA258F0-5B19-4945-9F67-2D99B9D8447E}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{EEA258F0-5B19-4945-9F67-2D99B9D8447E}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

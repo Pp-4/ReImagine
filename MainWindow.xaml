@@ -19,11 +19,14 @@
                     <Label Content="Julia Mode"    HorizontalAlignment="Left" Margin="0,0,0,0" VerticalAlignment="Top" FontSize="15" Width="85" Height="30"/>
                 </StackPanel>
                 <StackPanel x:Name="prawa_kolumna" HorizontalAlignment="Left" Margin="0,0,0,0" VerticalAlignment="Top" Orientation="Vertical">
-                   <TextBox x:Name="DepthNumber"   HorizontalAlignment="Left" Margin="0,0,0,0" VerticalAlignment="Top" TextWrapping="Wrap" FontSize="15" Background="White" Width="45" Height="30" Text="0"  Cursor="SizeNS" TextChanged="TextBox_TextChanged"  PreviewMouseWheel="TextBox_PreviewMouseWheel"/>
+                    <TextBox x:Name="DepthNumber"   HorizontalAlignment="Left" Margin="0,0,0,0" VerticalAlignment="Top" TextWrapping="Wrap" FontSize="15" Background="White" Width="45" Height="30" Text="0"  Cursor="SizeNS" TextChanged="TextBox_TextChanged"  PreviewMouseWheel="TextBox_PreviewMouseWheel"/>
                     <TextBox x:Name="ResXYNumber"  HorizontalAlignment="Left" Margin="0,0,0,0" VerticalAlignment="Top" TextWrapping="Wrap" FontSize="15" Background="White" Width="45" Height="30" Text="100" Cursor="SizeNS" TextChanged="TextBox_TextChanged"  PreviewMouseWheel="TextBox_PreviewMouseWheel"/>
                     <CheckBox x:Name="TempRes"     HorizontalAlignment="Left" Margin="0,8,0,9" VerticalAlignment="Top" IsChecked="True" Click="TempRes_Click"/>
                     <CheckBox x:Name="JuliaMode"   HorizontalAlignment="Left" Margin="0,8,0,0" VerticalAlignment="Top" IsChecked="True" Click="JuliaMode_Checked"/>
                 </StackPanel>
+            </StackPanel>
+            <StackPanel  Orientation="Vertical" Margin="0,10,0,0" VerticalAlignment="Top" Height="20" >
+                <TextBox x:Name="CustomEq"   HorizontalAlignment="Left" Margin="0,0,0,0" VerticalAlignment="Top" TextWrapping="Wrap" FontSize="15" Background="White" Width="160" Height="30" Text=""/>
             </StackPanel>
             <StackPanel x:Name="AdtVars" Orientation="Vertical" Margin="0,10,0,0" VerticalAlignment="Top" Height="100" ></StackPanel>
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Top">
