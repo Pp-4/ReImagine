@@ -11,8 +11,8 @@ namespace ReImagine
         public Point min, max;
         public ComplexNumber C = new(0, 0);
         public bool JuliaMode = false;
-        IntegralPoint Rozdzielczość;
-        Point[,] PointMatrix;               //Punkty na których przeprowadzane są operacje
+        readonly IntegralPoint Rozdzielczość;
+        readonly Point[,] PointMatrix;               //Punkty na których przeprowadzane są operacje
         public double[,] DepthMatrix;      //macierz przechowująca momenty ucieczki punktów
         public int CurrentDepth = 0;
         public SetCalculations(int ResolutionX, int ResolutionY, ComplexNumber C, Range<Point> Size)

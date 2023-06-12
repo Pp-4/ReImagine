@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Diagnostics.Eventing.Reader;
 using static System.Math;
 namespace ReImagine
 {
@@ -21,6 +22,7 @@ namespace ReImagine
         public static ComplexNumber operator +(double a, ComplexNumber b) => new(a + b.Re, b.Im);
         public static ComplexNumber operator +(ComplexNumber a, double b) => new(a.Re + b, a.Im);
         public static ComplexNumber operator -(ComplexNumber a, ComplexNumber b) => new(a.Re - b.Re, a.Im - b.Im);
+        public static ComplexNumber operator -(ComplexNumber a) => new(-a.Re, -a.Im);
         public static ComplexNumber operator -(double a, ComplexNumber b) => new(a - b.Re, b.Im);
         public static ComplexNumber operator -(ComplexNumber a, double b) => new(a.Re - b, a.Im);
         public static ComplexNumber operator *(ComplexNumber a, ComplexNumber b)//mnożenie
@@ -33,27 +35,32 @@ namespace ReImagine
         public static ComplexNumber operator *(ComplexNumber a, double b) => a * new ComplexNumber(b, 0d);
         public static ComplexNumber operator /(ComplexNumber a, ComplexNumber b)//dzielenie
         {
-            double divisor = (b.Re * b.Re + b.Im * b.Im);
-            double re = (a.Re * b.Re) + (a.Im * b.Im);
-            double im = (a.Im * b.Re) - (a.Re * b.Im);
-            return new(re / divisor, im / divisor);
+            if (b.Re != 0 && b.Im != 0)
+            {
+                var temp = b.Sprzężenie();
+                return (a * temp) / (b * temp);
+            }
+            else if (b.Im == 0) return new(a.Re / b.Re, a.Im / b.Im);
+            else return new(a.Im / b.Im, -a.Re / b.Im);
         }
-        public static ComplexNumber operator /(double a, ComplexNumber b) => new ComplexNumber(a, 0d) / b;
-        public static ComplexNumber operator /(ComplexNumber a, double b) => a / new ComplexNumber(b, 0d);
-
-        public static explicit operator ComplexNumber(Point a) => new(a.x,a.y);
-
-        public double Moduł() => Sqrt(Re * Re + Im * Im);   //Moduł liczby zespolonej (działa jak c=sqrt(a^2+b^2))
-        public double Argument() => Atan2(Im,Re);             //Argument liczby zespolonej
-        public ComplexNumber Power(double potęga)//Potęga liczby zespolonej wzorem de Moivre’a
+        public static ComplexNumber operator /(double a, ComplexNumber b) => new(b.Re / a, b.Im / a);
+        public static ComplexNumber operator /(ComplexNumber a, double b) => new(a.Re / b, a.Im / b);
+        public static bool operator ==(ComplexNumber a, ComplexNumber b) => a.Re == b.Re && a.Im == b.Im;
+        public static bool operator !=(ComplexNumber a, ComplexNumber b) => a.Re != b.Re || a.Im != b.Im;
+        public static explicit operator ComplexNumber(Point a) => new(a.x, a.y);
+        public double Moduł() => Sqrt(Re * Re + Im * Im);   //Moduł liczby zespolonej ,odległość od (0,0) /abs
+        public double Argument() => Atan2(Im, Re);          //Argument liczby zespolonej, kąt od    
+        public ComplexNumber Power(double potęga)   //Potęga liczby zespolonej wzorem de Moivre’a
         {
-            var M = Moduł();
-            var A = Argument();
-            var temp = Pow(M, potęga);
-            return new( temp * Cos(potęga * A), temp * Sin(potęga * A));
+            double temp = Pow(Moduł(), potęga);
+            double potA = potęga * Argument();
+            double re = temp * Cos(potA), im = temp * Sin(potA);
+            if (this.Im == 0 && potęga != (int)potęga) im = -im;
+            return new(re, im);
         }
-        public ComplexNumber Absolute() => new(Re >= 0 ? Re : -Re, Im >= 0 ? Im : -Im);//bardziej klasyczna wartość absolutna
-        public ComplexNumber Conjugate() => new(Re, -Im);//Wartość sprzężona  (część urojona *-1)
-        public ComplexNumber AntiConjugate() => new(-Re, Im);//nwm czy to jest do czegoś potrzebne
+        public ComplexNumber Absolute() => new(Abs(Re), Abs(Im));
+        public ComplexNumber Sprzężenie() => new(Re, -Im);//Sprzężenie - negacja części urojonej
+        public override int GetHashCode() => 0;
+        public override bool Equals(object? obj) => base.Equals(obj);
     }
-}   
+}

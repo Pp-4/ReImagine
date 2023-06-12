@@ -35,18 +35,18 @@ namespace ReImagine
         public static double SkalaRysowania = 100;//skala mniejsza niż 100 spowoduje zmniejszenie rozdzielczości
         public static bool JuliaMode = false, RelativeJuliaPosition = false;
         public static int WybranyWzór = 0;
-        public static List<string> Informacje = new List<string>(new string[100]);
+        public static List<string> Informacje = new(new string[100]);
         public static ComplexNumber[] DodatkoweZmienne = new ComplexNumber[] { new(0, 0), new(0, 0), new(0, 0), new(0, 0) };
 
     }
     public class FieldsKeys
     {
-        public static Dictionary<string, double> Pola = new Dictionary<string, double>();
+        public static Dictionary<string, double> Pola = new();
     }
     public partial class MainWindow : Window//code behind dla okna
     {
         public MainWindow() => InitializeComponent();//inicjalizacja okna
-        public SetCalculations OstatniFraktal;
+        public SetCalculations? OstatniFraktal;
         public SetExamples sets = new();
         private void Window_Loaded(object sender, RoutedEventArgs e)
         {   //ustalenie zawartości okna po jego zbudowaniu
@@ -62,7 +62,8 @@ namespace ReImagine
             sets.DodajMetodę("Burning Ship", (ComplexNumber[] n) => n[0].Absolute() * n[0].Absolute() + n[1]).DodajWzór("|Z|*|Z|+C").DodajOpis("Płonący statek");
             sets.DodajMetodę("Multibrot", (ComplexNumber[] n) => n[0].Power(n[2].Re) + n[1]).DodajWzór("Z^N+C").DodajZmienną(new(2, 2)).DodajOpis("Zgeneralizowana wersja zbioru Mandelbrota");
             sets.DodajMetodę("Phoenix", (ComplexNumber[] n) => n[0] * n[0] + n[1] + n[0] * n[2]).DodajWzór("Z*Z+C+K*Z").DodajZmienną(new(1, 1)).DodajOpis("paulbourke.net/fractals/phoenix_julia/");
-            sets.DodajMetodę("Tricorn", (ComplexNumber[] n) => (n[0] * n[0] + n[1]).Conjugate()).DodajWzór("~(Z*Z+C)").DodajOpis("insiders.intel.com/projects/fractal-tricorn-mandel-brot");
+            sets.DodajMetodę("Tricorn", (ComplexNumber[] n) => (n[0] * n[0] + n[1]).Sprzężenie()).DodajWzór("~(Z*Z+C)").DodajOpis("insiders.intel.com/projects/fractal-tricorn-mandel-brot");
+            sets.DodajMetodę("Test", (ComplexNumber[] n) => (n[0] * n[0] / 2 + n[1].Sprzężenie())).DodajWzór("~(Z*Z/2+C)").DodajOpis("test");
             foreach (string item in sets.ListaWzorów()) { SelectPredefined.Items.Add(item); }
             sets.Aktywuj("Mandelbrot");
         }
@@ -161,7 +162,7 @@ namespace ReImagine
                 sets.Aktywuj(sets.ListaWzorów()[temp.SelectedIndex]);
                 AdtVars.Children.Clear();
                 UpdateTextBox(23, $"Ilość nadmiarowych zmiennych:\n{sets.DodatkoweZmienne()}");
-                if (sets.DodatkoweZmienne() > 0) Interface(AdtVars,"P");
+                if (sets.DodatkoweZmienne() > 0) Interface(AdtVars, "P");
 
             }
             UpdateCanvas();
@@ -195,14 +196,17 @@ namespace ReImagine
             {
                 string output = "";
                 foreach (string info in LastHope.Informacje) if (info is not null) output += info + "\n";
-                InfoBox.Text = output;
+                if (InfoBox != null) InfoBox.Text = output;
+
             }
         }
-        public StackPanel Interface(StackPanel content, string name)
+        public static StackPanel Interface(StackPanel content, string name)
         {
-            TextBox P = new();
-            P.HorizontalAlignment = HorizontalAlignment.Left;
-            P.VerticalAlignment = VerticalAlignment.Top;
+            TextBox P = new()
+            {
+                HorizontalAlignment = HorizontalAlignment.Left,
+                VerticalAlignment = VerticalAlignment.Top
+            };
             Thickness margin = P.Margin;
             margin.Left = 10; margin.Right = 10; margin.Top = 10; margin.Bottom = 10;
             P.Margin = margin;
@@ -223,6 +227,37 @@ namespace ReImagine
             content.Children.Add(P);
             return content;
 
+        }
+
+        private void CustomEq_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            string equation = CustomEq.Text;
+            if (equation != null)
+            {
+                if (equation.Trim().Length < 1)
+                {
+                    equation = "0";
+                    SetPos();
+                }
+                else if (equation[0] == '0' && equation.Length > 1 && equation[1] != '.')
+                {
+                    equation = equation[1..];
+                    SetPos();
+                }
+                if (equation.Trim().Length>0)
+                {
+                    (List<string> tokeny, List<string> typy) = MathProcessing.Tokenizer(equation);
+                    var tree = MathProcessing.TreeBuilder(tokeny, typy);
+                    UpdateTextBox(21, $"tokeny:\n{string.Join(" ", tokeny)}", false);
+                    UpdateTextBox(22, $"typy:\n{string.Join(" ", typy)}");
+                    UpdateTextBox(23, $"drzewo:\n{tree}");
+                }
+            }
+            void SetPos()
+            {
+                CustomEq.Text = equation;
+                CustomEq.SelectionStart = equation.Length;
+            }
         }
     }
 }
