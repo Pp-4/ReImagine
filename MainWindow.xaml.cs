@@ -55,15 +55,15 @@ namespace ReImagine
             ResXYNumber.Text = LastHope.SkalaRysowania.ToString();
             DepthNumber.Text = LastHope.MaksIteracji.ToString();
             JuliaMode.IsChecked = LastHope.JuliaMode;
-            TempRes.IsChecked = false;
+            TempRes.IsChecked = true;
             SelectPredefined.SelectedIndex = 0;
             //SetsExamples.ListaRównań[LastHope.WybranyWzór].Interface(FunctionAddArgumentsField);
 
-            sets.DodajMetodę("Burning Ship", (ComplexNumber[] n) => n[0].Absolute() * n[0].Absolute() + n[1]).DodajWzór("|Z|*|Z|+C").DodajOpis("Płonący statek");
-            sets.DodajMetodę("Multibrot", (ComplexNumber[] n) => n[0].Power(n[2].Re) + n[1]).DodajWzór("Z^N+C").DodajZmienną(new(2, 2)).DodajOpis("Zgeneralizowana wersja zbioru Mandelbrota");
-            sets.DodajMetodę("Phoenix", (ComplexNumber[] n) => n[0] * n[0] + n[1] + n[2] * n[2]).DodajWzór("Z*Z+C+K*Z").DodajZmienną(new(1, 1)).DodajOpis("paulbourke.net/fractals/phoenix_julia/");
-            sets.DodajMetodę("Tricorn", (ComplexNumber[] n) => (n[0] * n[0] + n[1]).Sprzężenie()).DodajWzór("~(Z*Z+C)").DodajOpis("insiders.intel.com/projects/fractal-tricorn-mandel-brot");
-            sets.DodajMetodę("Test", (ComplexNumber[] n) => new(0,1)).DodajWzór("~(Z*Z/2+C)").DodajOpis("test");
+            sets.DodajMetodę("Burning Ship", (ComplexNumber[] n) => n[0].Absolute() * n[0].Absolute() + n[1]).UstawWzór("   ").UstawOpis("Płonący statek");
+            sets.DodajMetodę("Multibrot", (ComplexNumber[] n) => n[0].Power(n[2].Re) + n[1]).UstawWzór("Z^N+C").DodajZmienną(new(2, 2)).UstawOpis("Zgeneralizowana wersja zbioru Mandelbrota");
+            sets.DodajMetodę("Phoenix", (ComplexNumber[] n) => n[0] * n[0] + n[1] + n[2] * n[2]).UstawWzór("Z*Z+C+K*Z").DodajZmienną(new(1, 1)).UstawOpis("paulbourke.net/fractals/phoenix_julia/");
+            sets.DodajMetodę("Tricorn", (ComplexNumber[] n) => (n[0] * n[0] + n[1]).Sprzężenie()).UstawWzór("~(Z*Z+C)").UstawOpis("insiders.intel.com/projects/fractal-tricorn-mandel-brot");
+            sets.DodajMetodę("Test", (ComplexNumber[] n) => new(0,1)).UstawWzór("~(Z*Z/2+C)").UstawOpis("test");
             foreach (string item in sets.ListaWzorów()) { SelectPredefined.Items.Add(item); }
             sets.Aktywuj("Mandelbrot");
         }
@@ -82,6 +82,10 @@ namespace ReImagine
                 OstatniFraktal.JuliaMode = LastHope.JuliaMode;//wybranie trybu Julii
                 OstatniFraktal.Iteration(LastHope.MaksIteracji);//obliczenia
                 Img1.Source = Draw.DrawImage(Draw.ColorMap(OstatniFraktal.DepthMatrix));//rysowanie obrazu
+                string set = sets.AktywnaMetoda;
+                sets.Aktywuj("Test");
+                sets.UstawWzór(CustomEq.Text);
+                sets.Aktywuj(set);
             }
             catch { return false; }
             return true;
@@ -90,7 +94,7 @@ namespace ReImagine
         {//przybliżanie i oddalanie przy użyciu kółka myszy
             double scale = e.Delta > 0 ? 1.25 : 0.8;
             LastHope.Kamera = AffineTransformations.Zoom(scale, LastHope.Kamera, LastHope.PozLogMyszki[0]);
-            UpdateCanvas();
+            UpdateCanvas(25);
         }
         private void DrawWindow_MouseMove(object sender, MouseEventArgs e) //funkcja obsługuje przesuwanie obrazu oraz punktu C w trybie Julii
         {
@@ -165,7 +169,7 @@ namespace ReImagine
                 if (sets.DodatkoweZmienne() > 0) Interface(AdtVars, "P");
 
             }
-            UpdateCanvas();
+            UpdateCanvas(25);
         }
         private void TempRes_Click(object sender, RoutedEventArgs e)//zmniejsza rozdzielczość rysowania
         {
@@ -223,6 +227,7 @@ namespace ReImagine
             {
                 P.TextChanged += main.TextBox_TextChanged;
                 P.PreviewMouseWheel += main.TextBox_PreviewMouseWheel;
+
             }
             content.Children.Add(P);
             return content;
@@ -247,11 +252,11 @@ namespace ReImagine
                 if (equation.Trim().Length>0)
                 {
                     (List<string> tokeny, List<string> typy) = MathProcessing.Tokenizer(equation);
-                    var tree = MathProcessing.TreeBuilder(tokeny, typy);
-                    var output = MathProcessing.TreeParser(tree);
                     UpdateTextBox(21, $"tokeny:\n{string.Join(" ", tokeny)}", false);
                     UpdateTextBox(22, $"typy:\n{string.Join(" ", typy)}");
+                    var tree = MathProcessing.TreeBuilder(tokeny, typy);
                     UpdateTextBox(23, $"drzewo:\n{tree}");
+                    var output = MathProcessing.TreeParser(tree);
                     UpdateTextBox(23, $"wynik:\n{output}");
                 }
             }
@@ -260,6 +265,7 @@ namespace ReImagine
                 CustomEq.Text = equation;
                 CustomEq.SelectionStart = equation.Length;
             }
+            if(sets.AktywnaMetoda == "Test") UpdateCanvas(25);
         }
     }
 }

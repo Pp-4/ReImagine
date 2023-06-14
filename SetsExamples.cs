@@ -15,7 +15,7 @@ using System.Threading;
 
 namespace ReImagine
 {
-    public class SetExamples
+    public class SetExamples//wzorzec dla równań
     {
         class Zbiór
         {
@@ -34,7 +34,7 @@ namespace ReImagine
             }
         }
         readonly Dictionary<string, Zbiór> metody;
-        string AktywnaMetoda;
+        public string AktywnaMetoda;
         public SetExamples()
         {
             metody = new();
@@ -53,17 +53,21 @@ namespace ReImagine
             metody[AktywnaMetoda].Zmienne.Add(zmienna);
             return this;
         }
-        public SetExamples DodajWzór(string wzór)
+        public SetExamples UstawWzór(string wzór)
         {
             metody[AktywnaMetoda].Wzór = wzór;
             return this;
         }
-        public SetExamples DodajRównanie(Func<ComplexNumber[], ComplexNumber> równanie)
+        public String ZwróćWzór()
+        {
+            return metody[AktywnaMetoda].Wzór;
+        }
+        public SetExamples UstawRównanie(Func<ComplexNumber[], ComplexNumber> równanie)
         {
             metody[AktywnaMetoda].Równanie = równanie;
             return this;
         }
-        public SetExamples DodajOpis(string opis)
+        public SetExamples UstawOpis(string opis)
         {
             metody[AktywnaMetoda].Opis = opis;
             return this;

@@ -84,8 +84,8 @@ namespace ReImagine
         public static Node TreeBuilder(List<string> tokeny, List<string> typy)
         {
             List<Node> Tree = tokeny.Zip(typy, (typ, token) => new Node(token == "S" ? "NUM" : typ, token == "S" ? typ : null)).ToList();
-            foreach (Node expression in Tree) Debug.Write(expression);
-            Debug.Write('\n');
+            //foreach (Node expression in Tree) Debug.Write(expression);
+            //Debug.Write('\n');
             //tworzy bazę dla drzewa , każdy element staje się instancją Node:
             // type = typ, data = token
             int numerOperacji = 0;
@@ -97,7 +97,7 @@ namespace ReImagine
                 foreach (var wzorzec in wzorce)
                 {
                     List<int> temp = ZnajdźWzorce(typy, wzorzec.wyrażenie);
-                    foreach (int pos in temp) Debug.Write($"{pos} {wzorzec.typ} ");
+                    //foreach (int pos in temp) Debug.Write($"{pos} {wzorzec.typ} ");
                     if (temp.Count > 0) Debug.Write('\n');
                     if (temp.Count > 0 && temp[0] < tempPos)
                         (tempPos, tempWzorzec) = (temp[numerOperacji != 3 ? 0 : ^1], wzorzec);
@@ -120,40 +120,53 @@ namespace ReImagine
             }
             return Tree[0];
         }
-        public static dynamic TreeParser(Node węzeł)
+        public static dynamic TreeParser(Node węzeł, bool abstractMode = false, Dictionary<string, ComplexNumber>? lista = null)
         {
             if (węzeł.sub == null)
             {
                 if (węzeł.data is not null)
                 {
-                    if (double.TryParse(węzeł.data, out double ret)) return ret;
+
+                    if (double.TryParse(węzeł.data.Replace(".", ","), out double ret)) return ret;
+                    else if (abstractMode && lista is not null)
+                    {
+                        try
+                        {
+                            return lista[węzeł.data];
+                        }
+                        catch (ArgumentException)
+                        {
+                            return new ComplexNumber(węzeł.data);
+                        }
+                    }
                     else return new ComplexNumber(węzeł.data);
                 }
                 else return 0;
             }
-            switch (węzeł.type) {
-                case "NUM": return TreeParser(węzeł.sub[0]);
-                case "ADD": return TreeParser(węzeł.sub[0]) + TreeParser(węzeł.sub[1]);
-                case "SUB": return TreeParser(węzeł.sub[0]) - TreeParser(węzeł.sub[1]);
-                case "MUL": return TreeParser(węzeł.sub[0]) * TreeParser(węzeł.sub[1]);
-                case "DIV": return TreeParser(węzeł.sub[0]) / TreeParser(węzeł.sub[1]);
-                case "NEG": return -TreeParser(węzeł.sub[0]);
+            switch (węzeł.type)
+            {
+                case "NUM": return TreeParser(węzeł.sub[0], abstractMode,lista);
+                case "ADD": return TreeParser(węzeł.sub[0], abstractMode, lista) + TreeParser(węzeł.sub[1], abstractMode, lista);
+                case "SUB": return TreeParser(węzeł.sub[0], abstractMode, lista) - TreeParser(węzeł.sub[1], abstractMode, lista);
+                case "MUL": return TreeParser(węzeł.sub[0], abstractMode, lista) * TreeParser(węzeł.sub[1], abstractMode, lista);
+                case "DIV": return TreeParser(węzeł.sub[0], abstractMode, lista) / TreeParser(węzeł.sub[1], abstractMode, lista);
+                case "NEG": return -TreeParser(węzeł.sub[0], abstractMode, lista);
                 case "POW":
-                    var numPow0 = TypeCheck(TreeParser(węzeł.sub[0]));
-                    var numPow1 = TypeCheck(TreeParser(węzeł.sub[1]));
-                    if (numPow0.Item2) 
-                        if (numPow1.Item2) return Math.Pow(numPow1.Item1, numPow1.Item1);
+                    var numPow0 = TypeCheck(TreeParser(węzeł.sub[0], abstractMode, lista));
+                    var numPow1 = TypeCheck(TreeParser(węzeł.sub[1], abstractMode, lista));
+                    if (numPow0.Item2)
+                        if (numPow1.Item2) return Math.Pow(numPow0.Item1, numPow1.Item1);
                         else return Math.Pow(numPow0.Item1, numPow1.Item1.Re);
                     else
                         if (numPow1.Item2) return numPow0.Item1.Power(numPow1.Item1);
-                        else return numPow0.Item1.Power(numPow1.Item1.Re);
+                    else return numPow0.Item1.Power(numPow1.Item1.Re);
                 case "ABS":
-                    var numAbs = TypeCheck(TreeParser(węzeł.sub[0]));
+                    var numAbs = TypeCheck(TreeParser(węzeł.sub[0], abstractMode, lista));
                     if (numAbs.Item2) return Math.Abs(numAbs.Item1);
                     else return numAbs.Item1.Moduł();
                 case "FUN":
                     string typ = węzeł.sub[0].type.ToLower();
-                    var numFun = TypeCheck(TreeParser(węzeł.sub[1]));
+                    var numFun = TypeCheck(TreeParser(węzeł.sub[1], abstractMode, lista));
                     if (numFun.Item2)
                     {
                         double numD = numFun.Item1;
@@ -176,7 +189,8 @@ namespace ReImagine
                             "im" => numC.Im,
                             "mod" or "abs" => numC.Moduł(),
                             "arg" => numC.Argument(),
-                            _ => new ComplexNumber(0,0),
+                            "con" => numC.Sprzężenie(),
+                            _ => new ComplexNumber(0, 0),
                         };
                     }
                 default: return 0;
@@ -186,11 +200,12 @@ namespace ReImagine
     public static partial class MathProcessing//#TODO zadbać o notację wykładniczą
     {
         public static (dynamic, bool) TypeCheck(dynamic com) => (com, com.GetType() == typeof(double));
-        public class Node {
+        public class Node
+        {
             public List<Node>? sub;
             public string? data;
             public string type;
-            public Node(string type, string? data = null,List<Node>? sub = null)
+            public Node(string type, string? data = null, List<Node>? sub = null)
             {
                 this.sub = sub;
                 this.data = data;
@@ -202,7 +217,7 @@ namespace ReImagine
                 this.data = data;
                 this.type = type;
             }
-            public override string ToString() => $"{type} {(data is not null ?data:sub is not null? "("+string.Join(",",sub)+")":"")} ";
+            public override string ToString() => $"{type} {(data is not null ? data : sub is not null ? "(" + string.Join(",", sub) + ")" : "")} ";
         }
         private static List<int> ZnajdźWzorce(List<string> lista, List<string> wzorzec)
         {
@@ -243,7 +258,8 @@ namespace ReImagine
                 new(new(){"S","-","S"},"SUB",new(){0,2})
             }}
         };
-        private class Wyrażenie {
+        private class Wyrażenie
+        {
             public List<string> wyrażenie;
             public string typ;
             public List<int> maska;
