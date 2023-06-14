@@ -11,19 +11,44 @@ namespace ReImagine
             Re = re;
             Im = im;
         }
+        public ComplexNumber(ComplexNumber a)
+        {
+            this.Re = a.Re;
+            this.Im = a.Im;
+        }
+        public ComplexNumber(string s)
+        {
+            if (s != "i")
+            {
+                if(!double.TryParse(s, out Re)) Re = 0;
+                Im = 0;
+            }
+            else
+            {
+                Re = 0;
+                Im = 1;
+            }
+        }
+        public ComplexNumber(double a) {
+            Re = a; Im = 0;
+        }
+        public ComplexNumber(int a)
+        {
+            Re = (double)a; Im = 0;
+        }
         public ComplexNumber(Point a)
         {
             Re = a.x;
             Im = a.y;
         }
-        public override string ToString() => $"{Re} + {Im}i";
+        public override string ToString() => $"{Re}{(Im==0?"":Im<0?" - ":" + ")}{(Im!=0 && Im!=1?Abs(Im):"")}{(Im!=0?"i":"")}";
         public Point ToPoint() => new(Re, Im);
         public static ComplexNumber operator +(ComplexNumber a, ComplexNumber b) => new(a.Re + b.Re, a.Im + b.Im);
         public static ComplexNumber operator +(double a, ComplexNumber b) => new(a + b.Re, b.Im);
         public static ComplexNumber operator +(ComplexNumber a, double b) => new(a.Re + b, a.Im);
         public static ComplexNumber operator -(ComplexNumber a, ComplexNumber b) => new(a.Re - b.Re, a.Im - b.Im);
         public static ComplexNumber operator -(ComplexNumber a) => new(-a.Re, -a.Im);
-        public static ComplexNumber operator -(double a, ComplexNumber b) => new(a - b.Re, b.Im);
+        public static ComplexNumber operator -(double a, ComplexNumber b) => new(a - b.Re, -b.Im);
         public static ComplexNumber operator -(ComplexNumber a, double b) => new(a.Re - b, a.Im);
         public static ComplexNumber operator *(ComplexNumber a, ComplexNumber b)//mnożenie
         {

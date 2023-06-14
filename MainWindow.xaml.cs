@@ -61,9 +61,9 @@ namespace ReImagine
 
             sets.DodajMetodę("Burning Ship", (ComplexNumber[] n) => n[0].Absolute() * n[0].Absolute() + n[1]).DodajWzór("|Z|*|Z|+C").DodajOpis("Płonący statek");
             sets.DodajMetodę("Multibrot", (ComplexNumber[] n) => n[0].Power(n[2].Re) + n[1]).DodajWzór("Z^N+C").DodajZmienną(new(2, 2)).DodajOpis("Zgeneralizowana wersja zbioru Mandelbrota");
-            sets.DodajMetodę("Phoenix", (ComplexNumber[] n) => n[0] * n[0] + n[1] + n[0] * n[2]).DodajWzór("Z*Z+C+K*Z").DodajZmienną(new(1, 1)).DodajOpis("paulbourke.net/fractals/phoenix_julia/");
+            sets.DodajMetodę("Phoenix", (ComplexNumber[] n) => n[0] * n[0] + n[1] + n[2] * n[2]).DodajWzór("Z*Z+C+K*Z").DodajZmienną(new(1, 1)).DodajOpis("paulbourke.net/fractals/phoenix_julia/");
             sets.DodajMetodę("Tricorn", (ComplexNumber[] n) => (n[0] * n[0] + n[1]).Sprzężenie()).DodajWzór("~(Z*Z+C)").DodajOpis("insiders.intel.com/projects/fractal-tricorn-mandel-brot");
-            sets.DodajMetodę("Test", (ComplexNumber[] n) => (n[0] * n[0] / 2 + n[1].Sprzężenie())).DodajWzór("~(Z*Z/2+C)").DodajOpis("test");
+            sets.DodajMetodę("Test", (ComplexNumber[] n) => new(0,1)).DodajWzór("~(Z*Z/2+C)").DodajOpis("test");
             foreach (string item in sets.ListaWzorów()) { SelectPredefined.Items.Add(item); }
             sets.Aktywuj("Mandelbrot");
         }
@@ -248,9 +248,11 @@ namespace ReImagine
                 {
                     (List<string> tokeny, List<string> typy) = MathProcessing.Tokenizer(equation);
                     var tree = MathProcessing.TreeBuilder(tokeny, typy);
+                    var output = MathProcessing.TreeParser(tree);
                     UpdateTextBox(21, $"tokeny:\n{string.Join(" ", tokeny)}", false);
                     UpdateTextBox(22, $"typy:\n{string.Join(" ", typy)}");
                     UpdateTextBox(23, $"drzewo:\n{tree}");
+                    UpdateTextBox(23, $"wynik:\n{output}");
                 }
             }
             void SetPos()

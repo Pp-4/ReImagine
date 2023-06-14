@@ -4,9 +4,29 @@ using System.Collections.Generic;
 using System.Text.RegularExpressions;
 using System.Runtime.CompilerServices;
 using System.Diagnostics;
-
+using System.Windows.Controls.Ribbon.Primitives;
 namespace ReImagine
 {
+    //Co chcę uzyskać :
+    //użytkownik wprowadza ciąg tekstowy
+    //wynikiem działania mathProcessing powinna być lista kroków do wykonania na macierzy wejściowej
+    //praser musi rozpoznawać następujące rzeczy:
+    //liczby rzeczywiste np. 2 , 2.3 -2.3 itp
+    //liczby zespolone np. 2+i , i , -1i+2 itp
+    //kolejność wykonywania wyrażeń , zgodnie z PEMDAS
+    //funkcje zawarte w wyrażeniu np abs(), pow(), cos() itp
+    //zmienne rzeczywiste(max 3?): x,y,w,z pisane małą literą
+    //zmienne zespolone, pisane dużą literą: Z,C,P,K
+    //generalnie, ciąg tekstowy o długości jeden oznacza zmienną
+    //wyjątki:
+    // zmienna zespolona Z oznacza wartość w macierzy
+    // litera "i" nie oznacza zmiennej tylko moduł urojony liczby zespolonej
+    //chcąc uzyskać dostęp do własności liczby zespolonej, np.jej część rzeczywistą
+    //należy wywołać odpowiednią funkcję : Re(Z), Re(2), Re(2+2i)
+    //parser powinien w pierwszej kolejności spróbować
+    //utworzyć liczbę rzeczywistą, dopiero potem zespoloną np. wartość "2" powinna zostać
+    //potraktowana jako liczba rzeczywista , nie jako 2+0i,
+
     public static partial class MathProcessing//#TODO zadbać o notację wykładniczą
     {
         public static (List<string>, List<string>) Tokenizer(string ciągWejściowy)
@@ -55,24 +75,27 @@ namespace ReImagine
             }
             foreach (string token in tokeny)
             {
-                if (IsNumber(token) || token == "i") typy.Add("S");
+                if (IsNumber(token) || (token.Length == 1 && char.IsLetter(token[0]))) typy.Add("S");
                 else if (token.Any(char.IsAsciiLetter)) typy.Add("F");
                 else typy.Add(token);
             }
             return (tokeny, typy);
         }
-        public static Node TreeBuilder(List<string> tokeny, List<string> typy) {
+        public static Node TreeBuilder(List<string> tokeny, List<string> typy)
+        {
             List<Node> Tree = tokeny.Zip(typy, (typ, token) => new Node(token == "S" ? "NUM" : typ, token == "S" ? typ : null)).ToList();
             foreach (Node expression in Tree) Debug.Write(expression);
             Debug.Write('\n');
             //tworzy bazę dla drzewa , każdy element staje się instancją Node:
             // type = typ, data = token
             int numerOperacji = 0;
-            while (numerOperacji < listaWzorców.Count) {
+            while (numerOperacji < listaWzorców.Count)
+            {
                 var wzorce = listaWzorców["wzorzec" + numerOperacji];
                 int tempPos = typy.Count;
                 Wyrażenie? tempWzorzec = null;
-                foreach (var wzorzec in wzorce) {
+                foreach (var wzorzec in wzorce)
+                {
                     List<int> temp = ZnajdźWzorce(typy, wzorzec.wyrażenie);
                     foreach (int pos in temp) Debug.Write($"{pos} {wzorzec.typ} ");
                     if (temp.Count > 0) Debug.Write('\n');
@@ -83,8 +106,9 @@ namespace ReImagine
                 {
                     List<Node> tempList = new();
                     foreach (int pos in tempWzorzec.maska) tempList.Add(Tree[tempPos + pos]);
-                    Node tempNode = new(tempWzorzec.typ,tempList);
-                    foreach (var element in tempWzorzec.wyrażenie) {
+                    Node tempNode = new(tempWzorzec.typ, tempList);
+                    foreach (var element in tempWzorzec.wyrażenie)
+                    {
                         Tree.RemoveAt(tempPos);
                         typy.RemoveAt(tempPos);
                     }
@@ -96,9 +120,72 @@ namespace ReImagine
             }
             return Tree[0];
         }
+        public static dynamic TreeParser(Node węzeł)
+        {
+            if (węzeł.sub == null)
+            {
+                if (węzeł.data is not null)
+                {
+                    if (double.TryParse(węzeł.data, out double ret)) return ret;
+                    else return new ComplexNumber(węzeł.data);
+                }
+                else return 0;
+            }
+            switch (węzeł.type) {
+                case "NUM": return TreeParser(węzeł.sub[0]);
+                case "ADD": return TreeParser(węzeł.sub[0]) + TreeParser(węzeł.sub[1]);
+                case "SUB": return TreeParser(węzeł.sub[0]) - TreeParser(węzeł.sub[1]);
+                case "MUL": return TreeParser(węzeł.sub[0]) * TreeParser(węzeł.sub[1]);
+                case "DIV": return TreeParser(węzeł.sub[0]) / TreeParser(węzeł.sub[1]);
+                case "NEG": return -TreeParser(węzeł.sub[0]);
+                case "POW":
+                    var numPow0 = TypeCheck(TreeParser(węzeł.sub[0]));
+                    var numPow1 = TypeCheck(TreeParser(węzeł.sub[1]));
+                    if (numPow0.Item2) 
+                        if (numPow1.Item2) return Math.Pow(numPow1.Item1, numPow1.Item1);
+                        else return Math.Pow(numPow0.Item1, numPow1.Item1.Re);
+                    else
+                        if (numPow1.Item2) return numPow0.Item1.Power(numPow1.Item1);
+                        else return numPow0.Item1.Power(numPow1.Item1.Re);
+                case "ABS":
+                    var numAbs = TypeCheck(TreeParser(węzeł.sub[0]));
+                    if (numAbs.Item2) return Math.Abs(numAbs.Item1);
+                    else return numAbs.Item1.Moduł();
+                case "FUN":
+                    string typ = węzeł.sub[0].type.ToLower();
+                    var numFun = TypeCheck(TreeParser(węzeł.sub[1]));
+                    if (numFun.Item2)
+                    {
+                        double numD = numFun.Item1;
+                        return typ switch
+                        {
+                            "re" => numD,
+                            "im" => 0,
+                            "abs" => Math.Abs(numD),
+                            "cos" => Math.Cos(numD),
+                            "sin" => Math.Sin(numD),
+                            _ => 0,
+                        };
+                    }
+                    else
+                    {
+                        ComplexNumber numC = new(numFun.Item1);
+                        return typ switch
+                        {
+                            "re" => numC.Re,
+                            "im" => numC.Im,
+                            "mod" or "abs" => numC.Moduł(),
+                            "arg" => numC.Argument(),
+                            _ => new ComplexNumber(0,0),
+                        };
+                    }
+                default: return 0;
+            }
+        }
     }
     public static partial class MathProcessing//#TODO zadbać o notację wykładniczą
     {
+        public static (dynamic, bool) TypeCheck(dynamic com) => (com, com.GetType() == typeof(double));
         public class Node {
             public List<Node>? sub;
             public string? data;
@@ -139,9 +226,8 @@ namespace ReImagine
             { "wzorzec0",new(){new(new(){"|","S","|"},"ABS",new(){1}) }},//wykrywa abs
             { "wzorzec1",new(){//wykrywa wyrażenie/a zawarte w funkcji
                 new(new(){"F","(","S",")"},"FUN",new(){0,2}),
-                new(new(){"F","(","S","S",")"},"FUN",new(){0,2,3}),
-                new(new(){"F","(","S", "S", "S",")"},"FUN",new(){0,2,3,4}),
-                new(new(){"S",".","F","(",")"},"FUN",new(){0,2})
+                new(new(){"F","(","S",",","S",")"},"FUN",new(){0,2,3}),
+                new(new(){"F","(","S",",","S",",","S",")"},"FUN",new(){0,2,3,4}),
             }},
             { "wzorzec2",new(){new(new(){"S","^","S"},"POW",new(){0,2}) }},//wykrywa potęgowanie
             { "wzorzec3",new(){new(new(){"(","S",")"},"NUM",new(){1}) }},//wykrywa nawiasy
@@ -155,10 +241,9 @@ namespace ReImagine
                 new(new(){"-","S"},"NEG",new(){1}),
                 new(new(){"S","+","S"},"ADD",new(){0,2}),
                 new(new(){"S","-","S"},"SUB",new(){0,2})
-            }},
-            { "wzorzec6",new(){new(new(){"S",".","S"},"ATR",new(){0,2}) }},//wykrywa atrybut
+            }}
         };
-        internal class Wyrażenie {
+        private class Wyrażenie {
             public List<string> wyrażenie;
             public string typ;
             public List<int> maska;
