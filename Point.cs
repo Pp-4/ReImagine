@@ -44,12 +44,14 @@
         public static explicit operator Point(System.Windows.Point v) => new(v);
         public static explicit operator Point(System.Drawing.Point v) => new(v);
     }
-    public class IntegralPoint//dla trzymania rzeczy takich jak rozdzielczość itp , generalnie wartości bez przecinków
+    public struct Range<T>(T min, T max)//wartości skrajne przedziału min max
     {
-        public int x, y;
-        public IntegralPoint(int x, int y)
-        {
-            this.x = x; this.y = y;
-        }
+        public T Min { get; set; } = min;
+        public T Max { get; set; } = max;
+    }
+    public struct IntegralPoint(int x, int y)//dla trzymania rzeczy takich jak rozdzielczość itp , generalnie wartości bez przecinków
+    {
+        public int X { get; set; } = x;
+        public int Y { get; set; } = y;
     }
 }

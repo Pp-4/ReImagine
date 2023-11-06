@@ -13,8 +13,8 @@ namespace ReImagine
         }
         public ComplexNumber(ComplexNumber a)
         {
-            this.Re = a.Re;
-            this.Im = a.Im;
+            Re = a.Re;
+            Im = a.Im;
         }
         public ComplexNumber(string s)
         {
@@ -34,7 +34,7 @@ namespace ReImagine
         }
         public ComplexNumber(int a)
         {
-            Re = (double)a; Im = 0;
+            Re = a; Im = 0;
         }
         public ComplexNumber(Point a)
         {
@@ -80,7 +80,7 @@ namespace ReImagine
             double temp = Pow(Moduł(), potęga);
             double potA = potęga * Argument();
             double re = temp * Cos(potA), im = temp * Sin(potA);
-            if (this.Im == 0 && potęga != (int)potęga) im = -im;
+            if (Im == 0 && potęga != (int)potęga) im = -im;
             return new(re, im);
         }
         public ComplexNumber Absolute() => new(Abs(Re), Abs(Im));

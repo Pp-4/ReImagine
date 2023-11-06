@@ -15,7 +15,7 @@ namespace ReImagine
             int resX = pixels.GetUpperBound(0) + 1;
             int resY = pixels.GetUpperBound(1) + 1;
 
-            WriteableBitmap writableImg = new WriteableBitmap(resX, resY, 96, 96, PixelFormats.Bgr32, null);
+            WriteableBitmap writableImg = new(resX, resY, 96, 96, PixelFormats.Bgr32, null);
 
             //lock the buffer
             writableImg.Lock();
@@ -44,7 +44,7 @@ namespace ReImagine
             int resX = pixels.GetUpperBound(0) + 1;
             int resY = pixels.GetUpperBound(1) + 1;
 
-            WriteableBitmap writableImg = new WriteableBitmap(resX, resY, 96, 96, PixelFormats.Bgr32, null);
+            WriteableBitmap writableImg = new(resX, resY, 96, 96, PixelFormats.Bgr32, null);
 
             //lock the buffer
             writableImg.Lock();

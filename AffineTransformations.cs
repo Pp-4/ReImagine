@@ -4,14 +4,14 @@
     {
         public static Range<Point> Zoom(double SkalaPrzybliżenia, Range<Point> Kamera, Point PunktPrzybliżenia)//Przybliżanie kamery w punkcie docelowym
         {
-            Kamera.min -= PunktPrzybliżenia;
-            Kamera.max -= PunktPrzybliżenia;   //przesunięcie kamery tak, aby Punkt przybliżenia znajdował się w (0,0)
+            Kamera.Min -= PunktPrzybliżenia;
+            Kamera.Max -= PunktPrzybliżenia;   //przesunięcie kamery tak, aby Punkt przybliżenia znajdował się w (0,0)
 
-            Kamera.min /= SkalaPrzybliżenia;
-            Kamera.max /= SkalaPrzybliżenia;   //przybliżenie o skalę
+            Kamera.Min /= SkalaPrzybliżenia;
+            Kamera.Max /= SkalaPrzybliżenia;   //przybliżenie o skalę
 
-            Kamera.min += PunktPrzybliżenia;
-            Kamera.max += PunktPrzybliżenia;   //Przesunięcie kamery z powrotem
+            Kamera.Min += PunktPrzybliżenia;
+            Kamera.Max += PunktPrzybliżenia;   //Przesunięcie kamery z powrotem
 
             return Kamera;//Zwraca nową pozycję kamery , już po przybliżeniu
         }
@@ -19,8 +19,8 @@
         public static (Range<Point>, Point[]) Pan(Range<Point> Kamera, Point[] PozycjeReferencyjne)//Przesuwanie kamery
         {
             Point delta = PozycjeReferencyjne[0] - PozycjeReferencyjne[1];
-            Kamera.min -= delta;
-            Kamera.max -= delta;
+            Kamera.Min -= delta;
+            Kamera.Max -= delta;
             PozycjeReferencyjne[0] -= delta;
             PozycjeReferencyjne[1] -= delta;
 
@@ -28,17 +28,17 @@
         }
         public static Range<Point> Ratio(Range<Point> Kamera, Point RozmiarOdniesienia)//Zmiana proporcji kamery
         {//Rozmiar odniesienia może być wymiarem źródłowym, proporcjami, lub znormalizowanymi proporcjami
-            Point proporcja = Ratio(RozmiarOdniesienia) / Ratio(Kamera.min - Kamera.max);//o ile % zmieniły się proporcje kamery
-            Point środek = (Kamera.max + Kamera.min) / 2;
+            Point proporcja = Ratio(RozmiarOdniesienia) / Ratio(Kamera.Min - Kamera.Max);//o ile % zmieniły się proporcje kamery
+            Point środek = (Kamera.Max + Kamera.Min) / 2;
 
-            Kamera.min -= środek;
-            Kamera.max -= środek;
+            Kamera.Min -= środek;
+            Kamera.Max -= środek;
 
-            Kamera.min *= proporcja;
-            Kamera.max *= proporcja;
+            Kamera.Min *= proporcja;
+            Kamera.Max *= proporcja;
 
-            Kamera.min += środek;
-            Kamera.max += środek;
+            Kamera.Min += środek;
+            Kamera.Max += środek;
 
             return Kamera;
         }
