@@ -22,7 +22,7 @@ namespace TestParsera
             ComplexNumber[] zmienne = { new(0, 0), new ComplexNumber(1, 1) };
             RacjonalizujDrzewo(BudujDrzewo(tokeny, typy), zmienne);
             double[,] example = { };
-            ObliczRównanie(ref example, ref example, PrzygotujRównanie());
+            ObliczRównanie(ref example, ref example, KompilujRównanie("null"));
         }
         public static (List<string>, List<string>) TokenizujTekst(string tekst)
         {//Rozbija tekst na tokeny
@@ -130,7 +130,6 @@ namespace TestParsera
             if (Root)
             {
                 stan = new StanRacjonalny();
-                stan.tekst += "ComplexNumber out = 0;\n";
             }
             if (stan != null)
             {
@@ -140,7 +139,7 @@ namespace TestParsera
                     int LiczbaArgumentów = 0;
                     if (Drzewo.dzieci != null) LiczbaArgumentów = Drzewo.dzieci.Count;
                     string z1, z2;
-                    string PrawaStrona = "out", LewaStrona = "";
+                    string PrawaStrona = "output", LewaStrona = "";
                     switch (LiczbaArgumentów)
                     {
                         case 0://Operacja typu num nie posiada wartosć ale nie dzieci
@@ -153,13 +152,13 @@ namespace TestParsera
                                 else
                                 {
                                     string zmienna = $"l{stan.dodaneLiczby.Count}";
-                                    stan.tekst += $"double {zmienna} = {Drzewo.liczba};\n";
+                                    stan.tekst += $"   double {zmienna} = {Drzewo.liczba};\n";
                                     tekst = zmienna;
                                     stan.dodaneLiczby.Add(Drzewo.liczba, zmienna);
                                 }
                                 if (Root)
                                 {
-                                    stan.tekst += $"out = {tekst};\n";
+                                    stan.tekst += $"output = {tekst};\n";
                                 }
                             }
                             break;
@@ -181,7 +180,7 @@ namespace TestParsera
                                 LewaStrona = $"p{stan.index}";
                                 stan.index++;
                             }
-                            else LewaStrona = "out";
+                            else LewaStrona = "output";
                             stan.tekst += $"{LewaStrona} = {PrawaStrona}";
                             tekst = LewaStrona;
                             break;
@@ -202,8 +201,8 @@ namespace TestParsera
                                 LewaStrona = $"p{stan.index}";
                                 stan.index++;
                             }
-                            else LewaStrona = "out";
-                            stan.tekst += $"{LewaStrona} = {PrawaStrona}";
+                            else LewaStrona = "output";
+                            stan.tekst += $"   double {LewaStrona} = {PrawaStrona}";
                             tekst = LewaStrona;
                             break;
                         default://operacje wieloargumentowe zazwyczaj funkcje
@@ -215,25 +214,16 @@ namespace TestParsera
                 {
                     return ("Błąd! Niepoprawne równanie !", new StanRacjonalny());
                 }
-                return (Root ? stan.tekst += "return out;" : tekst, stan);
+                return (Root ? stan.tekst += "   return output;" : tekst, stan);
             }
             return ("Błąd! Niepoprawne równanie !", new StanRacjonalny());
         }
         public static string KompilujRównanie(string kod)
         {//Tworzy gotowe równanie matematyczne do wykonania
-            string code = @$"
-namespace TestParsera
-{{
-    public class Program
-    {{
-        private static void Main(string[] args) {{ 
-            {kod}
-            System.Console.WriteLine(output); }}
-    }}
-}}
-";
+            string code = $"namespace TestParsera {{\n public class NazwaKlasy {{\n  private static double NazwaMetody(string[] args) {{\n{kod}\n  }}\n }}\n}}";
             var syntaxTree = CSharpSyntaxTree.ParseText(code, new CSharpParseOptions(LanguageVersion.CSharp10));
             string basePath = Path.GetDirectoryName(typeof(System.Runtime.GCSettings).GetTypeInfo().Assembly.Location);
+            Console.WriteLine(syntaxTree);
             string selfPath = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
             var root = syntaxTree.GetRoot() as CompilationUnitSyntax;
             var references = root.Usings;
@@ -254,21 +244,30 @@ namespace TestParsera
                     executableReferences.Add(MetadataReference.CreateFromFile(reference));
                 }
             }
-            var compilation = CSharpCompilation.Create(Path.GetRandomFileName(), new[] { syntaxTree }, executableReferences, new CSharpCompilationOptions(OutputKind.ConsoleApplication));
+            var compilation = CSharpCompilation.Create("KernelObliczeniowy", new[] { syntaxTree }, executableReferences, new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
             using (var memoryStream = new MemoryStream())
             {
                 EmitResult compilationResult = compilation.Emit(memoryStream);
+                //kompilacja dll
+
                 foreach (var diagnostic in compilationResult.Diagnostics) Console.WriteLine(diagnostic);
                 if (compilationResult.Success)
                 {
                     memoryStream.Seek(0, SeekOrigin.Begin);
-                    AssemblyLoadContext assemblyContext = new AssemblyLoadContext(Path.GetRandomFileName(), true);
+                    AssemblyLoadContext assemblyContext = new("KernelObliczeniowy", true);
                     Assembly assembly = assemblyContext.LoadFromStream(memoryStream);
-                    var entryPoint = compilation.GetEntryPoint(CancellationToken.None);
-                    var type = assembly.GetType($"{entryPoint.ContainingNamespace.MetadataName}.{entryPoint.ContainingType.MetadataName}");
-                    var instance = assembly.CreateInstance(type.FullName);
-                    var method = type.GetMethod(entryPoint.MetadataName, BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static);
-                    method.Invoke(instance, BindingFlags.InvokeMethod, Type.DefaultBinder, new object[] { new string[] { "abc" } }, null);
+                    //załadowanie dll do pamięci
+                    //Type[] types = assembly.GetTypes();
+                    Type Klasa = assembly.GetType("TestParsera.NazwaKlasy", true,true);
+                    MethodInfo Metoda = Klasa.GetMethod("NazwaMetody", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static);
+                    var Instancja = assembly.CreateInstance(Metoda.Name);
+                    //zlokalizowanie metody do wywołania
+
+                    //var entryPoint = compilation.GetEntryPoint(CancellationToken.None);
+                    //var type = assembly.GetType($"{entryPoint.ContainingNamespace.MetadataName}.{entryPoint.ContainingType.MetadataName}");
+                    //var instance = assembly.CreateInstance(type.FullName);
+                    //var method = type.GetMethod(entryPoint.MetadataName, BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static);
+                    //method.Invoke(instance, BindingFlags.InvokeMethod, Type.DefaultBinder, new object[] {}, null);
                     assemblyContext.Unload();
                 }
             }

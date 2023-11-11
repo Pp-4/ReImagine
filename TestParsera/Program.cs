@@ -24,7 +24,7 @@ namespace TestParsera
         static void Main()
         {
             //string[] testy = { "Z.re()", "...", Z*Z+C*C+Z", "3..3", "Z", "Z+C", "2Z+C", "2^10", "re(Z)+C*C*C*C*C*C*C*C*C*C" };
-            string[] testy = { "Z*Z+C*C+Z" };
+            string[] testy = { "2+3" };
             ComplexNumber[] zmienne = { new(0, 0), new(1, 1) };
             //foreach (string równanie in testy) Console.WriteLine(TestRównania(równanie));
 
@@ -36,8 +36,7 @@ namespace TestParsera
                 ParserWyrażeń.Node drzewo = ParserWyrażeń.BudujDrzewo(temp.Item1, temp.Item2);
                 //Console.WriteLine(drzewo + "  =>");
                 string wynik = ParserWyrażeń.RacjonalizujDrzewo(drzewo, zmienne).Item1;
-                Console.WriteLine(wynik);
-                KompliacjaRównania(wynik);
+                ParserWyrażeń.KompilujRównanie(wynik);
             }
         }
         public static string TestRównania(string równanie)
