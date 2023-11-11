@@ -1,21 +1,12 @@
-﻿using System;
-using System.IO;
-using System.Linq;
-using System.Reflection;
+﻿using System.Reflection;
 using System.Diagnostics;
-using System.Collections.Generic;
-using System.Text.RegularExpressions;
-using System.Runtime.InteropServices.Marshalling;
-
-
-using static System.Math;
-using TestParsera;
 
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Emit;
 using Microsoft.CodeAnalysis.Text;
 using Microsoft.CodeAnalysis;
+using System.Runtime.Loader;
 
 namespace TestParsera
 {//1. Zamiana tekstu na tokeny
@@ -33,9 +24,10 @@ namespace TestParsera
         static void Main()
         {
             //string[] testy = { "Z.re()", "...", Z*Z+C*C+Z", "3..3", "Z", "Z+C", "2Z+C", "2^10", "re(Z)+C*C*C*C*C*C*C*C*C*C" };
-            string[] testy = { "1" };
+            string[] testy = { "Z*Z+C*C+Z" };
             ComplexNumber[] zmienne = { new(0, 0), new(1, 1) };
             //foreach (string równanie in testy) Console.WriteLine(TestRównania(równanie));
+
             foreach (string równanie in testy)
             {
                 Console.WriteLine(równanie + "  =>");
@@ -47,7 +39,6 @@ namespace TestParsera
                 Console.WriteLine(wynik);
                 KompliacjaRównania(wynik);
             }
-
         }
         public static string TestRównania(string równanie)
         {
@@ -73,64 +64,20 @@ namespace TestParsera
             watch.Reset();
             return wynik;
         }
-        public static void KompliacjaRównania(string kod) {
-
-            string code = @"
-
-using System;
-namespace TestParsera{
-    public class DynamicMethod
-    {
-        public static ComplexNumber Execute()
-        {
-            TestParsera.ComplexNumber output = new(0);
-            double l0 = 2;
-            output = new(l0);
-            return output;
-        }
-    }
-}
-        ";
-
-            SyntaxTree syntaxTree = CSharpSyntaxTree.ParseText(code);
-
-            // Tworzymy kompilator C#.
-            CSharpCompilation compilation = CSharpCompilation.Create(
-                "DynamicAssembly",
-                new[] { syntaxTree },
-                new[] { MetadataReference.CreateFromFile(typeof(object).GetTypeInfo().Assembly.Location) },
-                new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
-
-            // Generujemy kod w postaci asemblaży.
-            using (var assemblyStream = new MemoryStream())
-            using (var pdbStream = new MemoryStream())
+        public static void Biblioteki() {
+            int indent = 0;
+            // Display the set of assemblies our assemblies reference.
+            Assembly a = typeof(Program).Assembly;
+            Display(indent, "Referenced assemblies:");
+            foreach (AssemblyName an in a.GetReferencedAssemblies())
             {
-                EmitResult emitResult = compilation.Emit(assemblyStream, pdbStream);
-
-                if (!emitResult.Success)
-                {
-                    Console.WriteLine("Błąd kompilacji:");
-                    foreach (var diagnostic in emitResult.Diagnostics)
-                    {
-                        Console.WriteLine(diagnostic);
-                    }
-                }
-                else
-                {
-                    // Wczytujemy skompilowany kod.
-                    assemblyStream.Seek(0, SeekOrigin.Begin);
-                    Assembly assembly = Assembly.Load(assemblyStream.ToArray());
-                    Type dynamicMethodType = assembly.GetType("DynamicMethod");
-
-                    // Tworzymy instancję skompilowanej klasy.
-                    object dynamicMethodInstance = Activator.CreateInstance(dynamicMethodType);
-
-                    // Wywołujemy metodę z przekazaniem macierzy jako parametru.
-                    MethodInfo executeMethod = dynamicMethodType.GetMethod("Execute");
-                    //executeMethod.Invoke(dynamicMethodInstance, new object[] { matrix, passes });
-                    executeMethod.Invoke(dynamicMethodInstance, new object[] {});
-                }
+                Display(indent + 1, "Name={0}, Version={1}, Culture={2}, PublicKey token={3}", an.Name, an.Version, an.CultureInfo.Name, (BitConverter.ToString(an.GetPublicKeyToken())));
             }
+        }
+        public static void Display(int indent, string format, params object[] param)
+        {
+            Console.Write(new string(' ', indent * 2));
+            Console.WriteLine(format, param);
         }
     }
 }

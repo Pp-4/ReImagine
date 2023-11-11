@@ -5,6 +5,13 @@ using System.Text.RegularExpressions;
 using System.Diagnostics;
 using static System.Math;
 using System.Runtime.InteropServices.Marshalling;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.Emit;
+using Microsoft.CodeAnalysis;
+using System.Reflection;
+using System.Runtime.Loader;
+
 namespace TestParsera
 {
     public static partial class ParserWyrażeń
@@ -117,9 +124,154 @@ namespace TestParsera
             }
             return Tree[0];
         }
-        public static string PrzygotujRównanie()
+        public static (string, StanRacjonalny) RacjonalizujDrzewo(Node Drzewo, ComplexNumber[] Zmienne, bool Root = true, StanRacjonalny? stan = null)
+        {//rekurencyjnie buduje kod do wykonania
+            string tekst = "warość począkowa\n";
+            if (Root)
+            {
+                stan = new StanRacjonalny();
+                stan.tekst += "ComplexNumber out = 0;\n";
+            }
+            if (stan != null)
+            {
+                string operacja = Drzewo.operacja;
+                try
+                {
+                    int LiczbaArgumentów = 0;
+                    if (Drzewo.dzieci != null) LiczbaArgumentów = Drzewo.dzieci.Count;
+                    string z1, z2;
+                    string PrawaStrona = "out", LewaStrona = "";
+                    switch (LiczbaArgumentów)
+                    {
+                        case 0://Operacja typu num nie posiada wartosć ale nie dzieci
+                            if (Drzewo.liczba != null)
+                            {
+                                if (stan.dodaneLiczby.ContainsKey(Drzewo.liczba))
+                                {
+                                    tekst = stan.dodaneLiczby[Drzewo.liczba];
+                                }
+                                else
+                                {
+                                    string zmienna = $"l{stan.dodaneLiczby.Count}";
+                                    stan.tekst += $"double {zmienna} = {Drzewo.liczba};\n";
+                                    tekst = zmienna;
+                                    stan.dodaneLiczby.Add(Drzewo.liczba, zmienna);
+                                }
+                                if (Root)
+                                {
+                                    stan.tekst += $"out = {tekst};\n";
+                                }
+                            }
+                            break;
+                        case 1://operacje jednoargumentowe np abs lub num
+                            (z1, stan) = RacjonalizujDrzewo(Drzewo.dzieci[0], Zmienne, false, stan);
+                            switch (operacja)
+                            {
+                                case "NEG":
+                                    PrawaStrona = $"-{z1};\n";
+                                    break;
+                                case "ABS":
+                                    PrawaStrona = $"Math.Abs({z1});\n";
+                                    break;
+                                default:
+                                    break;
+                            }
+                            if (!Root)
+                            {
+                                LewaStrona = $"p{stan.index}";
+                                stan.index++;
+                            }
+                            else LewaStrona = "out";
+                            stan.tekst += $"{LewaStrona} = {PrawaStrona}";
+                            tekst = LewaStrona;
+                            break;
+                        case 2://operacje dwu argumentowe, większość operacji wpada tutaj
+                            (z1, stan) = RacjonalizujDrzewo(Drzewo.dzieci[0], Zmienne, false, stan);
+                            (z2, stan) = RacjonalizujDrzewo(Drzewo.dzieci[1], Zmienne, false, stan);
+                            switch (operacja)
+                            {
+                                case "POW":
+                                    PrawaStrona = $"Math.pow({z1},{z2});\n";
+                                    break;
+                                default:
+                                    PrawaStrona = $"{z1} {stan.Operatory[operacja]} {z2};\n";
+                                    break;
+                            }
+                            if (!Root)
+                            {
+                                LewaStrona = $"p{stan.index}";
+                                stan.index++;
+                            }
+                            else LewaStrona = "out";
+                            stan.tekst += $"{LewaStrona} = {PrawaStrona}";
+                            tekst = LewaStrona;
+                            break;
+                        default://operacje wieloargumentowe zazwyczaj funkcje
+                            stan.tekst += "Brak implementacji funkcji !";
+                            break;
+                    }
+                }
+                catch
+                {
+                    return ("Błąd! Niepoprawne równanie !", new StanRacjonalny());
+                }
+                return (Root ? stan.tekst += "return out;" : tekst, stan);
+            }
+            return ("Błąd! Niepoprawne równanie !", new StanRacjonalny());
+        }
+        public static string KompilujRównanie(string kod)
         {//Tworzy gotowe równanie matematyczne do wykonania
-            throw new NotImplementedException("Metoda PrzygotujRównanie nie jest zaimplementowana!");
+            string code = @$"
+namespace TestParsera
+{{
+    public class Program
+    {{
+        private static void Main(string[] args) {{ 
+            {kod}
+            System.Console.WriteLine(output); }}
+    }}
+}}
+";
+            var syntaxTree = CSharpSyntaxTree.ParseText(code, new CSharpParseOptions(LanguageVersion.CSharp10));
+            string basePath = Path.GetDirectoryName(typeof(System.Runtime.GCSettings).GetTypeInfo().Assembly.Location);
+            string selfPath = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
+            var root = syntaxTree.GetRoot() as CompilationUnitSyntax;
+            var references = root.Usings;
+            var referencePaths = new List<string> {
+                typeof(object).GetTypeInfo().Assembly.Location,
+                typeof(Console).GetTypeInfo().Assembly.Location,
+                Path.Combine(basePath, "System.Runtime.dll"),
+                Path.Combine(basePath, "System.Runtime.Extensions.dll"),
+                Path.Combine(basePath, "mscorlib.dll"),
+                Path.Combine(selfPath, "TestParsera.dll")
+            };
+            referencePaths.AddRange(references.Select(x => Path.Combine(basePath, $"{x.Name}.dll")));
+            var executableReferences = new List<PortableExecutableReference>();
+            foreach (var reference in referencePaths)
+            {
+                if (File.Exists(reference))
+                {
+                    executableReferences.Add(MetadataReference.CreateFromFile(reference));
+                }
+            }
+            var compilation = CSharpCompilation.Create(Path.GetRandomFileName(), new[] { syntaxTree }, executableReferences, new CSharpCompilationOptions(OutputKind.ConsoleApplication));
+            using (var memoryStream = new MemoryStream())
+            {
+                EmitResult compilationResult = compilation.Emit(memoryStream);
+                foreach (var diagnostic in compilationResult.Diagnostics) Console.WriteLine(diagnostic);
+                if (compilationResult.Success)
+                {
+                    memoryStream.Seek(0, SeekOrigin.Begin);
+                    AssemblyLoadContext assemblyContext = new AssemblyLoadContext(Path.GetRandomFileName(), true);
+                    Assembly assembly = assemblyContext.LoadFromStream(memoryStream);
+                    var entryPoint = compilation.GetEntryPoint(CancellationToken.None);
+                    var type = assembly.GetType($"{entryPoint.ContainingNamespace.MetadataName}.{entryPoint.ContainingType.MetadataName}");
+                    var instance = assembly.CreateInstance(type.FullName);
+                    var method = type.GetMethod(entryPoint.MetadataName, BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static);
+                    method.Invoke(instance, BindingFlags.InvokeMethod, Type.DefaultBinder, new object[] { new string[] { "abc" } }, null);
+                    assemblyContext.Unload();
+                }
+            }
             return "";
         }
         private static void ObliczRównanie(ref double[,] macierz1, ref double[,] macierz2, string równanie)
@@ -137,6 +289,15 @@ namespace TestParsera
             public List<int> maska = maska;
 
             public override string ToString() => $"{typ}";
+        }
+        public class StanRacjonalny
+        {
+            public int index = 0;
+            public string tekst = "";
+            public Dictionary<string, string> dodaneLiczby = new();
+            public StanRacjonalny() { }
+            public readonly Dictionary<string, string> Operatory = new()
+            { {"ADD","+"},{"SUB","-"},{"MUL","*"},{"DIV","/"} };
         }
         //w słowniku zawarte są wzorce według których odbywa się interpretacja tokenów
         private readonly static Dictionary<string, List<Wzorzec>> ListaWzorców = new(){
@@ -215,112 +376,6 @@ namespace TestParsera
                 this.operacja = oepracja;
             }
             public override string ToString() => $"{operacja} {(liczba is not null ? liczba : dzieci is not null ? "(" + string.Join(",", dzieci) + " )" : "")} ";
-        }
-    }
-
-    public static partial class ParserWyrażeń
-    {
-        public static (string, StanRacjonalny) RacjonalizujDrzewo(Node Drzewo, ComplexNumber[] Zmienne, bool Root = true, StanRacjonalny? stan = null)
-        {//rekurencyjnie buduje kod do wykonania
-            string tekst = "warość począkowa\n";
-            if (Root)
-            {
-                stan = new StanRacjonalny();
-                stan.tekst += "ComplexNumber out = 0;\n";
-            }
-            if (stan != null)
-            {
-                string operacja = Drzewo.operacja;
-                try
-                {
-                    int LiczbaArgumentów = 0;
-                    if(Drzewo.dzieci != null) LiczbaArgumentów = Drzewo.dzieci.Count;
-                    string z1, z2;
-                    string PrawaStrona = "out", LewaStrona = "";
-                    switch (LiczbaArgumentów)
-                    {
-                        case 0://Operacja typu num nie posiada wartosć ale nie dzieci
-                            if (Drzewo.liczba != null)
-                            {
-                                if (stan.dodaneLiczby.ContainsKey(Drzewo.liczba))
-                                {
-                                    tekst = stan.dodaneLiczby[Drzewo.liczba];
-                                }
-                                else
-                                {
-                                    string zmienna = $"l{stan.dodaneLiczby.Count}";
-                                    stan.tekst += $"double {zmienna} = {Drzewo.liczba};\n";
-                                    tekst = zmienna;
-                                    stan.dodaneLiczby.Add(Drzewo.liczba, zmienna);
-                                }
-                                if (Root)
-                                {
-                                    stan.tekst += $"out = {tekst};\n";
-                                }
-                            }
-                            break;
-                        case 1://operacje jednoargumentowe np abs lub num
-                            (z1, stan) = RacjonalizujDrzewo(Drzewo.dzieci[0], Zmienne, false, stan);
-                            switch (operacja) {
-                                case "NEG":
-                                    PrawaStrona = $"-{z1};\n";
-                                    break;
-                                case "ABS":
-                                    PrawaStrona = $"Math.Abs({z1});\n";
-                                    break;
-                                default: 
-                                    break;
-                            }
-                            if (!Root)
-                            {
-                                LewaStrona = $"p{stan.index}";
-                                stan.index++;
-                            }
-                            else LewaStrona = "out";
-                            stan.tekst += $"{LewaStrona} = {PrawaStrona}";
-                            tekst = LewaStrona;
-                            break;
-                        case 2://operacje dwu argumentowe, większość operacji wpada tutaj
-                            (z1, stan) = RacjonalizujDrzewo(Drzewo.dzieci[0], Zmienne, false, stan);
-                            (z2, stan) = RacjonalizujDrzewo(Drzewo.dzieci[1], Zmienne, false, stan);
-                            switch (operacja) {
-                                case "POW":
-                                    PrawaStrona = $"Math.pow({z1},{z2});\n";
-                                    break;
-                                default:
-                                    PrawaStrona = $"{z1} {stan.Operatory[operacja]} {z2};\n";
-                                    break;
-                            }
-                            if (!Root)
-                            {
-                                LewaStrona = $"p{stan.index}";
-                                stan.index++;
-                            }
-                            else LewaStrona = "out";
-                            stan.tekst += $"{LewaStrona} = {PrawaStrona}";
-                            tekst = LewaStrona;
-                            break;
-                        default://operacje wieloargumentowe zazwyczaj funkcje
-                            stan.tekst += "Brak implementacji funkcji !";
-                            break;
-                    }
-                }
-                catch
-                {
-                    return ("Błąd! Niepoprawne równanie !", new StanRacjonalny());
-                }
-                return (Root ? stan.tekst += "return out;" : tekst, stan);
-            }
-            return ("Błąd! Niepoprawne równanie !", new StanRacjonalny());
-        }
-        public class StanRacjonalny
-        {
-            public int index = 0;
-            public string tekst = "";
-            public Dictionary<string, string> dodaneLiczby = new();
-            public StanRacjonalny() { }
-            public readonly Dictionary<string, string> Operatory = new()
-            { {"ADD","+"},{"SUB","-"},{"MUL","*"},{"DIV","/"} };
         }
     }
 }
