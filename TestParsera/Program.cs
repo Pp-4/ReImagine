@@ -1,30 +1,20 @@
 ﻿using System.Reflection;
 using System.Diagnostics;
 
-using Microsoft.CodeAnalysis.CSharp;
-using Microsoft.CodeAnalysis.CSharp.Syntax;
-using Microsoft.CodeAnalysis.Emit;
-using Microsoft.CodeAnalysis.Text;
-using Microsoft.CodeAnalysis;
-using System.Runtime.Loader;
-
 namespace TestParsera
-{//1. Zamiana tekstu na tokeny
- //2. Stworzenie drzewa operacji
- //3. Podmiana liczb zespolonych[0..n] na pary x[0..n], y[]
-
-    //"2z+2c"                               1.odczyt
-    //"2","z","+","2","c"                   2.tokenizacja
-    //ADD(MUL(2,Z),MUL(2,C))                3.budowa drzewa
-    //(2*x[0],2*y[0])+(2*x[1],2*y[1])       4.przypisanie zmiennych
-    //(2*x[0]+2*x[1],2*y[0]+2*y[1])         5.skrócenie równania
-    //wynik = (2*(x[0]+x[1]),2*(y[0]+y[1])) 6.kompilacja kodu
+{
+    //1.odczyt              v
+    //2.tokenizacja         v
+    //3.budowa drzewa       v
+    //4.stworzenie kodu     v
+    //5.dokumentacja kodu   x
+    //6.kompilacja kodu     v
     internal class Program
     {
         static void Main()
         {
-            //string[] testy = { "Z.re()", "...", Z*Z+C*C+Z", "3..3", "Z", "Z+C", "2Z+C", "2^10", "re(Z)+C*C*C*C*C*C*C*C*C*C" };
-            string[] testy = { "2+3" };
+            //string[] testy = { "Z.re()", "...", "Z*Z+C*C+Z", "3..3", "Z", "Z+C", "2Z+C", "2^10", "re(Z)+C*C*C*C*C*C*C*C*C*C", "2x^3+3y^2-8z+q" };
+            string[] testy = { "2x^3+3y^2-8z+q" };
             ComplexNumber[] zmienne = { new(0, 0), new(1, 1) };
             //foreach (string równanie in testy) Console.WriteLine(TestRównania(równanie));
 
@@ -35,8 +25,12 @@ namespace TestParsera
                 //Console.WriteLine($"{temp.Item1}\n{temp.Item2}  =>");
                 ParserWyrażeń.Node drzewo = ParserWyrażeń.BudujDrzewo(temp.Item1, temp.Item2);
                 //Console.WriteLine(drzewo + "  =>");
-                string wynik = ParserWyrażeń.RacjonalizujDrzewo(drzewo, zmienne).Item1;
-                ParserWyrażeń.KompilujRównanie(wynik);
+                (string wynik, string listaZmiennych, var _) = ParserWyrażeń.TwórzKod(drzewo, zmienne);
+                try
+                {
+                    ParserWyrażeń.KompilujRównanie(wynik, listaZmiennych);
+                }
+                catch (Exception ex) { Console.WriteLine(ex.Message); }
             }
         }
         public static string TestRównania(string równanie)
@@ -68,9 +62,16 @@ namespace TestParsera
             // Display the set of assemblies our assemblies reference.
             Assembly a = typeof(Program).Assembly;
             Display(indent, "Referenced assemblies:");
-            foreach (AssemblyName an in a.GetReferencedAssemblies())
+            foreach (AssemblyName an in a.GetReferencedAssemblies())//an może mieć właściwości typu null
             {
-                Display(indent + 1, "Name={0}, Version={1}, Culture={2}, PublicKey token={3}", an.Name, an.Version, an.CultureInfo.Name, (BitConverter.ToString(an.GetPublicKeyToken())));
+                Display(indent + 1, "Name={0}, Version={1}, Culture={2}, PublicKey token={3}", NullResolve(an.Name), NullResolve(an.Version), an.CultureInfo.Name, (BitConverter.ToString(an.GetPublicKeyToken())));
+
+            }
+            static string NullResolve<T>(T? tekst) {
+                if (tekst is null) return "";
+                string? wynik = tekst.ToString();
+                if(wynik is null) return "";
+                else return wynik;
             }
         }
         public static void Display(int indent, string format, params object[] param)
@@ -78,5 +79,5 @@ namespace TestParsera
             Console.Write(new string(' ', indent * 2));
             Console.WriteLine(format, param);
         }
-    }
+    }   
 }

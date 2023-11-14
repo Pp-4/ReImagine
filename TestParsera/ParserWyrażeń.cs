@@ -20,9 +20,9 @@ namespace TestParsera
         {//Automatcznie oblicza podane równanie
             var (tokeny, typy) = TokenizujTekst(równanie);
             ComplexNumber[] zmienne = { new(0, 0), new ComplexNumber(1, 1) };
-            RacjonalizujDrzewo(BudujDrzewo(tokeny, typy), zmienne);
+            TwórzKod(BudujDrzewo(tokeny, typy), zmienne);
             double[,] example = { };
-            ObliczRównanie(ref example, ref example, KompilujRównanie("null"));
+            ObliczRównanie(ref example, ref example, KompilujRównanie("null", ""));
         }
         public static (List<string>, List<string>) TokenizujTekst(string tekst)
         {//Rozbija tekst na tokeny
@@ -75,7 +75,7 @@ namespace TestParsera
             foreach (string token in tokeny)
             {
                 if (token == ".") typy.Add(token);//pojedyńcza kropka może oznaczać łącznik pomiędzy liczbą a metodą
-                else if (IsNumber(token) || (token.Length == 1 && char.IsLetter(token[0]))) typy.Add("S");
+                else if (CzyZawieraTylkoCyfry(token) || (token.Length == 1 && char.IsLetter(token[0]))) typy.Add("S");
                 else if (token.Any(char.IsAsciiLetter)) typy.Add("F");
                 else typy.Add(token);
             }
@@ -124,13 +124,10 @@ namespace TestParsera
             }
             return Tree[0];
         }
-        public static (string, StanRacjonalny) RacjonalizujDrzewo(Node Drzewo, ComplexNumber[] Zmienne, bool Root = true, StanRacjonalny? stan = null)
+        public static (string, string, StanRacjonalny) TwórzKod(Node Drzewo, ComplexNumber[] Zmienne, bool Root = true, StanRacjonalny? stan = null)
         {//rekurencyjnie buduje kod do wykonania
             string tekst = "warość począkowa\n";
-            if (Root)
-            {
-                stan = new StanRacjonalny();
-            }
+            if (Root) stan = new StanRacjonalny();
             if (stan != null)
             {
                 string operacja = Drzewo.operacja;
@@ -142,19 +139,22 @@ namespace TestParsera
                     string PrawaStrona = "output", LewaStrona = "";
                     switch (LiczbaArgumentów)
                     {
-                        case 0://Operacja typu num nie posiada wartosć ale nie dzieci
+                        case 0://Operacja typu num posiada wartosć ale nie dzieci
                             if (Drzewo.liczba != null)
                             {
-                                if (stan.dodaneLiczby.ContainsKey(Drzewo.liczba))
+                                if (stan.Zawiera(Drzewo.liczba))
                                 {
-                                    tekst = stan.dodaneLiczby[Drzewo.liczba];
+                                    //tekst = stan.dodaneLiczby[Drzewo.liczba];
+                                    tekst = stan.ZnajdźNazwę(Drzewo.liczba);
                                 }
                                 else
                                 {
-                                    string zmienna = $"l{stan.dodaneLiczby.Count}";
-                                    stan.tekst += $"   double {zmienna} = {Drzewo.liczba};\n";
-                                    tekst = zmienna;
-                                    stan.dodaneLiczby.Add(Drzewo.liczba, zmienna);
+                                    string nazwaZmiennej = $"l{stan.liczby.Count}";
+                                    string typZmiennej = CzyZawieraTylkoCyfry(Drzewo.liczba) ? "double" : "ComplexNumber";
+                                    stan.tekst += $"   {typZmiennej} {nazwaZmiennej} = {Drzewo.liczba};\n";
+                                    tekst = nazwaZmiennej;
+                                    //stan.dodaneLiczby.Add(Drzewo.liczba, nazwaZmiennej);
+                                    stan.liczby.Add(new(Drzewo.liczba, nazwaZmiennej, typZmiennej));
                                 }
                                 if (Root)
                                 {
@@ -163,7 +163,7 @@ namespace TestParsera
                             }
                             break;
                         case 1://operacje jednoargumentowe np abs lub num
-                            (z1, stan) = RacjonalizujDrzewo(Drzewo.dzieci[0], Zmienne, false, stan);
+                            (z1, _, stan) = TwórzKod(Drzewo.dzieci[0], Zmienne, false, stan);
                             switch (operacja)
                             {
                                 case "NEG":
@@ -185,12 +185,15 @@ namespace TestParsera
                             tekst = LewaStrona;
                             break;
                         case 2://operacje dwu argumentowe, większość operacji wpada tutaj
-                            (z1, stan) = RacjonalizujDrzewo(Drzewo.dzieci[0], Zmienne, false, stan);
-                            (z2, stan) = RacjonalizujDrzewo(Drzewo.dzieci[1], Zmienne, false, stan);
+                            (z1, _, stan) = TwórzKod(Drzewo.dzieci[0], Zmienne, false, stan);
+                            (z2, _, stan) = TwórzKod(Drzewo.dzieci[1], Zmienne, false, stan);
+                            string lok1 = stan.ZnajdźTypZawartości(z1), lok2 = stan.ZnajdźTypZawartości(z2);
+                            string typZmiennejLok = (lok1 == "ComplexNumber" || lok2 == "ComplexNumber") ? "ComplexNumber" : "double";
                             switch (operacja)
                             {
                                 case "POW":
-                                    PrawaStrona = $"Math.pow({z1},{z2});\n";
+                                    if (lok1 == "ComplexNumber") PrawaStrona = $"{z1}.Power({z2});\n";
+                                    else PrawaStrona = $"Math.Pow({z1},{z2});\n";
                                     break;
                                 default:
                                     PrawaStrona = $"{z1} {stan.Operatory[operacja]} {z2};\n";
@@ -199,10 +202,11 @@ namespace TestParsera
                             if (!Root)
                             {
                                 LewaStrona = $"p{stan.index}";
+                                stan.liczby.Add(new(PrawaStrona, LewaStrona, typZmiennejLok));
                                 stan.index++;
                             }
                             else LewaStrona = "output";
-                            stan.tekst += $"   double {LewaStrona} = {PrawaStrona}";
+                            stan.tekst += $"   {typZmiennejLok} {LewaStrona} = {PrawaStrona}";
                             tekst = LewaStrona;
                             break;
                         default://operacje wieloargumentowe zazwyczaj funkcje
@@ -210,75 +214,93 @@ namespace TestParsera
                             break;
                     }
                 }
-                catch
+                catch (Exception e)
                 {
-                    return ("Błąd! Niepoprawne równanie !", new StanRacjonalny());
+                    return ($"Błąd! Niepoprawne równanie ! : {e.Message}", "", new StanRacjonalny());
                 }
-                return (Root ? stan.tekst += "   return output;" : tekst, stan);
+                return (Root ? stan.tekst += "   Console.WriteLine(output);\n   return output;" : tekst, stan.listaZmiennych(Root), stan);
             }
-            return ("Błąd! Niepoprawne równanie !", new StanRacjonalny());
+
+            return ("Błąd! Niepoprawne równanie !", "", new StanRacjonalny());
         }
-        public static string KompilujRównanie(string kod)
+        public static string KompilujRównanie(string kod, string zmienne,bool diagnostyka = false)
         {//Tworzy gotowe równanie matematyczne do wykonania
-            string code = $"namespace TestParsera {{\n public class NazwaKlasy {{\n  private static double NazwaMetody(string[] args) {{\n{kod}\n  }}\n }}\n}}";
+            string typZwracany = kod.Contains("ComplexNumber") ? "ComplexNumber" : "double";
+            string code = $"using System;\nnamespace TestParsera {{\n public class NazwaKlasy {{\n  private static {typZwracany} NazwaMetody({zmienne}) {{\n{kod}\n  }}\n }}\n}}";
             var syntaxTree = CSharpSyntaxTree.ParseText(code, new CSharpParseOptions(LanguageVersion.CSharp10));
-            string basePath = Path.GetDirectoryName(typeof(System.Runtime.GCSettings).GetTypeInfo().Assembly.Location);
+            string? basePath = Path.GetDirectoryName(typeof(System.Runtime.GCSettings).GetTypeInfo().Assembly.Location);
+            string? selfPath = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
             Console.WriteLine(syntaxTree);
-            string selfPath = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
-            var root = syntaxTree.GetRoot() as CompilationUnitSyntax;
-            var references = root.Usings;
-            var referencePaths = new List<string> {
-                typeof(object).GetTypeInfo().Assembly.Location,
-                typeof(Console).GetTypeInfo().Assembly.Location,
-                Path.Combine(basePath, "System.Runtime.dll"),
-                Path.Combine(basePath, "System.Runtime.Extensions.dll"),
-                Path.Combine(basePath, "mscorlib.dll"),
-                Path.Combine(selfPath, "TestParsera.dll")
-            };
-            referencePaths.AddRange(references.Select(x => Path.Combine(basePath, $"{x.Name}.dll")));
-            var executableReferences = new List<PortableExecutableReference>();
-            foreach (var reference in referencePaths)
+            CompilationUnitSyntax? root = syntaxTree.GetRoot() as CompilationUnitSyntax;
+            if (root is not null && basePath is not null && selfPath is not null)
             {
-                if (File.Exists(reference))
+                var references = root.Usings;
+                var referencePaths = new List<string>
                 {
-                    executableReferences.Add(MetadataReference.CreateFromFile(reference));
+                    typeof(object).GetTypeInfo().Assembly.Location,
+                    typeof(Console).GetTypeInfo().Assembly.Location,
+                    Path.Combine(basePath, "System.Runtime.dll"),
+                    Path.Combine(basePath, "System.Runtime.Extensions.dll"),
+                    Path.Combine(basePath, "mscorlib.dll"),
+                    Path.Combine(selfPath, "TestParsera.dll")
+                };
+                referencePaths.AddRange(references.Select(x => Path.Combine(basePath, $"{x.Name}.dll")));
+                var executableReferences = new List<PortableExecutableReference>();
+                foreach (var reference in referencePaths)
+                {
+                    if (File.Exists(reference))
+                    {
+                        executableReferences.Add(MetadataReference.CreateFromFile(reference));
+                    }
+                }
+                var compilation = CSharpCompilation.Create("KernelObliczeniowy", new[] { syntaxTree }, executableReferences, new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
+                using (var memoryStream = new MemoryStream())
+                {
+                    EmitResult compilationResult = compilation.Emit(memoryStream);
+                    //kompilacja dll
+
+                    if(diagnostyka) foreach (var diagnostic in compilationResult.Diagnostics) Console.WriteLine(diagnostic);
+                    if (compilationResult.Success)
+                    {
+                        memoryStream.Seek(0, SeekOrigin.Begin);
+                        AssemblyLoadContext assemblyContext = new("KernelObliczeniowy", true);
+                        Assembly assembly = assemblyContext.LoadFromStream(memoryStream);
+                        //załadowanie dll do pamięci
+                        //zlokalizowanie metody do wywołania
+                        Type? Klasa = assembly.GetType("TestParsera.NazwaKlasy", true, true);
+                        if (Klasa is not null && Klasa.FullName is not null)
+                        {
+                            MethodInfo? Metoda = Klasa.GetMethod("NazwaMetody", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static);
+                            var Instancja = assembly.CreateInstance(Klasa.FullName);
+                            if (Instancja is not null && Metoda is not null)
+                            {
+                                var wynik = Metoda.Invoke(Instancja, BindingFlags.InvokeMethod, Type.DefaultBinder, new object[] { }, null);
+                                if (wynik is not null)
+                                {
+                                    string? parse = wynik.ToString();
+                                    if (parse is not null) return parse;
+                                }
+
+                            }
+                        }
+                        throw new Exception("Błąd inicjalizacji jądra obliczeniowego!");
+                        //var entryPoint = compilation.GetEntryPoint(CancellationToken.None);
+                        //var type = assembly.GetType($"{entryPoint.ContainingNamespace.MetadataName}.{entryPoint.ContainingType.MetadataName}");
+                        //var instance = assembly.CreateInstance(type.FullName);
+                        //var method = type.GetMethod(entryPoint.MetadataName, BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static);
+                        //method.Invoke(instance, BindingFlags.InvokeMethod, Type.DefaultBinder, new object[] {}, null);
+                        //assemblyContext.Unload();
+                    }
+                    throw new Exception("Kompilacja zakończona błędem!");
                 }
             }
-            var compilation = CSharpCompilation.Create("KernelObliczeniowy", new[] { syntaxTree }, executableReferences, new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
-            using (var memoryStream = new MemoryStream())
-            {
-                EmitResult compilationResult = compilation.Emit(memoryStream);
-                //kompilacja dll
-
-                foreach (var diagnostic in compilationResult.Diagnostics) Console.WriteLine(diagnostic);
-                if (compilationResult.Success)
-                {
-                    memoryStream.Seek(0, SeekOrigin.Begin);
-                    AssemblyLoadContext assemblyContext = new("KernelObliczeniowy", true);
-                    Assembly assembly = assemblyContext.LoadFromStream(memoryStream);
-                    //załadowanie dll do pamięci
-                    //Type[] types = assembly.GetTypes();
-                    Type Klasa = assembly.GetType("TestParsera.NazwaKlasy", true,true);
-                    MethodInfo Metoda = Klasa.GetMethod("NazwaMetody", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static);
-                    var Instancja = assembly.CreateInstance(Metoda.Name);
-                    //zlokalizowanie metody do wywołania
-
-                    //var entryPoint = compilation.GetEntryPoint(CancellationToken.None);
-                    //var type = assembly.GetType($"{entryPoint.ContainingNamespace.MetadataName}.{entryPoint.ContainingType.MetadataName}");
-                    //var instance = assembly.CreateInstance(type.FullName);
-                    //var method = type.GetMethod(entryPoint.MetadataName, BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static);
-                    //method.Invoke(instance, BindingFlags.InvokeMethod, Type.DefaultBinder, new object[] {}, null);
-                    assemblyContext.Unload();
-                }
-            }
-            return "";
+            throw new Exception("Nie znaleziono wymaganych bibliotek!");
         }
         private static void ObliczRównanie(ref double[,] macierz1, ref double[,] macierz2, string równanie)
         {//Kompiluje i oblicza równanie matematyczne
             throw new NotImplementedException("Metoda ObliczRównanie nie jest zaimplementowana!");
         }
     }
-
     public static partial class ParserWyrażeń
     {//funkcje i obiekty pomocnicze
         private class Wzorzec(List<string> wyrażenie, string typ, List<int> maska)
@@ -293,10 +315,49 @@ namespace TestParsera
         {
             public int index = 0;
             public string tekst = "";
-            public Dictionary<string, string> dodaneLiczby = new();
+            public List<Zmienna> liczby = new();
             public StanRacjonalny() { }
             public readonly Dictionary<string, string> Operatory = new()
             { {"ADD","+"},{"SUB","-"},{"MUL","*"},{"DIV","/"} };
+            public class Zmienna(string nazwa, string zawartość, string typZmiennej)
+            {
+                public readonly string nazwa = nazwa;
+                public readonly string zawartość = zawartość;
+                public readonly string typZmiennej = typZmiennej;
+            }
+            public bool Zawiera(string nazwa) => liczby.Any(x => x.nazwa == nazwa);
+            public string ZnajdźNazwę(string nazwa)
+            {
+                Zmienna? liczba = liczby.Find(x => x.nazwa == nazwa);
+                return liczba is null ? "" : liczba.zawartość;
+            }
+            public string ZnajdźTypZawartości(string zawartość)
+            {
+                Zmienna? liczba = liczby.Find(x => x.zawartość == zawartość);
+                return liczba is null ? "double" : liczba.typZmiennej;
+            }
+            public string listaZmiennych(bool filtruj = false)
+            {
+                if (filtruj)
+                {
+                    List<string> wynik = new();
+                    foreach (Zmienna liczba in liczby)
+                    {
+                        if (liczba.typZmiennej != "double" && !liczba.nazwa.Trim().EndsWith(';')) wynik.Add($"{liczba.typZmiennej} {liczba.nazwa}");
+                    }
+
+                    return string.Join(",", wynik);
+                }
+                else
+                {
+                    string wynik = "";
+                    foreach (Zmienna liczba in liczby)
+                    {
+                        if (liczba.typZmiennej != "double") wynik += ($"{liczba.typZmiennej} {liczba.nazwa}");
+                    }
+                    return wynik;
+                }
+            }
         }
         //w słowniku zawarte są wzorce według których odbywa się interpretacja tokenów
         private readonly static Dictionary<string, List<Wzorzec>> ListaWzorców = new(){
@@ -351,8 +412,8 @@ namespace TestParsera
             }
         }
         private enum Typ { liczba, słowo, none }//możliwe typy tokenu
-        private static bool IsNumber(string str) => str.All(x => char.IsAsciiDigit(x) || x == '.');
-        private static (dynamic, bool) TypeCheck(dynamic com) => (com, com.GetType() == typeof(double));
+        private static bool CzyZawieraTylkoCyfry(string str) => str.All(x => char.IsAsciiDigit(x) || x == '.');
+        private static (dynamic, bool) CzyDouble(dynamic com) => (com, com.GetType() == typeof(double));
         internal class ListPrint : List<string>
         {
             public override string ToString() => $" {string.Join(" , ", this)} ";
