@@ -11,30 +11,63 @@ namespace TestParsera
     //6.kompilacja kodu     v
     internal class Program
     {
+        static ComplexNumber[] zmienne = { new(0, 0), new(1, 1) };
         static void Main()
         {
-            //string[] testy = { "Z.re()", "...", "Z*Z+C*C+Z", "3..3", "Z", "Z+C", "2Z+C", "2^10", "re(Z)+C*C*C*C*C*C*C*C*C*C", "2x^3+3y^2-8z+q" };
-            string[] testy = { "2x^3+3y^2-8z+q" };
-            ComplexNumber[] zmienne = { new(0, 0), new(1, 1) };
-            //foreach (string równanie in testy) Console.WriteLine(TestRównania(równanie));
-
-            foreach (string równanie in testy)
+            //string[] testy = { "Z.re()", "...", "Z*Z+C*C+Z", "3..3", "Z", "Z+C", "2Z+C", "2^10", "re(Z)+C*C*C*C*C*C*C*C*C*C", "2x^3+3y^2-8z+q","2+2i+z" };
+            string[] testy = { "2+3+4+5" };
+            int powtórzenia = 5000000;
+            Console.WriteLine(TestRównania2(testy[0], powtórzenia));
+            Console.WriteLine(TestRównania2(testy[0], powtórzenia));
+            Console.WriteLine(TestRównania1(testy[0], powtórzenia));
+            /*foreach (string równanie in testy)
             {
                 Console.WriteLine(równanie + "  =>");
                 Tuple<List<string>, List<string>> temp = ParserWyrażeń.TokenizujTekst(równanie).ToTuple();
-                //Console.WriteLine($"{temp.Item1}\n{temp.Item2}  =>");
                 ParserWyrażeń.Node drzewo = ParserWyrażeń.BudujDrzewo(temp.Item1, temp.Item2);
-                //Console.WriteLine(drzewo + "  =>");
-                (string wynik, string listaZmiennych, var _) = ParserWyrażeń.TwórzKod(drzewo, zmienne);
+                (string kod, string listaZmiennych, var _) = ParserWyrażeń.TwórzKod1(drzewo, zmienne);
+                kod = ParserWyrażeń.TwórzKod2(kod,listaZmiennych);
                 try
                 {
-                    ParserWyrażeń.KompilujRównanie(wynik, listaZmiennych);
+                    var wynik = ParserWyrażeń.KompilujRównanie(kod, true);
+                    wynik.Item1.Invoke(wynik.Item2, BindingFlags.InvokeMethod, Type.DefaultBinder, new object[] { }, null);
                 }
                 catch (Exception ex) { Console.WriteLine(ex.Message); }
-            }
+            }*/
         }
-        public static string TestRównania(string równanie)
+        public static string TestRównania2(string równanie, int powtórzenia) {
+            Console.WriteLine("Metoda 2 Kompilacja równania");
+            string wynik = "";
+            var watch = Stopwatch.StartNew();//test prędkości funkcji
+            Tuple<List<string>, List<string>> temp = ParserWyrażeń.TokenizujTekst(równanie).ToTuple();
+            watch.Stop();
+            wynik += $"Tokenizacja: {watch.ElapsedMilliseconds}ms\n";
+            watch.Restart();
+            ParserWyrażeń.Node drzewo = ParserWyrażeń.BudujDrzewo(temp.Item1, temp.Item2);
+            watch.Stop();
+            wynik += $"Budowa drzewa: {watch.ElapsedMilliseconds}ms\n";
+            watch.Restart();
+            (string kod, string listaZmiennych, var _) = ParserWyrażeń.TwórzKod1(drzewo, zmienne);
+            watch.Stop();
+            wynik += $"Budowa jądra: {watch.ElapsedMilliseconds}ms\n";
+            watch.Restart();
+            kod = ParserWyrażeń.TwórzKod2(kod, listaZmiennych);
+            watch.Stop();
+            wynik += $"Linkowanie: {watch.ElapsedMilliseconds}ms\n";
+            watch.Restart();
+            var funkcja = ParserWyrażeń.KompilujRównanie(kod);
+            watch.Stop();
+            wynik += $"Kompilacja: {watch.ElapsedMilliseconds}ms\n";
+            watch.Restart();
+            for (int i = 0; i < powtórzenia; i++) funkcja.Item1.Invoke(funkcja.Item2, BindingFlags.InvokeMethod, Type.DefaultBinder, new object[] { }, null);
+            watch.Stop();
+            wynik += $"Obliczenia: {watch.ElapsedMilliseconds}ms\n";
+            watch.Reset();
+            return wynik;
+        }
+        public static string TestRównania1(string równanie, int powtórzenia)
         {
+            Console.WriteLine("Metoda 1 Ewaluacja równania");
             string wynik = "";
             var watch = Stopwatch.StartNew();//test prędkości funkcji
             var (tokeny, typy) = MathProcessing.Tokenizer(równanie);
@@ -51,33 +84,12 @@ namespace TestParsera
             };
             watch.Restart();
             ComplexNumber a = new(0);
-            for (int i = 0; i < 1000000; i++) a = new ComplexNumber(MathProcessing.EwaluacjaDrzewa(Drzewo, true, zmienne));
+            for (int i = 0; i < powtórzenia; i++) a = new ComplexNumber(MathProcessing.EwaluacjaDrzewa(Drzewo, true, zmienne));
+            Console.WriteLine(a);
             watch.Stop();
             wynik += $"Obliczenia: {watch.ElapsedMilliseconds}ms";
             watch.Reset();
             return wynik;
-        }
-        public static void Biblioteki() {
-            int indent = 0;
-            // Display the set of assemblies our assemblies reference.
-            Assembly a = typeof(Program).Assembly;
-            Display(indent, "Referenced assemblies:");
-            foreach (AssemblyName an in a.GetReferencedAssemblies())//an może mieć właściwości typu null
-            {
-                Display(indent + 1, "Name={0}, Version={1}, Culture={2}, PublicKey token={3}", NullResolve(an.Name), NullResolve(an.Version), an.CultureInfo.Name, (BitConverter.ToString(an.GetPublicKeyToken())));
-
-            }
-            static string NullResolve<T>(T? tekst) {
-                if (tekst is null) return "";
-                string? wynik = tekst.ToString();
-                if(wynik is null) return "";
-                else return wynik;
-            }
-        }
-        public static void Display(int indent, string format, params object[] param)
-        {
-            Console.Write(new string(' ', indent * 2));
-            Console.WriteLine(format, param);
         }
     }   
 }
