@@ -87,6 +87,8 @@ namespace TestParsera
         public ComplexNumber Sprzężenie() => new(Re, -Im);//Sprzężenie - negacja części urojonej
         public override int GetHashCode() => 0;
         public override bool Equals(object? obj) => base.Equals(obj);
+        public double Real() => Re;
+        public double Img() => Re;
     }
     public class Point//klasa reprezuntująca parę x,y wraz z postawowymi operacjami
     {
@@ -111,7 +113,7 @@ namespace TestParsera
             x = a.X;
             y = a.Y;
         }*/
-        public override string ToString() => $"x:{x}, y:{y}";
+        public override string ToString() => $"re:{x}, im:{y}";
         public ComplexNumber ToComplex() => new(x, y);
 
         public static Point operator +(Point a, Point b) => new(a.x + b.x, a.y + b.y);
