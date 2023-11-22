@@ -403,7 +403,7 @@ namespace TestParsera
                 }
                 if (Root)
                 {
-                    kodJądra += $"{przesunięcie}Console.WriteLine(output);\n{przesunięcie}return output;";
+                    kodJądra += $"{przesunięcie}return output;";
                     return (kodJądra, zmienne);
                 }
                 else return (temp, zmienne);
@@ -468,9 +468,10 @@ namespace TestParsera {{
        Z = new(0,0);//dodać inicjalizację pustej zmiennej
        C = (ComplexNumber)macierzPunktów[i, j];
       }}
-      while (k<ilośćIteracji || !ucieczka) {{ 
+      while (k<=ilośćIteracji && !ucieczka) {{ 
         Z = Iteracja({sameZmienne});
         ucieczka = Z.Moduł() > 4;
+        k++;
       }}
       czasyUcieczki[i, j] = k;
      }}

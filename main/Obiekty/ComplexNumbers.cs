@@ -20,7 +20,7 @@ namespace ReImagine
         {
             if (s != "i")
             {
-                if(!double.TryParse(s, out Re)) Re = 0;
+                if (!double.TryParse(s, out Re)) Re = 0;
                 Im = 0;
             }
             else
@@ -29,7 +29,8 @@ namespace ReImagine
                 Im = 1;
             }
         }
-        public ComplexNumber(double a) {
+        public ComplexNumber(double a)
+        {
             Re = a; Im = 0;
         }
         public ComplexNumber(int a)
@@ -41,7 +42,7 @@ namespace ReImagine
             Re = a.x;
             Im = a.y;
         }
-        public override string ToString() => $"{Re}{(Im==0?"":Im<0?" - ":" + ")}{(Im!=0 && Im!=1?Abs(Im):"")}{(Im!=0?"i":"")}";
+        public override string ToString() => $"{Re}{(Im == 0 ? "" : Im < 0 ? " - " : " + ")}{(Im != 0 && Im != 1 ? Abs(Im) : "")}{(Im != 0 ? "i" : "")}";
         public Point ToPoint() => new(Re, Im);
         public static ComplexNumber operator +(ComplexNumber a, ComplexNumber b) => new(a.Re + b.Re, a.Im + b.Im);
         public static ComplexNumber operator +(double a, ComplexNumber b) => new(a + b.Re, b.Im);
@@ -87,5 +88,7 @@ namespace ReImagine
         public ComplexNumber Sprzężenie() => new(Re, -Im);//Sprzężenie - negacja części urojonej
         public override int GetHashCode() => 0;
         public override bool Equals(object? obj) => base.Equals(obj);
+        public double Real() => Re;
+        public double Img() => Re;
     }
 }

@@ -12,7 +12,10 @@ namespace TestParsera
     //6.kompilacja kodu    v
     internal class Program
     {
-        static readonly Dictionary<string,ComplexNumber> zmienne = new(){ { "Z", new(0.5, 0.5) }, { "C",new(1, 1) },{ "E",new(3, 3) } };
+        static readonly List<ComplexNumber> zmienne = new() { new(4, 4), new(0.5, 0.5), new(1, 1), new(3, 3) };
+        static Point[,] daneWejściowe = new Point[3, 3] { { new(0, 0), new(1, 1), new(2, 2) }, { new(0, 1), new(1, 2), new(2, 0) }, { new(1, 0), new(2, 1), new(0, 2) } };
+        static double[,] daneWyjściowe = new double[3, 3];
+        static int iteracje = 1;
 
         [SupportedOSPlatform("windows")]
         static void Main()
@@ -20,13 +23,16 @@ namespace TestParsera
             Console.BufferHeight = 2000;
             Console.BufferWidth = 152;
             //Parser a = new() { tekst = "min(|C.re()|,im(C).abs())+min(|C.re()+Z|,im(C).abs())" };
-            Parser a = new() { tekst = "Z*Z+C" };
+            Parser a = new() { tekst = "Z*Z+C+D" };
             a.TokenizujTekst();
             a.BudujDrzewo();
             a.TwórzJądro();
             a.TwórzOtoczkę();
-            var funkcja = a.KompilujRównanie(true);
-            funkcja.Item1.Invoke(funkcja.Item2, BindingFlags.InvokeMethod, Type.DefaultBinder, new object[] { zmienne,1,null,null,false }, null);
+            int i = 0;
+            foreach (var para in a.zmienne) a.zmienne[para.Key] = zmienne[i++];
+            var funkcja = a.KompilujRównanie();
+            funkcja.Item1.Invoke(funkcja.Item2, BindingFlags.InvokeMethod, Type.DefaultBinder, new object[] { a.zmienne, iteracje, daneWejściowe, daneWyjściowe, false }, null);
+            Console.ReadKey();
         }
-    }   
+    }
 }

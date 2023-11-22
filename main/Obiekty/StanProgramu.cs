@@ -6,6 +6,9 @@ using System.Threading.Tasks;
 
 namespace ReImagine
 {
+    /// <summary>
+    /// Przechowuje stan programu
+    /// </summary>
     class Stan
     {
         /*
