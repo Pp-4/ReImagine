@@ -1,9 +1,6 @@
-﻿using System;
-using System.Linq;
-using System.Xml;
-using ComputeSharp;
+﻿using ComputeSharp;
 namespace testComputeSharp
-{   
+{
     internal class Program
     {
         static void Main()
@@ -32,9 +29,11 @@ internal partial struct MultiplyByTwo : IComputeShader
     }
 
 }
-[AutoConstructor]
-internal partial struct MandellBrott : IComputeShader {
-    public void Execute() { 
-    
+/*[AutoConstructor]
+internal partial struct MandellBrott : IComputeShader
+{
+    public void Execute()
+    {
+
     }
-}
+}*/

@@ -7,8 +7,9 @@
         xmlns:Collections="clr-namespace:System.Collections;assembly=System.Runtime"
         x:Class="ReImagine.MainWindow"
         mc:Ignorable="d"
-        Title="ReImagine" Height="600" Width="600" MinWidth="550" MinHeight="400"
+        Title="ReImagine" Height="480" Width="720" MinWidth="500" MinHeight="480"
         x:Name ="mainW" Loaded="Window_Loaded">
+
     <Grid Background="#FFBDBDBD">
         <StackPanel Margin="25,25,0,25" Orientation="Vertical" HorizontalAlignment="Left" Cursor="">
             <StackPanel x:Name="górny_panel"       HorizontalAlignment="Left" Margin="0,0,0,0" Orientation="Horizontal" VerticalAlignment="Top">
@@ -39,7 +40,15 @@
                 <TextBlock x:Name="InfoBox" TextWrapping="Wrap" Text="IO" FontSize="10" Background="White" Width="160" HorizontalAlignment="Left" DockPanel.Dock="Bottom" Margin="0,0,0,10" />
             </DockPanel>
         </StackPanel>
-        <Canvas x:Name="DrawWindow" Margin="210,25,25,25" Panel.ZIndex="1" UseLayoutRounding="True" Background="White" MouseMove="DrawWindow_MouseMove" MouseWheel="DrawWindow_MouseWheel" SizeChanged="DrawWindow_SizeChanged"/>
-        <Image x:Name="Img1"        Margin="210,25,25,25" Panel.ZIndex="3" VerticalAlignment="Center" Stretch="Fill" IsHitTestVisible="False" />
+        <Canvas x:Name="DrawWindow" Margin="210,20,0,0" Panel.ZIndex="1" UseLayoutRounding="True" Background="White" MouseMove="DrawWindow_MouseMove" MouseWheel="DrawWindow_MouseWheel" SizeChanged="DrawWindow_SizeChanged"/>
+        <Image x:Name="Img1"        Margin="210,20,0,0" Panel.ZIndex="3" VerticalAlignment="Center" Stretch="Fill" IsHitTestVisible="False" />
+        <Menu Background="White" Height="20" HorizontalAlignment="Stretch" Width="NaN" VerticalAlignment="Top">
+            <MenuItem Header="Ustawienia">
+                <MenuItem Header ="Paleta kolorów" Command=""/>
+                <MenuItem Header ="Ustawienia graficzne" Command=""/>
+            </MenuItem>
+            <MenuItem Header="Eksport" Click="MenuItem_Click" />
+            <MenuItem Header="Edytor" Click="MenuItem_Click_1"/>
+        </Menu>
     </Grid>
 </Window>

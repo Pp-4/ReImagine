@@ -1,18 +1,6 @@
-﻿using ReImagine;
-using System;
-using System.Windows.Controls;
+﻿using System;
 using System.Collections.Generic;
-using static System.Net.Mime.MediaTypeNames;
-using System.Windows.Input;
-using System.Windows.Media.Media3D;
-using System.Windows;
-using System.Windows.Media;
-using System.Windows.Controls.Primitives;
-using System.Reflection;
-using System.Collections;
-using System.Windows.Navigation;
-using System.Threading;
-
+using obiekty;
 namespace ReImagine
 {
     public class SetExamples//wzorzec dla równań
@@ -79,7 +67,7 @@ namespace ReImagine
         }
         public ComplexNumber Równanie(params ComplexNumber[] a) => metody[AktywnaMetoda].Równanie(a);
         public List<string> ListaWzorów() => new(this.metody.Keys);
-        public int DodatkoweZmienne() => metody[AktywnaMetoda].Zmienne.Count-2;
+        public int DodatkoweZmienne() => metody[AktywnaMetoda].Zmienne.Count - 2;
         public List<ComplexNumber> ListaZmiennych() => metody[AktywnaMetoda].Zmienne;
     }
 }

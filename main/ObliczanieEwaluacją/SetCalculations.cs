@@ -1,12 +1,8 @@
-﻿using System.Windows;
-using System;
-using System.Windows.Controls;
-using static System.Math;
-using System.Windows.Input;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Diagnostics;
-using TerraFX.Interop.Windows;
-
+using static System.Math;
+using obiekty;
+using ParserWyrażeń;
 namespace ReImagine
 {
     public class SetCalculations//klasa obliczająca zbiór
@@ -20,7 +16,7 @@ namespace ReImagine
         public double[,] DepthMatrix;      //macierz przechowująca momenty ucieczki punktów
         public int MaxDepth = 0;
         private MathProcessing.Node? Równanie = null;
-        public Parser.Parser parser;
+        public ParserWyrażeń.Parser parser;
         public SetCalculations(int ResolutionX, int ResolutionY, ComplexNumber C, Range<Point> Size)
         {
             min = Size.Min;
@@ -28,7 +24,7 @@ namespace ReImagine
             Rozdzielczość = new(Abs(ResolutionX), Abs(ResolutionY));
             PointMatrix = new Point[Rozdzielczość.X, Rozdzielczość.Y];
             DepthMatrix = new double[Rozdzielczość.X, Rozdzielczość.Y];
-            this.parser = new Parser.Parser();
+            this.parser = new();
             this.C = C;
             InicjalizaciaMacierzyPunktów();
         }
@@ -36,7 +32,7 @@ namespace ReImagine
         public void PrzywróćDoDomyślnych() { }
         public void Iteration(int iterations) //wykonuje test ucieczki na macierzy punktów
         {
-            var main = Application.Current.MainWindow as MainWindow;
+            var main = System.Windows.Application.Current.MainWindow as MainWindow;
             if (main is not null)
             {
                 (List<string> tokeny, List<string> typy) = MathProcessing.Tokenizer(main.sets.ZwróćWzór());
@@ -44,7 +40,7 @@ namespace ReImagine
 
                 Debug.WriteLine(Równanie);
                 int x = Rozdzielczość.X, y = Rozdzielczość.Y, k;
-                ComplexNumber Z = new(0,0), P = new(0, 0), K = new(0, 0);
+                ComplexNumber Z = new(0, 0), P = new(0, 0), K = new(0, 0);
                 if (FieldsKeys.Pola.ContainsKey("P")) P.Re = FieldsKeys.Pola["P"];
                 if (FieldsKeys.Pola.ContainsKey("K")) K.Re = FieldsKeys.Pola["K"];
                 Dictionary<string, ComplexNumber> Argumenty = new() { { "Z", Z }, { "C", C }, { "P", P }, { "K", K } };
@@ -68,13 +64,13 @@ namespace ReImagine
                     for (int i = 0; i < x; i++)
                     {
                         for (int j = 0; j < y; j++)
-                        {    
+                        {
                             C = new(PointMatrix[i, j]);
                             Z = new(0, 0);
                             k = 0;
                             //Argumenty["C"] = new(PointMatrix[i, j]);
                             //Argumenty["Z"] = new(0,0);
-                            while (!TestUcieczkiPunktu(Z) && k++ < iterations) Z = main.sets.Równanie(new ComplexNumber[] { Z, C, P, K});
+                            while (!TestUcieczkiPunktu(Z) && k++ < iterations) Z = main.sets.Równanie(new ComplexNumber[] { Z, C, P, K });
                             //while (!EscapeCheck(Argumenty["Z"]) && k++ < iterations) Argumenty["Z"] = new(MathProcessing.TreeParser(Równanie, true, Argumenty));
                             DepthMatrix[i, j] = (k <= iterations) ? k : -1;
                         }

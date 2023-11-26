@@ -1,43 +1,58 @@
-﻿using System;
-using System.Windows;
-using System.Windows.Input;
-using System.Windows.Controls;
+﻿using ReImagine.ObliczanieKompilacją;
+using System;
 using System.Collections.Generic;
-
-using static System.Math;
+using System.Reflection;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
 using System.Windows.Media;
-using ReImagine.ObliczanieKompilacją;
+using System.Windows.Media.Imaging;
+using static System.Math;
+using obiekty;
+using ParserWyrażeń;
+using Point = obiekty.Point;
+
+[assembly: AssemblyVersion("1.3.3.3")]
 namespace ReImagine
 {
-    public class FieldsKeys
+    
+    class FieldsKeys
     {
-        public static Dictionary<string, double> Pola = new();
+        internal static Dictionary<string, double> Pola = new();
     }
-    public partial class MainWindow : Window//code behind dla okna
+     public partial class MainWindow : Window//code behind dla okna
     {
         public MainWindow() => InitializeComponent();//inicjalizacja okna
         readonly Stan LastHope = new();
         //public SetCalculations? OstatniFraktal;
-        internal ObliczanieMetodąKompilacji PierwszyFraktal;
-        public SetExamples sets = new();
-        internal static string równanie = "";
+        internal ObliczanieMetodąKompilacji? PierwszyFraktal;
+        internal SetExamples sets = new();
+        static string równanie = "";
+        EdytorRównań okonoEdytora;
         private void Window_Loaded(object sender, RoutedEventArgs e) //ustalenie zawartości okna po jego zbudowaniu
-        {   
+        {
+            Assembly? punktWejścia = Assembly.GetEntryAssembly();
+            if(punktWejścia is not null) this.Title += " " + punktWejścia.GetName().Version;
+            
             LastHope.RozmiarFizyczny = new(new(0, 0), GetCanvasSize());//ustalenie wymiarów obiektu do rysowania
             Inincjalizacja(LastHope);//wartości stanu są przekazane do okna
             //SetsExamples.ListaRównań[LastHope.WybranyWzór].Interface(FunctionAddArgumentsField);
-
+            okonoEdytora = new();
             sets.DodajMetodę("Burning Ship", (ComplexNumber[] n) => n[0].Absolute() * n[0].Absolute() + n[1]).UstawWzór("|Z|*|Z|+C").UstawOpis("Płonący statek");
             sets.DodajMetodę("Multibrot", (ComplexNumber[] n) => n[0].Power(n[2].Re) + n[1]).UstawWzór("Pow(Z,N.Re())+C").DodajZmienną(new(2, 2)).UstawOpis("Zgeneralizowana wersja zbioru Mandelbrota");
             sets.DodajMetodę("Phoenix", (ComplexNumber[] n) => n[0] * n[0] + n[1] + n[2] * n[2]).UstawWzór("Z*Z+C+K*Z").DodajZmienną(new(1, 1)).UstawOpis("paulbourke.net/fractals/phoenix_julia/");
             sets.DodajMetodę("Tricorn", (ComplexNumber[] n) => (n[0] * n[0] + n[1]).Sprzężenie()).UstawWzór("spr(Z*Z+C)").UstawOpis("insiders.intel.com/projects/fractal-tricorn-mandel-brot");
-            sets.DodajMetodę("Test", (ComplexNumber[] n) => new(0,1)).UstawWzór("spr(Z*Z/2+C)").UstawOpis("test");
+            sets.DodajMetodę("Test", (ComplexNumber[] n) => new(0, 1)).UstawWzór("spr(Z*Z/2+C)").UstawOpis("test");
             foreach (string item in sets.ListaWzorów()) { SelectPredefined.Items.Add(item); }
             sets.Aktywuj("Mandelbrot");
             równanie = sets.ZwróćWzór();
         }
-
-        public bool UpdateCanvas(double lokalnaSkalaRysowania = 100)//aktualizacja obrazu na płótnie
+        /// <summary>
+        /// aktualizacja obrazu na płótnie
+        /// </summary>
+        /// <param name="lokalnaSkalaRysowania"></param>
+        /// <returns>czy udało się wykonać aktualizację</returns>
+        public bool UpdateCanvas(double lokalnaSkalaRysowania = 100)
         {
 
             var tempSize = GetCanvasSize();
@@ -46,8 +61,8 @@ namespace ReImagine
             else tempRes = LastHope.SkalaRysowania / 100d;//ustawienie skali rysowania
             LastHope.RozmiarFizyczny.Max = tempSize;
             tempSize *= tempRes;
-            IntegralPoint ip = new IntegralPoint((int)tempSize.x, (int)tempSize.y);
-            PierwszyFraktal ??= new(LastHope.Kamera,ip);
+            IntegralPoint ip = new((int)tempSize.x, (int)tempSize.y);
+            PierwszyFraktal ??= new(LastHope.Kamera, ip);
             PierwszyFraktal.Rozdzielczość = ip;
             PierwszyFraktal.MaksimumIteracji = LastHope.MaksIteracji;
             PierwszyFraktal.Kamera = LastHope.Kamera;
@@ -57,12 +72,6 @@ namespace ReImagine
             //OstatniFraktal.JuliaMode = LastHope.JuliaMode;//wybranie trybu Julii
             //OstatniFraktal.Iteration(LastHope.MaksIteracji);//obliczenia
             Img1.Source = Draw.DrawImage(Draw.ColorMap(PierwszyFraktal.DaneWyjściowe));//rysowanie obrazu
-            string set = sets.AktywnaMetoda;
-
-            //TODO prznieś do osobnej funkcji/metody
-            //sets.Aktywuj("Test");//ustawienie aktywnego zbioru na set
-            //sets.UstawWzór(CustomEq.Text);//przekazanie wpisanego wzoru do zbioru test
-            //sets.Aktywuj(set);//przestawienie wzoru z powrotem
 
             return true;
         }
@@ -75,8 +84,8 @@ namespace ReImagine
         private void DrawWindow_MouseMove(object sender, MouseEventArgs e) //funkcja obsługuje przesuwanie obrazu oraz punktu C w trybie Julii
         {
             bool PPM = e.RightButton == MouseButtonState.Pressed, LPM = e.LeftButton == MouseButtonState.Pressed;
-
-            LastHope.PozFizMyszki = (Point)Mouse.GetPosition(DrawWindow); //pozycja myszki na płótnie
+            var temp = Mouse.GetPosition(DrawWindow);
+            LastHope.PozFizMyszki = new(temp.X,temp.Y); //pozycja myszki na płótnie
             LastHope.PozLogMyszki[0] = Conv.PositionMap(LastHope.PozFizMyszki, LastHope.RozmiarFizyczny, LastHope.Kamera); //pozycja myszki na obrazie
             UpdateTextBox(10, $"Zmienna C:\n{LastHope.C}", false);
             UpdateTextBox(20, $"Pozycja Log Mysz:\n{LastHope.PozLogMyszki[0]}");
@@ -121,7 +130,7 @@ namespace ReImagine
             LastHope.RozmiarFizyczny.Max = GetCanvasSize();
             LastHope.Kamera = AffineTransformations.Ratio(LastHope.Kamera, LastHope.RozmiarFizyczny.Min - LastHope.RozmiarFizyczny.Max);
             UpdateCanvas(25);
-        }   
+        }
         private void Reset(object? sender = null, RoutedEventArgs? e = null)//odtwarza domyślny zbiór po kliknięciu na przycisk
         {
             LastHope.Kamera = new(new(-2, -2), new(2, 2));
@@ -225,7 +234,7 @@ namespace ReImagine
                     equation = equation[1..];
                     SetPos();
                 }
-                if (equation.Trim().Length>0)
+                if (equation.Trim().Length > 0)
                 {
                     (List<string> tokeny, List<string> typy) = MathProcessing.Tokenizer(equation);
                     UpdateTextBox(21, $"tokeny:\n{string.Join(" ", tokeny)}", false);
@@ -241,7 +250,24 @@ namespace ReImagine
                 CustomEq.Text = equation;
                 CustomEq.SelectionStart = equation.Length;
             }
-            if(sets.AktywnaMetoda == "Test") UpdateCanvas(25);
+            if (sets.AktywnaMetoda == "Test") UpdateCanvas(25);
+        }
+
+        private void MenuItem_Click(object sender, RoutedEventArgs e)
+        {
+            if (PierwszyFraktal is not null && PierwszyFraktal.DaneWyjściowe is not null)
+            {
+                BitmapSource obraz = Draw.DrawImage(Draw.ColorMap(PierwszyFraktal.DaneWyjściowe));
+                ImageExport.ExportPNG(obraz);
+            }
+        }
+
+        private void MenuItem_Click_1(object sender, RoutedEventArgs e)
+        {
+            if (okonoEdytora is not null && !okonoEdytora.IsLoaded) {
+                    okonoEdytora = new();
+                    okonoEdytora.Show();
+            }
         }
     }
 }

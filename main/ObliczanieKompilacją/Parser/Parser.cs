@@ -1,14 +1,14 @@
-﻿using System;
-using System.Linq;
-using System.Collections.Generic;
-using Microsoft.CodeAnalysis.CSharp.Syntax;
+﻿using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Emit;
-using Microsoft.CodeAnalysis;
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
 using System.Reflection;
 using System.Runtime.Loader;
-using System.IO;
-using System.Diagnostics;
+using obiekty;
 
 namespace ReImagine.Parser
 {
@@ -19,18 +19,18 @@ namespace ReImagine.Parser
     /// <summary>
     /// Klasa zajmująca się parsowaniem,kompilowaniem oraz obliczaniem wyrażeń
     /// </summary>
-    public class Parser
+    public class Parser2
     {
-        internal string? równanie;//                               Etap 0
-        internal List<string>? tokeny, typy;//                  Etap 1
-        internal Node? drzewoWyrażeń;//                         Etap 2
-        internal StanRacjonalny? stan;//                        Etap 3
-        internal Dictionary<string, ComplexNumber>? zmienne;//   Etap 3
-        internal string? kodJądra, całyKod;//                    Etap 3 , Etap 4\
-        internal bool debug = false;
-        public Parser(string? tekst = null) { if (tekst is not null) równanie = tekst; }
-
-
+        internal string? równanie;//                          Etap 0
+        internal List<string>? tokeny, typy;//                Etap 1
+        internal Node? drzewoWyrażeń;//                       Etap 2
+        internal StanRacjonalny? stan;//                      Etap 3
+        internal Dictionary<string, ComplexNumber>? zmienne;//Etap 3
+        internal string? kodJądra, całyKod;//                 Etap 3 , Etap 4\
+        public bool debug = false;
+        public Parser2(string? tekst = null) { if (tekst is not null) równanie = tekst; }
+        public void UstawRównanie(string? równanie) => this.równanie = równanie;
+        public string? TekstRównaia() => this.równanie;
         /// <summary>
         /// Rozbija tekst na tokeny
         /// używa kropki jako separatora części po przecinku
@@ -146,7 +146,6 @@ namespace ReImagine.Parser
             drzewoWyrażeń = Tree[0];
             return Tree[0];
         }
-
 
         /// <summary>
         /// rekurencyjnie buduje jądro kodu do kompilacji
@@ -274,7 +273,7 @@ namespace ReImagine.Parser
             string NazwyZeSłownika = string.Join(", ", zmienne.Select(x => $"słownikZmiennych[\"{x.Key}\"]"));
             List<string> zmienneDoPojIter = new();
             string deklarowaneZmienne = $"ComplexNumber {sameZmienne};\n";
-                foreach (string nazwa in zmienne.Keys)
+            foreach (string nazwa in zmienne.Keys)
             {
                 if (nazwa != "Z") deklarowaneZmienne += $"{przesunięcie}{nazwa} = słownikZmiennych[\"{nazwa}\"];\n";
                 zmienneDoPojIter.Add($"słownikZmiennych[\"{nazwa}\"]");
@@ -284,7 +283,7 @@ namespace ReImagine.Parser
             //TODO funkcja musi sprawdzac namespace
             string kod = $@"using System;
 using System.Collections.Generic;
-{(debug? "using System.Diagnostics;" : "")}
+{(debug ? "using System.Diagnostics;" : "")}
 namespace ReImagine {{
  public partial class NazwaKlasy {{
   public static {typZwracany} Iteracja({TypyPlusNazwy}) {{
@@ -403,9 +402,10 @@ namespace ReImagine {{
                 throw new Exception("Kompilacja zakończona błędem!");
             }
             throw new Exception("Nie znaleziono wymaganych bibliotek!");
-       }
+        }
 
-        public void KompilujIUruchomJądro() {
+        public void KompilujIUruchomJądro()
+        {
             //TODO napisać funkcję umożliwiającą uruchomienie tylko jądra do obliczania prostych wyr. mat.
             throw new NotImplementedException("Ta funkcja wymaga implementacji!");
         }

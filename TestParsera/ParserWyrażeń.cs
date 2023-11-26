@@ -1,209 +1,36 @@
-﻿using System;
-using System.Linq;
-using System.Collections.Generic;
-using System.Text.RegularExpressions;
-using Microsoft.CodeAnalysis.CSharp.Syntax;
+﻿using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Emit;
-using Microsoft.CodeAnalysis;
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
 using System.Reflection;
 using System.Runtime.Loader;
+using obiekty;
 
-namespace TestParsera
+namespace ParserWyrażeń
 {
-    public static class Rozszerzenia
+    internal static class Rozszerzenia
     {
-        public static string ListPrint(this List<string>? lista) => lista is not null ? $" {string.Join(" , ", lista)} " : "";
+        internal static string ListPrint(this List<string>? lista) => lista is not null ? $" {string.Join(" , ", lista)} " : "";
     }
+    /// <summary>
+    /// Klasa zajmująca się parsowaniem,kompilowaniem oraz obliczaniem wyrażeń
+    /// </summary>
     public class Parser
     {
-        internal string? tekst;//                               Etap 0
+        internal string? równanie;//                            Etap 0
         internal List<string>? tokeny, typy;//                  Etap 1
         internal Node? drzewoWyrażeń;//                         Etap 2
         internal StanRacjonalny? stan;//                        Etap 3
-        internal Dictionary<string, ComplexNumber> zmienne;//   Etap 3
-        internal string? kodJądra, całyKod;//                    Etap 3 , Etap 4
-        public Parser() { }
-        internal static class FunkcjePomocnicze
-        {
-            internal class Wzorzec(List<string> wyrażenie, string typ, List<int> maska)
-            {//template dla listy wzorców
-                public List<string> wyrażenie = wyrażenie;
-                public string typ = typ;
-                public List<int> maska = maska;
-                public override string ToString() => $"{typ}";
-            }
-            //w słowniku zawarte są wzorce według których odbywa się interpretacja tokenów
-            internal readonly static Dictionary<string, List<Wzorzec>> ListaWzorców = new(){
-            { "wzorzec0",new(){new(new(){"|","S","|"},"ABS",new(){1}) }},//wykrywa wartość absolutną
-            { "wzorzec1",new(){//wykrywa wyrażenie/a zawarte w funkcji oraz metody
-                new(new(){"F","(","S",")"},"FUN",new(){0,2}),//funkcja z jedną zmienną
-                new(new(){"F","(","S",",","S",")"},"FUN",new(){0,2,4}),//funkcja z dwiema zmiennymi
-                new(new(){"F","(","S",",","S",",","S",")"},"FUN",new(){0,2,3,6}),//funkcja z trzema zmiennymi
-                new(new(){"F","(","S",",","S",",","S", ",", "S", ")"},"FUN",new(){0,2,3,6,8}),//funkcja z czterema zmiennymi
-                new(new(){"S",".","F","(",")"},"FUN",new(){2,0}),//metoda - kolejność odwrócona ponieważ pierwszym parametrum musi być nazwa funkcji
-            }},
-            { "wzorzec2",new(){new(new(){"S","^","S"},"POW",new(){0,2}) }},//wykrywa potęgowanie
-            { "wzorzec3",new(){new(new(){"(","S",")"},"NUM",new(){1}) }},//wykrywa nawiasy
-            { "wzorzec4",new(){//wykrywa mnożenie / dzielenie
-                new(new(){"S","S"},"MUL",new(){0,1}),
-                new(new(){"S","*","S"},"MUL",new(){0,2}),
-                new(new(){"S","/","S"},"DIV",new(){0,2})
-            }},
-            { "wzorzec5",new(){//wykrywa dodawanie/odejmowanie/negację
-                new(new(){"+","S"},"NUM",new(){1}),
-                new(new(){"-","S"},"NEG",new(){1}),
-                new(new(){"S","+","S"},"ADD",new(){0,2}),
-                new(new(){"S","-","S"},"SUB",new(){0,2})
-            }}
-            };
-            internal static List<int> ZnajdźWzorce(List<string> lista, List<string> wzorzec)
-            {//przeszukuje listę tokenów, aby znaleźć pasujące wzorce z listy
-                List<int> trafienia = new();
-                for (int i = 0; i <= lista.Count - wzorzec.Count; i++)
-                {
-                    bool match = true;
-                    for (int j = 0; j < wzorzec.Count; j++)
-                    {
-                        if (lista[i + j] != wzorzec[j])
-                        {
-                            match = false;
-                            break;
-                        }
-                    }
-                    if (match) trafienia.Add(i);
-                }
-                return trafienia;
-            }
-            internal static string Sanitanizuj(string str)//zostaw tylko znaki ważne dla równania
-            {
-                try
-                {
-                    return Regex.Replace(str, @"[^0-9a-zA-Z.,*^+\-/\|%@()]", "", RegexOptions.None, TimeSpan.FromSeconds(1.5));
-                }
-                catch (RegexMatchTimeoutException)
-                {
-                    return "";
-                }
-            }
-            internal static bool CzyZawieraTylkoCyfry(string str) => str.All(x => char.IsAsciiDigit(x) || x == '.');
-            static (dynamic, bool) CzyDouble(dynamic com) => (com, com.GetType() == typeof(double));
-            /// <summary>
-            /// Znajduje jekigo typu będzie wynik funkcij, przy podaniu parametrów określonego typu
-            /// oraz w jakiej klasie szukać danej operacji
-            /// </summary>
-            /// <param name="nazwaFunkcji">nazwa funkcji ,której kontekst ma zostać znaleziony</param>
-            /// <param name="typyParametrów">lista typów parametrów, na których zostanie uruchomiona funkcja</param>
-            /// <returns>poprawna nazwa funkcji,typ wyniku funkcji, nazwa klasy</returns>
-            /// <exception cref="Exception">pusta lista parametrów</exception>
-            static internal (string, string, string) ZnajdźKontekstFunkcji(string nazwaFunkcji, List<string> typyParametrów)
-            {
-
-                // HACK da się to zrobić lepiej ,np korzystając z refleksji sprawidzić jakie metody mają klasy
-                if (typyParametrów.Count < 1) throw new Exception("Wymagane podanie co najmniej jednego typu parametru!");
-                string klasaOperacji, typOperacji;
-                switch (nazwaFunkcji.ToLower())
-                {
-                    case "sprzężenie":
-                    case "sprzezenie":
-                    case "spr":
-                    case "con":
-                    case "conjugate":
-                        typOperacji = "ComplexNumber";
-                        klasaOperacji = "ComplexMath";
-                        break;
-                    case "moduł":
-                    case "modul":
-                    case "argument":
-                    case "arg":
-                        typOperacji = "double";
-                        klasaOperacji = "ComplexMath";
-                        break;
-                    case "re":
-                    case "real":
-                    case "im":
-                    case "img":
-                    case "imaginary":
-                        typOperacji = "double";
-                        klasaOperacji = "";
-                        break;
-                    case "cos":
-                    case "tan":
-                    case "ctan":
-                    case "sin":
-                    case "asin":
-                    case "acos":
-                    case "atan":
-                    case "actan":
-                    case "pow":
-                    case "sqrt":
-                    case "abs":
-                    case "mod":
-                    case "min":
-                    case "max ":
-                        typOperacji = NajwyższyTypParametrów(typyParametrów);
-                        klasaOperacji = typOperacji == "ComplexNumber" ? "ComplexMath" : "Math";
-                        break;
-                    case "equal":
-                    case "eql":
-                    case "less":
-                    case "more":
-                        klasaOperacji = NajwyższyTypParametrów(typyParametrów) == "ComplexNumber" ? "ComplexMath" : "Math";
-                        typOperacji = "bool";
-                        break;
-                    default: throw new Exception("Nie znaleziono funkcji o takiej nazwie!");
-                }
-                string poprawnaNazwaFunkcj;
-                poprawnaNazwaFunkcj = nazwaFunkcji switch
-                {
-                    "sprzężenie" => "Sprzężenie",
-                    "sprzezenie" => "Sprzężenie",
-                    "spr" => "Sprzężenie",
-                    "con" => "Sprzężenie",
-                    "conjugate" => "Sprzężenie",
-                    "moduł" => "Moduł",
-                    "modul" => "Moduł",
-                    "argument" => "Argument",
-                    "arg" => "Argument",
-                    "re" => "Real",
-                    "real" => "Real",
-                    "im" => "Img",
-                    "img" => "Img",
-                    "imaginary" => "Img",
-                    "cos" => "Cos",
-                    "tan" => "Tan",
-                    "ctan" => "Tanh",
-                    "sin" => "Sin",
-                    "asin" => "Asin",
-                    "acos" => "Acos",
-                    "atan" => "Atan",
-                    "actan" => "Atanh",
-                    "pow" => typOperacji == "double" ? "Pow" : "Power",
-                    "sqrt" => "Sqrt",
-                    "abs" => typOperacji == "double" ? "Abs" : "Absolute",
-                    "mod" => "Mod",
-                    "min" => "Min",
-                    "max " => "Max",
-                    "equal" => "Equals",
-                    "eql" => "Equals",
-                    "less" => "Less",// TODO takie operacje są nieprawidłowe w tym kontekście
-                    "more" => "More",
-                    _ => ""
-                };
-                return (poprawnaNazwaFunkcj, typOperacji, klasaOperacji);
-            }
-            /// <summary>
-            /// zwraca najwyży hierarchią typ parametru
-            /// </summary>
-            /// <param name="TypyParametrów">lista parametrów</param>
-            /// <returns>typ parametru</returns>
-            static string NajwyższyTypParametrów(List<string> TypyParametrów)
-            {
-                List<int> hierarhia = new();
-                foreach (string typ in TypyParametrów) hierarhia.Add((typ == "ComplexNumber" || typ == "Imaginary") ? 2 : (typ == "double" || typ == "integer") ? 1 : 0);
-                return hierarhia.Max() == 2 ? "ComplexNumber" : "double";
-            }
-        }
+        public Dictionary<string, ComplexNumber>? zmienne;// Etap 3
+        internal string? kodJądra, całyKod;//                  Etap 3 , Etap 4
+        public bool debug = false;
+        public Parser(string? tekst = null) { if (tekst is not null) równanie = tekst; }
+        public void UstawRównanie(string? równanie) => this.równanie = równanie;
+        public string? TekstRównaia() => this.równanie;
         /// <summary>
         /// Rozbija tekst na tokeny
         /// używa kropki jako separatora części po przecinku
@@ -212,7 +39,7 @@ namespace TestParsera
         /// <returns>lista string tokenów oraz lista string typów</returns>
         public (List<string>, List<string>) TokenizujTekst(string? tekst = null)
         {//Rozbija tekst na tokeny
-            tekst ??= this.tekst is null ? "" : this.tekst;
+            tekst ??= this.równanie is null ? "" : this.równanie;
             tokeny = new();
             typy = new();
             string buforTokenu = "", typBuforu = "none", czystyTekst = FunkcjePomocnicze.Sanitanizuj(tekst) + '@';
@@ -266,6 +93,7 @@ namespace TestParsera
 
             return (tokeny, typy);
         }
+
         /// <summary>
         /// Tworzy drzewo składni z tokenów:
         ///  1. Z list tokenów oraz typów tworzona jest lista węzłów.
@@ -317,13 +145,14 @@ namespace TestParsera
             drzewoWyrażeń = Tree[0];
             return Tree[0];
         }
+
         /// <summary>
         /// rekurencyjnie buduje jądro kodu do kompilacji
         /// </summary>
         /// <param name="Drzewo">Drzewo wyrażeń do przeszukania</param>
         /// <param name="Root">oznacza początek drzewa , nie ruszać</param>
         /// <returns>tekst zawierający jądro kodu oraz listę potrzebnyych zmiennych, lista nie zawiera żadnych oblicznonych wartości</returns>
-        public (string, Dictionary<string, ComplexNumber>) TwórzJądro(Node? drzewoWyrażeń = null, bool Root = true)
+        public (string, Dictionary<string, ComplexNumber>?) TwórzJądro(Node? drzewoWyrażeń = null, bool Root = true)
         {// TODO niektóre operacje nie zwracaja prawidłowych typów, cała funkcja jest do poprawy
             drzewoWyrażeń ??= this.drzewoWyrażeń;
             if (drzewoWyrażeń is null) return ("Błąd! Brak drzewa wyrażeń !", this.zmienne);
@@ -334,6 +163,7 @@ namespace TestParsera
             if (Root)
             {
                 stan = new StanRacjonalny();
+                kodJądra = "";
                 zmienne = new();
             }
             if (stan != null && stanPól > 3 && stanPól < 7)
@@ -422,6 +252,14 @@ namespace TestParsera
                 return ($"Błąd! {błąd} !", zmienne);
             }
         }
+
+        /// <summary>
+        /// rekurencyjnie buduje jądro kodu do kompilacji
+        /// </summary>
+        /// <param name="Drzewo">Drzewo wyrażeń do przeszukania</param>
+        /// <param name="Root">oznacza początek drzewa , nie ruszać</param>
+        /// <returns>tekst zawierający jądro kodu oraz listę potrzebnyych zmiennych, lista nie zawiera żadnych oblicznonych wartości</returns>
+
         public string TwórzOtoczkę(string? kodJądra = null, Dictionary<string, ComplexNumber>? zmienne = null)
         {//dodaje potrzebne metody i zwraca informacje o przebnych zmiennych
             kodJądra ??= this.kodJądra;
@@ -444,7 +282,9 @@ namespace TestParsera
             //wynik += $"  public static {typZwracany} NazwaMetody(ComplexNumber[] zmienne) {{\n   return Kernel({nazwyZmiennych});\n  }}\n }}\n}}";
             string kod = $@"using System;
 using System.Collections.Generic;
-namespace TestParsera {{
+{(debug ? "using System.Diagnostics;" : "")}
+using obiekty;
+namespace {typeof(Parser).Namespace} {{
  public partial class NazwaKlasy {{
   public static {typZwracany} Iteracja({TypyPlusNazwy}) {{
 {kodJądra}
@@ -452,7 +292,8 @@ namespace TestParsera {{
   public static ComplexNumber? Pętla(Dictionary<string,ComplexNumber> słownikZmiennych,int? ilośćIteracji, ref Point[,]? macierzPunktów,ref double[,]? czasyUcieczki , bool trybJulii) {{
    if(macierzPunktów is not null)
    {{
-    {deklarowaneZmienne}
+{(debug ? "foreach (var element in słownikZmiennych) Debug.WriteLine($\"{element.Key} {element.Value}\");" : "")}    
+{deklarowaneZmienne}
     for (int i = 0; i < macierzPunktów.GetLength(0); i++)
     {{
      for (int j = 0; j < macierzPunktów.GetLength(1); j++)
@@ -473,6 +314,7 @@ namespace TestParsera {{
         ucieczka = Z.Moduł() > 4;
         k++;
       }}
+      if(k >= ilośćIteracji) k = -1;
       czasyUcieczki[i, j] = k;
      }}
     }}
@@ -488,14 +330,24 @@ namespace TestParsera {{
             this.całyKod = kod;
             return kod;
         }
-        public (MethodInfo, object) KompilujRównanie(bool diagnostyka = false, string? całyKod = null)
+
+        /// <summary>
+        /// Kompiluje jądro wraz z otoczką do postaci wykonywalnej
+        /// </summary>
+        /// <param name="diagnostyka"></param>
+        /// <param name="całyKod"></param>
+        /// <returns></returns>
+        /// <exception cref="Exception"></exception>
+        public Assembly KompilujRównanie(bool diagnostyka = false, string? całyKod = null)
         {//Tworzy gotowe równanie matematyczne do wykonania
             całyKod ??= this.całyKod;
-            if (kodJądra is null) throw new Exception("Błąd! Brak kodu !");
+            if (całyKod is null) throw new Exception("Błąd! Brak kodu !");
             var syntaxTree = CSharpSyntaxTree.ParseText(całyKod, new CSharpParseOptions(LanguageVersion.CSharp10));
+            string assemblyName = "KernelObliczeniowy";
+            var symbolsName = Path.ChangeExtension(assemblyName, "pdb");
             string? basePath = Path.GetDirectoryName(typeof(System.Runtime.GCSettings).GetTypeInfo().Assembly.Location);
             string? selfPath = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
-            if (diagnostyka) Console.WriteLine(syntaxTree);
+            if (diagnostyka) System.Diagnostics.Debug.WriteLine(syntaxTree);
             CompilationUnitSyntax? root = syntaxTree.GetRoot() as CompilationUnitSyntax;
             if (root is not null && basePath is not null && selfPath is not null)
             {
@@ -507,7 +359,8 @@ namespace TestParsera {{
                     Path.Combine(basePath, "System.Runtime.dll"),
                     Path.Combine(basePath, "System.Runtime.Extensions.dll"),
                     Path.Combine(basePath, "mscorlib.dll"),
-                    Path.Combine(selfPath, "TestParsera.dll")
+                    Path.Combine(selfPath, "Parser.dll"),
+                    Path.Combine(selfPath, "obiekty.dll")
                 };
                 referencePaths.AddRange(references.Select(x => Path.Combine(basePath, $"{x.Name}.dll")));
                 var executableReferences = new List<PortableExecutableReference>();
@@ -518,12 +371,19 @@ namespace TestParsera {{
                         executableReferences.Add(MetadataReference.CreateFromFile(reference));
                     }
                 }
-                var compilation = CSharpCompilation.Create("KernelObliczeniowy", new[] { syntaxTree }, executableReferences, new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
+                var compilation = CSharpCompilation.Create(assemblyName, new[] { syntaxTree }, executableReferences, new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
                 using var memoryStream = new MemoryStream();
-                EmitResult compilationResult = compilation.Emit(memoryStream);
+                using var symbolsStream = new MemoryStream();
+                var emitOptions = new EmitOptions(
+                    debugInformationFormat: DebugInformationFormat.PortablePdb,
+                    pdbFilePath: symbolsName);
+                EmitResult compilationResult = compilation.Emit(
+                    peStream: memoryStream,
+                    pdbStream: symbolsStream,
+                    options: emitOptions);
                 //kompilacja dll
 
-                if (diagnostyka) foreach (var diagnostic in compilationResult.Diagnostics) Console.WriteLine(diagnostic);
+                if (diagnostyka) foreach (var diagnostic in compilationResult.Diagnostics) System.Diagnostics.Debug.WriteLine(diagnostic);
                 if (compilationResult.Success)
                 {
                     memoryStream.Seek(0, SeekOrigin.Begin);
@@ -531,17 +391,10 @@ namespace TestParsera {{
                     Assembly assembly = assemblyContext.LoadFromStream(memoryStream);
                     //załadowanie dll do pamięci
                     //zlokalizowanie metody do wywołania
-                    Type? Klasa = assembly.GetType("TestParsera.NazwaKlasy", true, true);
-                    if (Klasa is not null && Klasa.FullName is not null)
-                    {
-                        MethodInfo? Metoda = Klasa.GetMethod("Pętla", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static);
-                        var Instancja = assembly.CreateInstance(Klasa.FullName);
-                        if (Instancja is not null && Metoda is not null)
-                        {
-                            return (Metoda, Instancja);
-                        }
-                    }
-                    throw new Exception("Błąd inicjalizacji jądra obliczeniowego!");
+                    //załadowanie dll do pamięci
+                    //zlokalizowanie metody do wywołania
+                    //TODO tu również trzeba sprawdzić namespace
+                    return assembly;
                     //var entryPoint = compilation.GetEntryPoint(CancellationToken.None);
                     //var type = assembly.GetType($"{entryPoint.ContainingNamespace.MetadataName}.{entryPoint.ContainingType.MetadataName}");
                     //var instance = assembly.CreateInstance(type.FullName);
@@ -552,101 +405,6 @@ namespace TestParsera {{
                 throw new Exception("Kompilacja zakończona błędem!");
             }
             throw new Exception("Nie znaleziono wymaganych bibliotek!");
-        }
-        /// <summary>
-        /// obiekt bazowy dla drzewa wyrażeń
-        /// </summary>
-        public class Node
-        {
-            internal List<Node>? dzieci;
-            internal string? liczba;
-            internal string operacja;
-            public Node(string operacja, string? liczba = null, List<Node>? dzieci = null)
-            {
-                this.dzieci = dzieci;
-                this.liczba = liczba;
-                this.operacja = operacja;
-            }
-            public Node(string oepracja, List<Node> dzieci, string? liczba = null)
-            {
-                this.dzieci = dzieci;
-                this.liczba = liczba;
-                this.operacja = oepracja;
-            }
-            public override string ToString() => $"{operacja} {(liczba is not null ? liczba : dzieci is not null ? "(" + string.Join(",", dzieci) + " )" : "")} ";
-        }
-        /// <summary>
-        /// przechowuje stan przechodzenia przez drzewo
-        /// </summary>
-        public class StanRacjonalny
-        {
-            internal int indexWyników, indexLiczb = 0;
-            internal List<Zmienna> liczby = new();
-            public StanRacjonalny() { }
-            internal readonly Dictionary<string, string> Operatory = new()
-            { {"ADD","+"},{"SUB","-"},{"MUL","*"},{"DIV","/"} };
-            internal class Zmienna(string nazwa, string zawartość, string typZmiennej)
-            {
-                public readonly string nazwa = nazwa;
-                public readonly string zawartość = zawartość;
-                public readonly string typZmiennej = typZmiennej;
-            }
-            internal bool Zawiera(string nazwa) => liczby.Any(x => x.nazwa == nazwa);
-            internal string? ZnajdźNazwę(string? nazwa)
-            {
-                Zmienna? liczba = liczby.Find(x => x.nazwa == nazwa);
-                return liczba?.zawartość;
-            }
-            internal string ZnajdźTypZawartości(string zawartość)
-            {
-                Zmienna? liczba = liczby.Find(x => x.zawartość == zawartość);
-                return liczba is null ? "double" : liczba.typZmiennej;
-            }
-            /// <summary>
-            /// sprawdza czy szukana liczba znajduje się na liście zdefinowanych zmiennych i czy jest zespolona
-            /// wyjątkiem jest wartość 'i' , która zawsze zwraca true
-            /// </summary>
-            /// <param name="nazwaLiczby"></param>
-            /// <returns></returns>
-            internal bool CzyZespolona(string nazwaLiczby)
-            {
-                if (nazwaLiczby == "i") return true;
-                Zmienna? liczba = liczby.Find(x => x.nazwa == nazwaLiczby);
-                liczba ??= liczby.Find(x => x.zawartość == nazwaLiczby);
-                if (liczba is not null) return (liczba.typZmiennej == "ComplexNumber" || liczba.typZmiennej == "Imaginary");
-                else return !FunkcjePomocnicze.CzyZawieraTylkoCyfry(nazwaLiczby);
-            }
-            /// <summary>
-            /// Zwraca typ liczby
-            /// </summary>
-            /// <param name="nazwaLiczby"></param>
-            /// <returns></returns>
-            internal string TypZmiennej(string nazwaLiczby)
-            {
-                if (nazwaLiczby == "i") return "Imaginary";
-                return CzyZespolona(nazwaLiczby) ? "ComplexNumber" : "double";
-            }
-            internal string CiągZmiennych(bool filtruj = false)
-            {
-                if (filtruj)
-                {
-                    List<string> wynik = new();
-                    foreach (Zmienna liczba in liczby)
-                    {
-                        if (liczba.typZmiennej == "ComplexNumber" && !liczba.nazwa.Trim().EndsWith(';')) wynik.Add($"{liczba.typZmiennej} {liczba.nazwa}");
-                    }
-                    return string.Join(",", wynik);
-                }
-                else
-                {
-                    string wynik = "";
-                    foreach (Zmienna liczba in liczby)
-                    {
-                        if (liczba.typZmiennej == "ComplexNumber") wynik += ($"{liczba.typZmiennej} {liczba.nazwa}");
-                    }
-                    return wynik;
-                }
-            }
         }
     }
 }

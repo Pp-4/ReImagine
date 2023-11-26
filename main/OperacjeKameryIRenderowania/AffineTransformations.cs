@@ -1,4 +1,5 @@
-﻿namespace ReImagine
+﻿using obiekty;
+namespace ReImagine
 {
     public static class AffineTransformations//Przekształcenia związane z widokiem kamery
     {

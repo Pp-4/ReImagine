@@ -4,12 +4,24 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 VisualStudioVersion = 17.5.33516.290
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ReImagine", "main\ReImagine.csproj", "{14EFCCC5-C5AE-4AED-A0C4-D83282CE4E34}"
+	ProjectSection(ProjectDependencies) = postProject
+		{B7E1FC2B-8212-4643-8388-318594BA9689} = {B7E1FC2B-8212-4643-8388-318594BA9689}
+		{C41AACB4-12DB-4BC0-8258-95A4C108590F} = {C41AACB4-12DB-4BC0-8258-95A4C108590F}
+	EndProjectSection
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "testComputeSharp", "testComputeSharp\testComputeSharp.csproj", "{D5ED15C8-82BA-418E-B80C-EED91EEACDB7}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "TestParsera", "TestParsera\TestParsera.csproj", "{C41AACB4-12DB-4BC0-8258-95A4C108590F}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Parser", "TestParsera\Parser.csproj", "{C41AACB4-12DB-4BC0-8258-95A4C108590F}"
+	ProjectSection(ProjectDependencies) = postProject
+		{B7E1FC2B-8212-4643-8388-318594BA9689} = {B7E1FC2B-8212-4643-8388-318594BA9689}
+	EndProjectSection
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "kompilacja kodu", "kompilacja kodu\kompilacja kodu.csproj", "{1A5921C7-DDED-4D70-A7A1-6591881E40E5}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "EdytorRównań", "EdytorRównań\EdytorRównań.csproj", "{33D6DD4D-7652-49B0-9005-8519EE390763}"
+	ProjectSection(ProjectDependencies) = postProject
+		{B7E1FC2B-8212-4643-8388-318594BA9689} = {B7E1FC2B-8212-4643-8388-318594BA9689}
+	EndProjectSection
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "obiekty", "obiekty\obiekty.csproj", "{B7E1FC2B-8212-4643-8388-318594BA9689}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -29,10 +41,14 @@ Global
 		{C41AACB4-12DB-4BC0-8258-95A4C108590F}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{C41AACB4-12DB-4BC0-8258-95A4C108590F}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{C41AACB4-12DB-4BC0-8258-95A4C108590F}.Release|Any CPU.Build.0 = Release|Any CPU
-		{1A5921C7-DDED-4D70-A7A1-6591881E40E5}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{1A5921C7-DDED-4D70-A7A1-6591881E40E5}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{1A5921C7-DDED-4D70-A7A1-6591881E40E5}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{1A5921C7-DDED-4D70-A7A1-6591881E40E5}.Release|Any CPU.Build.0 = Release|Any CPU
+		{33D6DD4D-7652-49B0-9005-8519EE390763}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{33D6DD4D-7652-49B0-9005-8519EE390763}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{33D6DD4D-7652-49B0-9005-8519EE390763}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{33D6DD4D-7652-49B0-9005-8519EE390763}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B7E1FC2B-8212-4643-8388-318594BA9689}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B7E1FC2B-8212-4643-8388-318594BA9689}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B7E1FC2B-8212-4643-8388-318594BA9689}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B7E1FC2B-8212-4643-8388-318594BA9689}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

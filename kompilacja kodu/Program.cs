@@ -1,11 +1,7 @@
-﻿using System;
+﻿using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
-using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Emit;
-using Microsoft.CodeAnalysis.Text;
-using System.IO;
 using System.Reflection;
-using Microsoft.CodeAnalysis;
 
 class Program
 {
@@ -74,7 +70,7 @@ class Program
 
                 // Wywołujemy metodę z przekazaniem macierzy jako parametru.
                 MethodInfo executeMethod = dynamicMethodType.GetMethod("Execute");
-                executeMethod.Invoke(dynamicMethodInstance, new object[] { matrix,passes });
+                executeMethod.Invoke(dynamicMethodInstance, new object[] { matrix, passes });
 
                 // Wyświetlamy zmodyfikowaną macierz.
                 for (int i = 0; i < matrix.GetLength(0); i++)

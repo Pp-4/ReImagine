@@ -6,25 +6,64 @@
     <Nullable>enable</Nullable>
     <UseWPF>true</UseWPF>
     <ApplicationIcon>ReImagine.ico</ApplicationIcon>
+    <Title>ReImagine</Title>
+    <GenerateDocumentationFile>False</GenerateDocumentationFile>
+    <SignAssembly>False</SignAssembly>
+    <ErrorReport>none</ErrorReport>
+    <PackageIcon>app_icon.ico</PackageIcon>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <AssemblyName>$(MSBuildProjectName)</AssemblyName>
+    <NeutralLanguage>pl-PL</NeutralLanguage>
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|AnyCPU'">
     <LangVersion>preview</LangVersion>
+    <DebugType>embedded</DebugType>
+    <NoWarn />
+    <GenerateAssemblyInfo>False</GenerateAssemblyInfo>
+    <WarningsAsErrors />
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|AnyCPU'">
     <LangVersion>preview</LangVersion>
+    <NoWarn />
+    <GenerateAssemblyInfo>False</GenerateAssemblyInfo>
+    <DebugType>full</DebugType>
+    <WarningsAsErrors />
   </PropertyGroup>
-
+<PropertyGroup>   
+    <SatelliteResourceLanguages>pl</SatelliteResourceLanguages>   
+    <NoWin32Manifest>true</NoWin32Manifest>   
+    <ProduceReferenceAssembly>False</ProduceReferenceAssembly>   
+    <Authors>AXJ</Authors>   
+    <Description>Program do generowania fraktali</Description>   
+    <Version></Version>
+</PropertyGroup>
   <ItemGroup>
     <Content Include="ReImagine.ico" />
   </ItemGroup>
+	<ItemGroup>
+		<ProjectReference Include="..\TestParsera\Parser.csproj" />
+		<ProjectReference Include="..\obiekty\obiekty.csproj" />
+	</ItemGroup>
+  <ItemGroup>
+    <None Include="..\README.md">
+      <Pack>True</Pack>
+      <PackagePath>\</PackagePath>
+    </None>
+  </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="ComputeSharp" Version="2.1.0" />
     <PackageReference Include="ComputeSharp.Core" Version="2.1.0" />
     <PackageReference Include="ComputeSharp.Dynamic" Version="2.1.0" />
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="4.7.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="app_icon.ico">
+      <Pack>True</Pack>
+      <PackagePath>\</PackagePath>
+    </None>
   </ItemGroup>
 
 </Project>

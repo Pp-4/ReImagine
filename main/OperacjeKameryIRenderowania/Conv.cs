@@ -1,5 +1,5 @@
 ﻿using static System.Math;
-
+using obiekty;
 namespace ReImagine
 {
     public class Conv //methods for changing numbers between canvas range and internal range
@@ -10,7 +10,7 @@ namespace ReImagine
 
         public static Point DenormalizePonit(Point a, Point min, Point max) => new(a.x * Abs(max.x - min.x) + min.x, a.y * Abs(max.y - min.y) + min.y);
         //denomalizes point on (Min to Max) scale
-        public static Point PositionMap(Point position,Range<Point> source, Range<Point> dest) =>
+        public static Point PositionMap(Point position, Range<Point> source, Range<Point> dest) =>
             DenormalizePoint(NormalizePoint(position, source.Min, source.Max), dest.Min, dest.Max);//możliwe ,że source is dest są na odwrót
 
         public static Point DenormalizePoint(Point position, Point min, Point max) =>

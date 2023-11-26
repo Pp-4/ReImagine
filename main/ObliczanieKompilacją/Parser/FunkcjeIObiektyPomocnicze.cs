@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text;
 using System.Text.RegularExpressions;
 
 namespace ReImagine.Parser
@@ -191,14 +190,14 @@ namespace ReImagine.Parser
                 case "con":
                 case "conjugate":
                     typOperacji = "ComplexNumber";
-                    klasaOperacji = "ComplexMath";
+                    klasaOperacji = "";
                     break;
                 case "moduł":
                 case "modul":
                 case "argument":
                 case "arg":
                     typOperacji = "double";
-                    klasaOperacji = "ComplexMath";
+                    klasaOperacji = "";
                     break;
                 case "re":
                 case "real":
