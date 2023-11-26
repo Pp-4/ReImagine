@@ -1,10 +1,9 @@
 ﻿using System;
-using System.Linq;
 using System.Collections.Generic;
-using System.Text.RegularExpressions;
-using System.Runtime.CompilerServices;
 using System.Diagnostics;
-using System.Windows.Controls.Ribbon.Primitives;
+using System.Linq;
+using System.Text.RegularExpressions;
+using obiekty;
 namespace ReImagine
 {
     //Co chcę uzyskać :
@@ -145,7 +144,7 @@ namespace ReImagine
             }
             switch (węzeł.type)
             {
-                case "NUM": return TreeParser(węzeł.sub[0], abstractMode,lista);
+                case "NUM": return TreeParser(węzeł.sub[0], abstractMode, lista);
                 case "ADD": return TreeParser(węzeł.sub[0], abstractMode, lista) + TreeParser(węzeł.sub[1], abstractMode, lista);
                 case "SUB": return TreeParser(węzeł.sub[0], abstractMode, lista) - TreeParser(węzeł.sub[1], abstractMode, lista);
                 case "MUL": return TreeParser(węzeł.sub[0], abstractMode, lista) * TreeParser(węzeł.sub[1], abstractMode, lista);

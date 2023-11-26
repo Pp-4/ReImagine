@@ -1,14 +1,9 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace ReImagine
+﻿namespace ReImagine
 {
     public partial class MainWindow
     {
-        internal void Inincjalizacja(Stan ŹródłoInicjalizacji) {
+        internal void Inincjalizacja(Stan ŹródłoInicjalizacji)
+        {
             ResXYNumber.Text = ŹródłoInicjalizacji.SkalaRysowania.ToString();
             DepthNumber.Text = ŹródłoInicjalizacji.MaksIteracji.ToString();
             JuliaMode.IsChecked = ŹródłoInicjalizacji.JuliaMode;
