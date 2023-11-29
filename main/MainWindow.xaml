@@ -40,7 +40,7 @@
                 <TextBlock x:Name="InfoBox" TextWrapping="Wrap" Text="IO" FontSize="10" Background="White" Width="160" HorizontalAlignment="Left" DockPanel.Dock="Bottom" Margin="0,0,0,10" />
             </DockPanel>
         </StackPanel>
-        <Canvas x:Name="DrawWindow" Margin="210,20,0,0" Panel.ZIndex="1" UseLayoutRounding="True" Background="White" MouseMove="DrawWindow_MouseMove" MouseWheel="DrawWindow_MouseWheel" SizeChanged="DrawWindow_SizeChanged"/>
+        <Canvas x:Name="DrawWindow" Margin="210,20,0,0" Panel.ZIndex="1" UseLayoutRounding="False" Background="White" MouseMove="DrawWindow_MouseMove" MouseWheel="DrawWindow_MouseWheel" SizeChanged="DrawWindow_SizeChanged"/>
         <Image x:Name="Img1"        Margin="210,20,0,0" Panel.ZIndex="3" VerticalAlignment="Center" Stretch="Fill" IsHitTestVisible="False" />
         <Menu Background="White" Height="20" HorizontalAlignment="Stretch" Width="NaN" VerticalAlignment="Top">
             <MenuItem Header="Ustawienia">
