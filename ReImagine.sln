@@ -5,11 +5,15 @@ VisualStudioVersion = 17.5.33516.290
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ReImagine", "main\ReImagine.csproj", "{14EFCCC5-C5AE-4AED-A0C4-D83282CE4E34}"
 	ProjectSection(ProjectDependencies) = postProject
+		{33D6DD4D-7652-49B0-9005-8519EE390763} = {33D6DD4D-7652-49B0-9005-8519EE390763}
 		{B7E1FC2B-8212-4643-8388-318594BA9689} = {B7E1FC2B-8212-4643-8388-318594BA9689}
 		{C41AACB4-12DB-4BC0-8258-95A4C108590F} = {C41AACB4-12DB-4BC0-8258-95A4C108590F}
 	EndProjectSection
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "testComputeSharp", "testComputeSharp\testComputeSharp.csproj", "{D5ED15C8-82BA-418E-B80C-EED91EEACDB7}"
+	ProjectSection(ProjectDependencies) = postProject
+		{B7E1FC2B-8212-4643-8388-318594BA9689} = {B7E1FC2B-8212-4643-8388-318594BA9689}
+	EndProjectSection
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Parser", "TestParsera\Parser.csproj", "{C41AACB4-12DB-4BC0-8258-95A4C108590F}"
 	ProjectSection(ProjectDependencies) = postProject
@@ -21,7 +25,7 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "EdytorRównań", "EdytorRó
 		{B7E1FC2B-8212-4643-8388-318594BA9689} = {B7E1FC2B-8212-4643-8388-318594BA9689}
 	EndProjectSection
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "obiekty", "obiekty\obiekty.csproj", "{B7E1FC2B-8212-4643-8388-318594BA9689}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "obiekty", "obiekty\obiekty.csproj", "{B7E1FC2B-8212-4643-8388-318594BA9689}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
