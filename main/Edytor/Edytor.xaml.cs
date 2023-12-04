@@ -1,21 +1,16 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using System.Diagnostics;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
-using System.Windows.Input;
 using System.Windows.Media;
-using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
+
 using obiekty;
 using edytorRównań;
-using TerraFX.Interop.Windows;
-using System.Xml.Linq;
-using System.Diagnostics;
+using Point = obiekty.Point;
+using System.Windows.Media.Media3D;
 
 namespace ReImagine
 {
@@ -24,6 +19,7 @@ namespace ReImagine
     /// </summary>
     public partial class EdytorRównań : Window
     {
+        double skala = 10;
         public EdytorRównań()
         {
             InitializeComponent();
@@ -31,35 +27,87 @@ namespace ReImagine
 
         private void Window_Loaded(object sender, RoutedEventArgs e)
         {
-            List<DaneTokenu> daneTokenów = new();//wymiary, LDPG i id tokenów
-            List<Token> tokeny = new() { new Dzielenie(new Znak("2"), new Dzielenie(new Znak("3"), new Znak("4"))) };
-            PozycjonowanieTokenów(ref tokeny, ref daneTokenów);
+            List<DaneTokenu> daneTokenów = new();
+            Point temp1, temp2;
+            Token token = new Dzielenie(new Mnożenie(new Liczba("2"), new Liczba("10")), new Dzielenie(new Liczba("5"), new Liczba("3")));
+
+
+            temp1 = -PrzesunięcieMnożenia(token.dzieci[0].dzieci[0].wymiary, token.dzieci[0].wymiary);
+            temp2 = PrzesunięcieMnożenia(token.dzieci[0].dzieci[1].wymiary, token.dzieci[0].wymiary);
+
+            token.dzieci[0].dzieci[0].PrzesuńPozycję(temp1);
+            token.dzieci[0].dzieci[1].PrzesuńPozycję(temp2);
+            token.dzieci[0].PrzesuńPozycję(-(temp1 + temp2));
+
+            temp1 = token.dzieci[1].dzieci[0].WymiaryŁączne();
+            temp2 = token.dzieci[1].dzieci[1].WymiaryŁączne();
+            temp1 = token.dzieci[1].dzieci[0].wymiary;
+            temp2 = token.dzieci[1].dzieci[1].wymiary;
+
+
+            token.dzieci[1].wymiary = new(Math.Max(temp1.x, temp2.x) + 2 * skala, 2 * skala);
+
+
+            token.dzieci[1].wymiary = new(Math.Max(token.dzieci[1].dzieci[1].wymiary.x, token.dzieci[1].dzieci[0].wymiary.x) + 2 * skala, 2 * skala);
+            temp1 = -PrzesunięcieDzielenia(token.dzieci[1].dzieci[0].wymiary, token.dzieci[1].wymiary);
+            temp2 = PrzesunięcieDzielenia(token.dzieci[1].dzieci[1].wymiary, token.dzieci[1].wymiary);
+
+            token.dzieci[1].dzieci[0].PrzesuńPozycję(temp1);
+            token.dzieci[1].dzieci[1].PrzesuńPozycję(temp2);
+            token.dzieci[1].PrzesuńPozycję(-(temp1 + temp2));
+
+
+
+            temp1 = token.dzieci[0].WymiaryŁączne();
+            temp2 = token.dzieci[1].WymiaryŁączne();
+
+            token.wymiary = new(Math.Max(temp1.x, temp2.x) + 2 * skala, 2 * skala);
+            temp1 = PrzesunięcieDzielenia(temp1, token.dzieci[0].wymiary);
+            temp2 = -PrzesunięcieDzielenia(temp2, token.dzieci[1].wymiary);
+
+            token.dzieci[0].PrzesuńPozycję(temp1);
+            token.dzieci[1].PrzesuńPozycję(temp2,true);
+            token.PrzesuńPozycję(-(temp1 + temp2));
+
+            ListaTokenów(token, ref daneTokenów);
+
             RysowanieTokenów(daneTokenów);
         }
-        private void PozycjonowanieTokenów(ref List<Token> listaTokenów, ref List<DaneTokenu> daneTokenów,obiekty.Point? przesunięcie = null)
-        {
-            przesunięcie ??= new(0, 0);
-            foreach (Token token in listaTokenów) {
-                obiekty.Point temp = (token.przesunięcie ?? new(0, 0)) + przesunięcie;
-                daneTokenów.Add(new(token.RozmiarWew(), temp, token.typTokenu));
-                if (token.dzieci is not null) PozycjonowanieTokenów(ref token.dzieci, ref daneTokenów,temp);
+        private void ListaTokenów(Token token,ref List<DaneTokenu> lista) {
+            lista.Add(new(token.wymiary,token.pozycja,token.wartość.ToString()));
+            if (token.dzieci is not null) { 
+                foreach(Token dziecko in token.dzieci) ListaTokenów(dziecko,ref lista);    
             }
         }
-        private void RysowanieTokenów(List<DaneTokenu> daneTokenów) {
-            bool temp = true;
-            foreach (DaneTokenu token in daneTokenów) {
+        private Point PrzesunięcieMnożenia(Point liczba, Point mnożenie) => new((Math.Abs(liczba.x) + Math.Abs(mnożenie.x)) / 2 + (1 * skala), 0);
+        private Point PrzesunięcieDzielenia(Point liczba, Point dzielenie) => new(0, (Math.Abs(liczba.y) + Math.Abs(dzielenie.y)) / 2 + (1 * skala));
+        private void RysowanieTokenów(List<DaneTokenu> daneTokenów)
+        {
+            Random rnd = new(4);
+            foreach (DaneTokenu token in daneTokenów)
+            {
+                Point wymEdt = new(PrzestrzeńEdytora.ActualWidth, PrzestrzeńEdytora.ActualHeight);
+                Point wym = Conv.PositionMap(token.pozycja - token.wymiary / 2, new Range<Point>(-wymEdt / 2, wymEdt / 2), new Range<Point>(new(0, 0), wymEdt));
+                Color randomColor = Color.FromArgb(127, (byte)rnd.Next(256), (byte)rnd.Next(256), (byte)rnd.Next(256));
                 Rectangle rect = new()
                 {
-                    Stroke = new SolidColorBrush(temp? Colors.Black:Colors.Red),
-                    Fill = new SolidColorBrush(temp ? Colors.Black : Colors.Red),
-                    Width = token.wymZew.x,
-                    Height = token.wymZew.y
+                    Stroke = new SolidColorBrush(randomColor),
+                    Fill = new SolidColorBrush(randomColor),
+                    Width = token.wymiary.x,
+                    Height = token.wymiary.y
                 };
-                Canvas.SetLeft(rect, token.przesunięcie.x+100);
-                Canvas.SetBottom(rect, token.przesunięcie.y+100);
+                TextBlock tekst = new()
+                {
+                    Text = token.id,
+                    FontSize = 30
+                };
+                Canvas.SetLeft(rect, wym.x);
+                Canvas.SetBottom(rect, wym.y);
                 PrzestrzeńEdytora.Children.Add(rect);
-                Debug.WriteLine($"{token.id} wx{token.wymZew.x} wy{token.wymZew.y} px{token.przesunięcie.x} py{token.przesunięcie.y}");
-                temp = !temp;
+                Canvas.SetLeft(tekst, wym.x);
+                Canvas.SetBottom(tekst, wym.y);
+                PrzestrzeńEdytora.Children.Add(tekst);
+                Debug.WriteLine($"{token.id} wx{token.wymiary.x} wy{token.wymiary.y} px{token.pozycja.x} py{token.pozycja.y}");
             }
         }
     }

@@ -22,6 +22,10 @@ namespace obiekty
             x = a.Re;
             y = a.Im;
         }
+        public Point() {
+            x = 0;
+            y = 0;
+        }
         public Point(System.Drawing.Point a)
         {
             x = a.X;

@@ -12,7 +12,7 @@ using obiekty;
 using ParserWyrażeń;
 using Point = obiekty.Point;
 
-[assembly: AssemblyVersion("1.3.3.3")]
+[assembly: AssemblyVersion("1.3.3.4")]
 namespace ReImagine
 {
     
