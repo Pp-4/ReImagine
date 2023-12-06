@@ -4,9 +4,8 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         mc:Ignorable="d"
-        Title="Edytor równań" Height="400" Width="400" ShowInTaskbar="True" WindowStartupLocation="CenterOwner" ResizeMode="NoResize" Loaded="Window_Loaded" Topmost="True">
+        Title="Edytor równań" Height="415" Width="859" ShowInTaskbar="True" WindowStartupLocation="CenterOwner" ResizeMode="NoResize" Loaded="Window_Loaded" Topmost="False">
     <Grid>
-        <Canvas x:Name="PrzestrzeńEdytora" Margin="20,50,20,50" Panel.ZIndex="1" UseLayoutRounding="False" Background="Gray"/>
-
+        <Canvas x:Name="PrzestrzeńEdytora" Panel.ZIndex="1" UseLayoutRounding="False" Background="Gray"/>
     </Grid>
 </Window>
