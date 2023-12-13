@@ -5,9 +5,15 @@ using System.Diagnostics;
 
 namespace edytorRównań
 {
+    public enum TypTokenu { 
+    Root,
+    Liczba,
+    Operacja,
+    }
     abstract public class Token
     {
         public const double skala = 10;
+        public TypTokenu typTokenu = TypTokenu.Root;
         public Point wymiary;                   //określa wymiary tokenu
         public Point pozycja;
         public Token? rodzic = null;
@@ -15,12 +21,27 @@ namespace edytorRównań
         public int adres = 0;
         public string wartość;
         public List<Point> kształt = new() { new(0, 0) };
+        public bool fokus = false;//fokus może mieć tylko jeden element
+        public int poziom = 0;
         public Token(params Token[] dzieci)
         {
             wymiary = new();
             pozycja = new();
             wartość = "";
             this.dzieci = dzieci.ToList();
+        }
+        public Token Korzeń()
+        {
+            return rodzic is null ? this : rodzic.Korzeń();
+        }
+        public void ResetPozycji() { 
+            foreach (Token t in this.dzieci)  t.ResetPozycji();
+            this.pozycja = new();
+        }
+        public override string ToString() => wartość;
+        public void WyłFokus() {
+            this.fokus = false;
+            foreach (Token token in this.dzieci)  token?.WyłFokus();
         }
         public void Relacje()
         {
@@ -57,7 +78,7 @@ namespace edytorRównań
         {
             if (GetType() != typeof(Dzielenie)) throw new Exception("Tej operacji można użyć tylko dla dzielenia!");
             wymiary = new(Max(dzieci[0].WymiaryŁączne().x, dzieci[1].WymiaryŁączne().x) + 2 * skala, 2 * skala);
-            wartość = new string('_', (int)(wymiary.x / skala * 0.9));
+            //wartość = new string('_', (int)(wymiary.x / skala * 0.9));
             kształt = new() { new(0, 0), new(0, wymiary.y), wymiary, new(wymiary.x, 0), new(0, 0) };
         }
 
@@ -100,10 +121,11 @@ namespace edytorRównań
         public Root(Token? liczba1 = null)
         {
             dzieci = new() { liczba1 ?? new Liczba("") };
-            wartość = "";
+            wartość = "root";
             wymiary = new();
             Relacje();
         }
+        public override string ToString() => $"{dzieci[0]}";
     }
     public class OperacjaPozioma : Token
     {
@@ -112,8 +134,11 @@ namespace edytorRównań
             dzieci = new() { liczba1 ?? new Liczba(""), liczba2 ?? new Liczba("") };
             wartość = "Poziom";
             wymiary = new(2 * skala, 2 * skala);
+            typTokenu = TypTokenu.Operacja;
             Relacje();
+
         }
+        public override string ToString() => $"{dzieci[0]}{wartość}{dzieci[1]}";
     }
     public class Odejmowanie : OperacjaPozioma
     {
@@ -136,13 +161,13 @@ namespace edytorRównań
     {
         public Potęgowanie(Token liczba1, Token liczba2) : base(liczba1, liczba2)
         {
-            wartość = "";
+            wartość = "^";
             wymiary = new(0, 0);
         }
 
         public Potęgowanie()
         {
-            wartość = "";
+            wartość = "^";
             wymiary = new(0, 0);
         }
     }
@@ -153,7 +178,6 @@ namespace edytorRównań
         {
             wartość = "+";
             kształt = points;
-
         }
 
         public Dodawanie()
@@ -182,27 +206,32 @@ namespace edytorRównań
         public Dzielenie(Token? liczba1 = null, Token? liczba2 = null)
         {
             dzieci = new() { liczba1 ?? new Liczba(""), liczba2 ?? new Liczba("") };
-            wartość = "--";
+            wartość = "/";
+            typTokenu = TypTokenu.Operacja;
             Relacje();
         }
+        public override string ToString() => $"({dzieci[0]}{wartość}{dzieci[1]})";
     }
     public class Liczba : Token
     {
 
-        public Liczba(string wartość = "0")
+        public Liczba(string wartość = "0",bool fokus = false)
         {
             base.wartość = wartość;
+            this.fokus = fokus;
+            typTokenu = TypTokenu.Liczba;
             AktualizujWymiary();
         }
         public void AktualizujWymiary()
         {
-            wymiary = new(Max(wartość.ToString().Length * 3 * skala, 3 * skala), 5 * skala);
+            wymiary = new(Max(wartość.ToString().Length * 2 * skala, 2 * skala), 5 * skala);
         }
     }
     public static class OperacjeNaTokenach
     {
         public static Token ParserTokenów(Token token, bool reset = false)
         {
+            if(token.wartość == "root" && reset)  token.Korzeń().ResetPozycji();
             for (int i = 0; i < token.dzieci.Count; i++) token.dzieci[i] = ParserTokenów(token.dzieci[i], reset);
             if (token.dzieci.Count > 0)
             {
@@ -228,28 +257,19 @@ namespace edytorRównań
                         temp2 = new(0, 0);
                         break;
                 };
-                if (reset)
+                token.dzieci[0].PrzesuńPozycję(temp1);
+                if (token.wartość != "root")
                 {
-                    token.dzieci[0].pozycja = new(0, 0);
                     try
                     {
-                        token.dzieci[1].pozycja = new(0, 0);
+                        token.dzieci[1].PrzesuńPozycję(temp2);
                     }
                     catch
                     {
-                        Debug.WriteLine("Dany element nie posiada dwójki dzieci");
+                        Debug.WriteLine($"Element {token} nie posiada dwójki dzieci");
                     }
-                    token.pozycja = new(0, 0);
                 }
-                token.dzieci[0].PrzesuńPozycję(temp1);
-                try
-                {
-                    token.dzieci[1].PrzesuńPozycję(temp2);
-                }
-                catch
-                {
-                    Debug.WriteLine("Dany element nie posiada dwójki dzieci");
-                }
+
                 token.PrzesuńPozycję(-(temp1 + temp2));
             }
             return token;

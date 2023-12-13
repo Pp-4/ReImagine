@@ -12,7 +12,7 @@ using obiekty;
 using ParserWyrażeń;
 using Point = obiekty.Point;
 
-[assembly: AssemblyVersion("1.3.3.4")]
+[assembly: AssemblyVersion("1.3.3.5")]
 namespace ReImagine
 {
     
@@ -27,7 +27,7 @@ namespace ReImagine
         //public SetCalculations? OstatniFraktal;
         internal ObliczanieMetodąKompilacji? PierwszyFraktal;
         internal SetExamples sets = new();
-        static string równanie = "";
+        public string równanie = "(Z*Z)+|C|";
         EdytorRównań okonoEdytora;
         private void Window_Loaded(object sender, RoutedEventArgs e) //ustalenie zawartości okna po jego zbudowaniu
         {
@@ -66,12 +66,15 @@ namespace ReImagine
             PierwszyFraktal.Rozdzielczość = ip;
             PierwszyFraktal.MaksimumIteracji = LastHope.MaksIteracji;
             PierwszyFraktal.Kamera = LastHope.Kamera;
-            PierwszyFraktal.PrzygotujRównanie(sets.ZwróćWzór());
+            PierwszyFraktal.PrzygotujRównanie(równanie);
             PierwszyFraktal.ObliczRównanie(new() { new(0, 0), LastHope.C }, LastHope.JuliaMode);
             //OstatniFraktal = new((int)tempSize.x, (int)tempSize.y, LastHope.C, LastHope.Kamera);
             //OstatniFraktal.JuliaMode = LastHope.JuliaMode;//wybranie trybu Julii
             //OstatniFraktal.Iteration(LastHope.MaksIteracji);//obliczenia
-            Img1.Source = Draw.DrawImage(Draw.ColorMap(PierwszyFraktal.DaneWyjściowe));//rysowanie obrazu
+            if(PierwszyFraktal.DaneWyjściowe is not null)
+            {
+                Img1.Source = Draw.DrawImage(Draw.ColorMap(PierwszyFraktal.DaneWyjściowe));//rysowanie obrazu
+            }
 
             return true;
         }

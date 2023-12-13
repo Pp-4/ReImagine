@@ -183,7 +183,8 @@ namespace ParserWyrażeń
                         {
                             string nazwaZmiennej = $"l{stan.indexLiczb++}";
                             string typZmiennej = stan.TypZmiennej(drzewoWyrażeń.liczba);
-                            zmienne.Add(drzewoWyrażeń.liczba, new(0, 0));
+                            if(typZmiennej != "double")
+                                zmienne.Add(drzewoWyrażeń.liczba, new(0, 0));
                             temp = nazwaZmiennej;
                             if (typZmiennej == "Imaginary") //liczbę zespoloną można utworzyć z części urojonej "i" , która nie posiada żadnej wartości
                                 kodJądra += $"{przesunięcie}ComplexNumber {nazwaZmiennej} = new(\"{drzewoWyrażeń.liczba}\");\n";
@@ -215,6 +216,10 @@ namespace ParserWyrażeń
                             (string nazwaFunkcji, typWyniku, string klasa) = FunkcjePomocnicze.ZnajdźKontekstFunkcji(z1zn[0], z1zn.Skip(1).ToList());
                             bool pustaKlasa = klasa == "";
                             PrawaStrona = $"{klasa}{(pustaKlasa ? z1zn[1] : "")}.{nazwaFunkcji}({string.Join(",", z1zn.Skip(pustaKlasa ? 2 : 1))});\n";
+                            break;
+                        case "NUM"://obsługa nawiasów
+                            typWyniku = z1zn.Any(stan.CzyZespolona) ? "ComplexNumber" : "double";
+                            PrawaStrona = $"{z1zn[0]};\n";
                             break;
                         default:
                             typWyniku = z1zn.Any(stan.CzyZespolona) ? "ComplexNumber" : "double";
@@ -275,7 +280,7 @@ namespace ParserWyrażeń
             string deklarowaneZmienne = $"ComplexNumber {sameZmienne};\n";
             foreach (string nazwa in zmienne.Keys)
             {
-                if (nazwa != "Z") deklarowaneZmienne += $"{przesunięcie}{nazwa} = słownikZmiennych[\"{nazwa}\"];\n";
+                if (nazwa != "Z" && !nazwa.Any(char.IsDigit)) deklarowaneZmienne += $"{przesunięcie}{nazwa} = słownikZmiennych[\"{nazwa}\"];\n";
                 zmienneDoPojIter.Add($"słownikZmiennych[\"{nazwa}\"]");
             }
             //string wynik = $"using System;\nnamespace TestParsera {{\n public partial class NazwaKlasy {{\n  private static {typZwracany} Kernel({nazwyZmiennych}) {{\n{kod}\n  }}\n";
