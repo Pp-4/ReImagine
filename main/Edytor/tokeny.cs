@@ -2,53 +2,83 @@
 using obiekty;
 using static System.Math;
 using System.Diagnostics;
-
-namespace edytorRównań
+using System.Windows;
+using System.Windows.Media;
+using System.Collections.Generic;
+using System.Linq;
+using Point = obiekty.Point;
+using System;
+namespace ReImagine
 {
-    public enum TypTokenu { 
-    Root,
-    Liczba,
-    Operacja,
-    }
-    abstract public class Token
+    public enum TypTokenu
     {
-        public const double skala = 10;
+        Root,
+        Liczba,
+        Operacja,
+    }
+    abstract public class Token(params Token[] dzieci)
+    {
+        public const double skala = 5;
         public TypTokenu typTokenu = TypTokenu.Root;
-        public Point wymiary;                   //określa wymiary tokenu
-        public Point pozycja;
+        public Point wymiary = new();                   //określa wymiary tokenu
+        public Point pozycja = new();
         public Token? rodzic = null;
-        public List<Token> dzieci;
-        public int adres = 0;
-        public string wartość;
+        public List<Token> dzieci = dzieci.ToList();
+        public string wartość = "";
         public List<Point> kształt = new() { new(0, 0) };
         public bool fokus = false;//fokus może mieć tylko jeden element
-        public int poziom = 0;
-        public Token(params Token[] dzieci)
-        {
-            wymiary = new();
-            pozycja = new();
-            wartość = "";
-            this.dzieci = dzieci.ToList();
-        }
+        public int karetka = -1;
+        public string adres = "0";
+
         public Token Korzeń()
         {
             return rodzic is null ? this : rodzic.Korzeń();
         }
-        public void ResetPozycji() { 
-            foreach (Token t in this.dzieci)  t.ResetPozycji();
+        public void UstawAdresy()
+        {
+            for (int i = 0; i < dzieci.Count; i++)
+            {
+                dzieci[i].adres = adres + i.ToString();
+                dzieci[i].UstawAdresy();
+            }
+        }
+        public Token ZnajdźPoTokenie(string adres)
+        {
+            return adres.Length > 1 ? dzieci[adres[1..][0] - '0'].ZnajdźPoTokenie(adres[1..]) : this;
+        }
+        public Token? ZnajdźPoFokusie()
+        {
+            if (fokus) return this;
+            foreach (Token t in dzieci)
+            {
+                if (t.NajbliższaLiczba() != null) return t.NajbliższaLiczba();
+            }
+            return null;
+        }
+        public Token? NajbliższaLiczba() {//zwracja token będący liczbą lub null jeżeli nie znaleziono
+            if (GetType() == typeof(Liczba)) return this;
+            foreach (Token t in dzieci) {
+                if (t.NajbliższaLiczba() != null) return t.NajbliższaLiczba();
+            }
+            return null;
+        }
+        public void ResetPozycji()
+        {
+            foreach (Token t in this.dzieci) t.ResetPozycji();
             this.pozycja = new();
         }
         public override string ToString() => wartość;
-        public void WyłFokus() {
+        public void WyłFokus()
+        {
             this.fokus = false;
-            foreach (Token token in this.dzieci)  token?.WyłFokus();
+            foreach (Token token in this.dzieci) token?.WyłFokus();
         }
         public void Relacje()
         {
             for (int i = 0; i < this.dzieci.Count; i++)
             {
                 this.dzieci[i].rodzic = this;
-                this.dzieci[i].adres = i;
+                this.dzieci[i].adres = i.ToString();
             }
         }
         public (Point lewo, Point prawo) PrzesunięcieMnożenia()
@@ -78,8 +108,7 @@ namespace edytorRównań
         {
             if (GetType() != typeof(Dzielenie)) throw new Exception("Tej operacji można użyć tylko dla dzielenia!");
             wymiary = new(Max(dzieci[0].WymiaryŁączne().x, dzieci[1].WymiaryŁączne().x) + 2 * skala, 2 * skala);
-            //wartość = new string('_', (int)(wymiary.x / skala * 0.9));
-            kształt = new() { new(0, 0), new(0, wymiary.y), wymiary, new(wymiary.x, 0), new(0, 0) };
+            kształt = new() { new(0, 0), new(0, wymiary.y / 2), new(wymiary.x, wymiary.y / 2), new(wymiary.x, 0), new(0, 0) };
         }
 
         public void PrzesuńPozycję(Point przesunięcie, bool PrzesunięcieOdwrotne = false)
@@ -120,7 +149,7 @@ namespace edytorRównań
     {
         public Root(Token? liczba1 = null)
         {
-            dzieci = new() { liczba1 ?? new Liczba("") };
+            dzieci = new() { liczba1 ?? new Liczba("",true) };
             wartość = "root";
             wymiary = new();
             Relacje();
@@ -142,19 +171,19 @@ namespace edytorRównań
     }
     public class Odejmowanie : OperacjaPozioma
     {
-        private readonly List<Point> points = new() { new(0, 0), new(0, 10), new(20, 10), new(20, 0), new(0, 0) };
+        private readonly List<Point> points = new() { new(0, 0), new(0, 1), new(2, 1), new(2, 0), new(0, 0) };
         public Odejmowanie(Token liczba1, Token liczba2) : base(liczba1, liczba2)
         {
             wartość = "-";
             wymiary = new(2 * skala, 1 * skala);
-            kształt = points;
+            kształt = points.Select(x => x * skala).ToList(); ;
         }
 
         public Odejmowanie()
         {
             wartość = "-";
             wymiary = new(2 * skala, 1 * skala);
-            kształt = points;
+            kształt = points.Select(x => x * skala).ToList(); ;
         }
     }
     public class Potęgowanie : OperacjaPozioma
@@ -173,32 +202,31 @@ namespace edytorRównań
     }
     public class Dodawanie : OperacjaPozioma
     {
-        private readonly List<Point> points = new() { new(0, 20 / 3), new(0, 40 / 3), new(20 / 3, 40 / 3), new(20 / 3, 20), new(40 / 3, 20), new(40 / 3, 40 / 3), new(20, 40 / 3), new(20, 20 / 3), new(40 / 3, 20 / 3), new(40 / 3, 0), new(20 / 3, 0), new(20 / 3, 20 / 3), new(0, 20 / 3) };
+        private readonly List<Point> points = new() { new(0, 2 / 3d), new(0, 4 / 3d), new(2 / 3d, 4 / 3d), new(2 / 3d, 2), new(4 / 3d, 2), new(4 / 3d, 4 / 3), new(2, 4 / 3d), new(2, 2 / 3d), new(4 / 3d, 2 / 3d), new(4 / 3d, 0), new(2 / 3d, 0), new(2 / 3d, 2 / 3d), new(0, 2 / 3d) };
         public Dodawanie(Token liczba1, Token liczba2) : base(liczba1, liczba2)
         {
             wartość = "+";
-            kształt = points;
+            kształt = points.Select(x => x * skala).ToList(); ;
         }
-
         public Dodawanie()
         {
             wartość = "+";
-            kształt = points;
+            kształt = points.Select(x => x * skala).ToList(); ;
         }
     }
     public class Mnożenie : OperacjaPozioma
     {
-        private readonly List<Point> points = new() { new(20 / 3, 0), new(0, 20 / 3), new(0, 40 / 3), new(20 / 3, 20), new(40 / 3, 20), new(20, 40 / 3), new(20, 20 / 3), new(40 / 3, 0), new(20 / 3, 0) };
+        private readonly List<Point> points = new() { new(2 / 3d, 0), new(0, 2 / 3d), new(0, 4 / 3d), new(2 / 3d, 2), new(4 / 3d, 2), new(2, 4 / 3d), new(2, 2 / 3d), new(4 / 3d, 0), new(2 / 3d, 0) };
         public Mnożenie(Token liczba1, Token liczba2) : base(liczba1, liczba2)
         {
             wartość = "*";
-            kształt = points;
+            kształt = points.Select(x => x * skala).ToList();
         }
 
         public Mnożenie()
         {
             wartość = "*";
-            kształt = points;
+            kształt = points.Select(x => x * skala).ToList();
         }
     }
     public class Dzielenie : Token
@@ -214,24 +242,34 @@ namespace edytorRównań
     }
     public class Liczba : Token
     {
-
-        public Liczba(string wartość = "0",bool fokus = false)
+        public Liczba(string wartość = "0", bool fokus = false)
         {
             base.wartość = wartość;
             this.fokus = fokus;
             typTokenu = TypTokenu.Liczba;
             AktualizujWymiary();
         }
+
         public void AktualizujWymiary()
         {
-            wymiary = new(Max(wartość.ToString().Length * 2 * skala, 2 * skala), 5 * skala);
+            Typeface typeface = new(new FontFamily("Arial"), FontStyles.Normal, FontWeights.Normal, FontStretches.Normal);
+            FormattedText formattedText = new(
+                wartość,
+                System.Globalization.CultureInfo.CurrentCulture,
+                FlowDirection.LeftToRight,
+                typeface,
+                skala*5, // Font size
+                Brushes.Black,
+                1.0
+            );
+            wymiary = new(Max( 1.5 * skala,formattedText.Width), Max(4.5 * skala,formattedText.Height));
         }
     }
     public static class OperacjeNaTokenach
     {
         public static Token ParserTokenów(Token token, bool reset = false)
         {
-            if(token.wartość == "root" && reset)  token.Korzeń().ResetPozycji();
+            if (token.typTokenu == TypTokenu.Root && reset) token.Korzeń().ResetPozycji();
             for (int i = 0; i < token.dzieci.Count; i++) token.dzieci[i] = ParserTokenów(token.dzieci[i], reset);
             if (token.dzieci.Count > 0)
             {

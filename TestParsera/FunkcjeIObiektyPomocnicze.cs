@@ -173,6 +173,7 @@ namespace ParserWyrażeń
         /// <param name="typyParametrów">lista typów parametrów, na których zostanie uruchomiona funkcja</param>
         /// <returns>poprawna nazwa funkcji,typ wyniku funkcji, nazwa klasy</returns>
         /// <exception cref="Exception">pusta lista parametrów</exception>
+        [Obsolete]
         static internal (string, string, string) ZnajdźKontekstFunkcji(string nazwaFunkcji, List<string> typyParametrów)
         {
 
@@ -218,8 +219,8 @@ namespace ParserWyrażeń
                 case "mod":
                 case "min":
                 case "max ":
-                    typOperacji = NajwyższyTypParametrów(typyParametrów);
-                    klasaOperacji = typOperacji == "ComplexNumber" ? "ComplexMath" : "Math";
+                    typOperacji = "ComplexNumber";
+                    klasaOperacji = typOperacji == "ComplexNumber" ? "Complex" : "Math";
                     break;
                 case "equal":
                 case "eql":
@@ -233,20 +234,20 @@ namespace ParserWyrażeń
             string poprawnaNazwaFunkcj;
             poprawnaNazwaFunkcj = nazwaFunkcji.ToLower() switch
             {
-                "sprzężenie" => "Sprzężenie",
-                "sprzezenie" => "Sprzężenie",
-                "spr" => "Sprzężenie",
-                "con" => "Sprzężenie",
-                "conjugate" => "Sprzężenie",
-                "moduł" => "Moduł",
-                "modul" => "Moduł",
-                "argument" => "Argument",
-                "arg" => "Argument",
-                "re" => "Real",
-                "real" => "Real",
-                "im" => "Img",
-                "img" => "Img",
-                "imaginary" => "Img",
+                "sprzężenie" => "Sprzężenie",   //xx
+                "sprzezenie" => "Sprzężenie",   //xx
+                "spr" => "Sprzężenie",          //xx
+                "con" => "Sprzężenie",          //xx
+                "conjugate" => "Sprzężenie",    //xx
+                "moduł" => "Moduł",             //xx
+                "modul" => "Moduł",             //xx
+                "argument" => "Argument",       //xx
+                "arg" => "Argument",            //xx
+                "re" => "Real",                 //xx
+                "real" => "Real",               //xx
+                "im" => "Img",                  //xx
+                "img" => "Img",                 //xx
+                "imaginary" => "Img",           //xx
                 "cos" => "Cos",
                 "tan" => "Tan",
                 "ctan" => "Tanh",
@@ -255,9 +256,9 @@ namespace ParserWyrażeń
                 "acos" => "Acos",
                 "atan" => "Atan",
                 "actan" => "Atanh",
-                "pow" => typOperacji == "double" ? "Pow" : "Power",
+                "pow" => typOperacji == "double" ? "Pow" : "Power",     //xx
                 "sqrt" => "Sqrt",
-                "abs" => typOperacji == "double" ? "Abs" : "Absolute",
+                "abs" => typOperacji == "double" ? "Abs" : "Absolute",  //xx
                 "mod" => "Mod",
                 "min" => "Min",
                 "max " => "Max",

@@ -8,7 +8,9 @@
         x:Class="ReImagine.MainWindow"
         mc:Ignorable="d"
         Title="ReImagine" Height="480" Width="720" MinWidth="500" MinHeight="480"
-        x:Name ="mainW" Loaded="Window_Loaded">
+        x:Name ="mainW" Loaded="Window_Loaded"
+        Closing="ZamknijProgram"
+    >
 
     <Grid Background="#FFBDBDBD">
         <StackPanel Margin="25,25,0,25" Orientation="Vertical" HorizontalAlignment="Left" Cursor="">
@@ -26,9 +28,6 @@
                     <CheckBox x:Name="JuliaMode"   HorizontalAlignment="Left" Margin="0,8,0,0" VerticalAlignment="Top" IsChecked="True" Click="JuliaMode_Checked"/>
                 </StackPanel>
             </StackPanel>
-            <StackPanel  Orientation="Vertical" Margin="0,10,0,0" VerticalAlignment="Top" Height="20" >
-                <TextBox x:Name="CustomEq" Text="Z*Z+C" HorizontalAlignment="Left" Margin="0,0,0,0" VerticalAlignment="Top" TextWrapping="Wrap" FontSize="15" Background="White" Width="160" Height="30" TextChanged="CustomEq_TextChanged"/>
-            </StackPanel>
             <StackPanel x:Name="AdtVars" Orientation="Vertical" Margin="0,10,0,0" VerticalAlignment="Top" Height="100" ></StackPanel>
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Top">
                 <Button Content="Reset"  HorizontalAlignment="Left" Margin="0,10,0,0" VerticalAlignment="Top" Width="90" Height="25" Click="Reset"/>
@@ -44,11 +43,11 @@
         <Image x:Name="Img1"        Margin="210,20,0,0" Panel.ZIndex="3" VerticalAlignment="Center" Stretch="Fill" IsHitTestVisible="False" />
         <Menu Background="White" Height="20" HorizontalAlignment="Stretch" Width="NaN" VerticalAlignment="Top">
             <MenuItem Header="Ustawienia">
-                <MenuItem Header ="Paleta kolorów" Command=""/>
+                <MenuItem Header ="Paleta kolorów" Command="" Click="OtwórzPaletę"/>
                 <MenuItem Header ="Ustawienia graficzne" Command=""/>
             </MenuItem>
             <MenuItem Header="Eksport" Click="MenuItem_Click" />
-            <MenuItem Header="Edytor" Click="MenuItem_Click_1"/>
+            <MenuItem Header="Edytor" Click="OtwórzEdytor"/>
         </Menu>
     </Grid>
 </Window>

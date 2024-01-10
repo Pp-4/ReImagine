@@ -28,8 +28,8 @@ namespace ReImagine
             this.C = C;
             InicjalizaciaMacierzyPunktów();
         }
-        public void UstawDomyślne() { }
-        public void PrzywróćDoDomyślnych() { }
+        //public void UstawDomyślne() { }
+        //public void PrzywróćDoDomyślnych() { }
         public void Iteration(int iterations) //wykonuje test ucieczki na macierzy punktów
         {
             var main = System.Windows.Application.Current.MainWindow as MainWindow;
@@ -81,7 +81,7 @@ namespace ReImagine
 
         //oblicza kolejną pozycję punktu używając predefiniowanego wzoru
 
-        internal bool TestUcieczkiPunktu(ComplexNumber a) => (a.Re * a.Re + a.Im * a.Im) > 4;//sprawdza ,czy punkt ucieka poza granicę
+        internal static bool TestUcieczkiPunktu(ComplexNumber a) => (a.Re * a.Re + a.Im * a.Im) > 4;//sprawdza ,czy punkt ucieka poza granicę
 
         internal void InicjalizaciaMacierzyPunktów() //tworzy początkową macierz punktów
         {

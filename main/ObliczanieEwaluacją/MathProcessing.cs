@@ -257,17 +257,12 @@ namespace ReImagine
                 new(new(){"S","-","S"},"SUB",new(){0,2})
             }}
         };
-        private class Wyrażenie
+        private class Wyrażenie(List<string> wyrażenie, string typ, List<int> maska)
         {
-            public List<string> wyrażenie;
-            public string typ;
-            public List<int> maska;
-            public Wyrażenie(List<string> wyrażenie, string typ, List<int> maska)
-            {
-                this.wyrażenie = wyrażenie;
-                this.typ = typ;
-                this.maska = maska;
-            }
+            public List<string> wyrażenie = wyrażenie;
+            public string typ = typ;
+            public List<int> maska = maska;
+
             public override string ToString() => $"{typ}";
         }
         private enum Typ { liczba, słowo, none }

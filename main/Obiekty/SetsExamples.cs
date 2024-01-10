@@ -5,21 +5,13 @@ namespace ReImagine
 {
     public class SetExamples//wzorzec dla równań
     {
-        class Zbiór
+        class Zbiór(string nazwa, List<ComplexNumber> zmienne, string wzór, Func<ComplexNumber[], ComplexNumber> równanie, string opis = "")
         {
-            public string Nazwa { get; set; }
-            public string Opis { get; set; }
-            public List<ComplexNumber> Zmienne { get; set; }
-            public string Wzór { get; set; }
-            public Func<ComplexNumber[], ComplexNumber> Równanie { get; set; }
-            public Zbiór(string nazwa, List<ComplexNumber> zmienne, string wzór, Func<ComplexNumber[], ComplexNumber> równanie, string opis = "")
-            {
-                this.Nazwa = nazwa;
-                this.Zmienne = zmienne;
-                this.Wzór = wzór;
-                this.Równanie = równanie;
-                this.Opis = opis;
-            }
+            public string Nazwa { get; set; } = nazwa;
+            public string Opis { get; set; } = opis;
+            public List<ComplexNumber> Zmienne { get; set; } = zmienne;
+            public string Wzór { get; set; } = wzór;
+            public Func<ComplexNumber[], ComplexNumber> Równanie { get; set; } = równanie;
         }
         readonly Dictionary<string, Zbiór> metody;
         public string AktywnaMetoda;

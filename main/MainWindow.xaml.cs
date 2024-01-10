@@ -11,41 +11,39 @@ using static System.Math;
 using obiekty;
 using ParserWyrażeń;
 using Point = obiekty.Point;
+using System.Linq;
+using ComplexMath;
+using System.Numerics;
 
-[assembly: AssemblyVersion("1.3.3.5")]
+[assembly: AssemblyVersion("1.3.7.2")]
 namespace ReImagine
 {
-    
+
     class FieldsKeys
     {
         internal static Dictionary<string, double> Pola = new();
     }
-     public partial class MainWindow : Window//code behind dla okna
+    public partial class MainWindow : Window//code behind dla okna
     {
         public MainWindow() => InitializeComponent();//inicjalizacja okna
         readonly Stan LastHope = new();
         //public SetCalculations? OstatniFraktal;
         internal ObliczanieMetodąKompilacji? PierwszyFraktal;
         internal SetExamples sets = new();
-        public string równanie = "(Z*Z)+|C|";
-        EdytorRównań okonoEdytora;
+        public string równanie = "Z^2+C";
+        public Gradient gradient = new(new(100 / MathF.PI, 50 / MathF.PI, 0 / MathF.PI), new(30.72f, 10.24f, 51.2f), 230, 0);
+
+        EdytorRównań? okonoEdytora;
+        Kolory? oknoPalety;
         private void Window_Loaded(object sender, RoutedEventArgs e) //ustalenie zawartości okna po jego zbudowaniu
         {
             Assembly? punktWejścia = Assembly.GetEntryAssembly();
-            if(punktWejścia is not null) this.Title += " " + punktWejścia.GetName().Version;
-            
+            if (punktWejścia is not null) this.Title += " " + punktWejścia.GetName().Version;
+
             LastHope.RozmiarFizyczny = new(new(0, 0), GetCanvasSize());//ustalenie wymiarów obiektu do rysowania
             Inincjalizacja(LastHope);//wartości stanu są przekazane do okna
-            //SetsExamples.ListaRównań[LastHope.WybranyWzór].Interface(FunctionAddArgumentsField);
             okonoEdytora = new();
-            sets.DodajMetodę("Burning Ship", (ComplexNumber[] n) => n[0].Absolute() * n[0].Absolute() + n[1]).UstawWzór("|Z|*|Z|+C").UstawOpis("Płonący statek");
-            sets.DodajMetodę("Multibrot", (ComplexNumber[] n) => n[0].Power(n[2].Re) + n[1]).UstawWzór("Pow(Z,N.Re())+C").DodajZmienną(new(2, 2)).UstawOpis("Zgeneralizowana wersja zbioru Mandelbrota");
-            sets.DodajMetodę("Phoenix", (ComplexNumber[] n) => n[0] * n[0] + n[1] + n[2] * n[2]).UstawWzór("Z*Z+C+K*Z").DodajZmienną(new(1, 1)).UstawOpis("paulbourke.net/fractals/phoenix_julia/");
-            sets.DodajMetodę("Tricorn", (ComplexNumber[] n) => (n[0] * n[0] + n[1]).Sprzężenie()).UstawWzór("spr(Z*Z+C)").UstawOpis("insiders.intel.com/projects/fractal-tricorn-mandel-brot");
-            sets.DodajMetodę("Test", (ComplexNumber[] n) => new(0, 1)).UstawWzór("spr(Z*Z/2+C)").UstawOpis("test");
-            foreach (string item in sets.ListaWzorów()) { SelectPredefined.Items.Add(item); }
-            sets.Aktywuj("Mandelbrot");
-            równanie = sets.ZwróćWzór();
+            oknoPalety = new();
         }
         /// <summary>
         /// aktualizacja obrazu na płótnie
@@ -66,16 +64,16 @@ namespace ReImagine
             PierwszyFraktal.Rozdzielczość = ip;
             PierwszyFraktal.MaksimumIteracji = LastHope.MaksIteracji;
             PierwszyFraktal.Kamera = LastHope.Kamera;
-            PierwszyFraktal.PrzygotujRównanie(równanie);
+            PierwszyFraktal.PrzygotujRównanie(string.Join("", równanie.Select(x => char.ToUpper(x))));
             PierwszyFraktal.ObliczRównanie(new() { new(0, 0), LastHope.C }, LastHope.JuliaMode);
             //OstatniFraktal = new((int)tempSize.x, (int)tempSize.y, LastHope.C, LastHope.Kamera);
             //OstatniFraktal.JuliaMode = LastHope.JuliaMode;//wybranie trybu Julii
             //OstatniFraktal.Iteration(LastHope.MaksIteracji);//obliczenia
-            if(PierwszyFraktal.DaneWyjściowe is not null)
+            if (PierwszyFraktal.DaneWyjściowe is not null)
             {
-                Img1.Source = Draw.DrawImage(Draw.ColorMap(PierwszyFraktal.DaneWyjściowe));//rysowanie obrazu
+                //Img1.Source = Draw.DrawImage(Draw.ColorMap(PierwszyFraktal.DaneWyjściowe, R1, G1, B1));//rysowanie obrazu
+                Img1.Source = Draw.DrawImage(Draw.RozszerzonaMapaKolorówSIMD(PierwszyFraktal.DaneWyjściowe, gradient));//rysowanie obrazu
             }
-
             return true;
         }
         private void DrawWindow_MouseWheel(object sender, MouseWheelEventArgs e)
@@ -88,7 +86,7 @@ namespace ReImagine
         {
             bool PPM = e.RightButton == MouseButtonState.Pressed, LPM = e.LeftButton == MouseButtonState.Pressed;
             var temp = Mouse.GetPosition(DrawWindow);
-            LastHope.PozFizMyszki = new(temp.X,temp.Y); //pozycja myszki na płótnie
+            LastHope.PozFizMyszki = new(temp.X, temp.Y); //pozycja myszki na płótnie
             LastHope.PozLogMyszki[0] = Conv.PositionMap(LastHope.PozFizMyszki, LastHope.RozmiarFizyczny, LastHope.Kamera); //pozycja myszki na obrazie
             UpdateTextBox(10, $"Zmienna C:\n{LastHope.C}", false);
             UpdateTextBox(20, $"Pozycja Log Mysz:\n{LastHope.PozLogMyszki[0]}");
@@ -221,41 +219,6 @@ namespace ReImagine
             return content;
 
         }
-
-        private void CustomEq_TextChanged(object sender, TextChangedEventArgs e)
-        {
-            string equation = CustomEq.Text;
-            if (equation != null)
-            {
-                if (equation.Trim().Length < 1)
-                {
-                    equation = "0";
-                    SetPos();
-                }
-                else if (equation[0] == '0' && equation.Length > 1 && equation[1] != '.')
-                {
-                    equation = equation[1..];
-                    SetPos();
-                }
-                if (equation.Trim().Length > 0)
-                {
-                    (List<string> tokeny, List<string> typy) = MathProcessing.Tokenizer(equation);
-                    UpdateTextBox(21, $"tokeny:\n{string.Join(" ", tokeny)}", false);
-                    UpdateTextBox(22, $"typy:\n{string.Join(" ", typy)}");
-                    var tree = MathProcessing.TreeBuilder(tokeny, typy);
-                    UpdateTextBox(23, $"drzewo:\n{tree}");
-                    var output = MathProcessing.TreeParser(tree);
-                    UpdateTextBox(23, $"wynik:\n{output}");
-                }
-            }
-            void SetPos()
-            {
-                CustomEq.Text = equation;
-                CustomEq.SelectionStart = equation.Length;
-            }
-            if (sets.AktywnaMetoda == "Test") UpdateCanvas(25);
-        }
-
         private void MenuItem_Click(object sender, RoutedEventArgs e)
         {
             if (PierwszyFraktal is not null && PierwszyFraktal.DaneWyjściowe is not null)
@@ -265,11 +228,27 @@ namespace ReImagine
             }
         }
 
-        private void MenuItem_Click_1(object sender, RoutedEventArgs e)
+        private void OtwórzEdytor(object sender, RoutedEventArgs e)
         {
-            if (okonoEdytora is not null && !okonoEdytora.IsLoaded) {
-                    okonoEdytora = new();
-                    okonoEdytora.Show();
+            if (okonoEdytora is not null && !okonoEdytora.IsLoaded)
+            {
+                okonoEdytora = new();
+                okonoEdytora.Show();
+            }
+        }
+
+        private void ZamknijProgram(object sender, System.ComponentModel.CancelEventArgs e)
+        {
+            base.OnClosed(e);
+            Application.Current.Shutdown();
+        }
+
+        private void OtwórzPaletę(object sender, RoutedEventArgs e)
+        {
+            if (oknoPalety is not null && !oknoPalety.IsLoaded)
+            {
+                oknoPalety = new();
+                oknoPalety.Show();
             }
         }
     }

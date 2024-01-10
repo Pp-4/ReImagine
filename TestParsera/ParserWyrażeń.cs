@@ -25,8 +25,8 @@ namespace ParserWyrażeń
         internal List<string>? tokeny, typy;//                  Etap 1
         internal Node? drzewoWyrażeń;//                         Etap 2
         internal StanRacjonalny? stan;//                        Etap 3
-        public Dictionary<string, ComplexNumber>? zmienne;// Etap 3
-        internal string? kodJądra, całyKod;//                  Etap 3 , Etap 4
+        public Dictionary<string, ComplexNumber>? zmienne;//    Etap 3
+        internal string? kodJądra, całyKod;//                   Etap 3 , Etap 4
         public bool debug = false;
         public Parser(string? tekst = null) { if (tekst is not null) równanie = tekst; }
         public void UstawRównanie(string? równanie) => this.równanie = równanie;
@@ -289,6 +289,7 @@ namespace ParserWyrażeń
 using System.Collections.Generic;
 {(debug ? "using System.Diagnostics;" : "")}
 using obiekty;
+using ComplexMath;
 namespace {typeof(Parser).Namespace} {{
  public partial class NazwaKlasy {{
   public static {typZwracany} Iteracja({TypyPlusNazwy}) {{
@@ -365,7 +366,8 @@ namespace {typeof(Parser).Namespace} {{
                     Path.Combine(basePath, "System.Runtime.Extensions.dll"),
                     Path.Combine(basePath, "mscorlib.dll"),
                     Path.Combine(selfPath, "Parser.dll"),
-                    Path.Combine(selfPath, "obiekty.dll")
+                    Path.Combine(selfPath, "obiekty.dll"),
+                    Path.Combine(selfPath, "ComplexMath.dll")
                 };
                 referencePaths.AddRange(references.Select(x => Path.Combine(basePath, $"{x.Name}.dll")));
                 var executableReferences = new List<PortableExecutableReference>();
