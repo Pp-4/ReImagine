@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using static System.Math;
-namespace obiekty
+namespace ReImagine.Obiekty
 {
     /// <summary>
     /// klasa reprezentująca liczbę zespoloną , wraz z podstawowymi operacjami
@@ -58,10 +58,11 @@ namespace obiekty
         public static ComplexNumber operator -(double a, ComplexNumber b) => new(a - b.Re, -b.Im);
         public static ComplexNumber operator -(ComplexNumber a, double b) => new(a.Re - b, a.Im);
         public static ComplexNumber operator *(ComplexNumber a, ComplexNumber b)//mnożenie
-        {
-            double re = (a.Re * b.Re) - (a.Im * b.Im);
-            double im = (a.Im * b.Re) + (a.Re * b.Im);
-            return new(re, im);
+        {//3 mnożenia,3 dodawania,2 odejmowania
+            double t1 = b.Re * (a.Re + a.Im);
+            double t2 = a.Re * (b.Im - b.Re);
+            double t3 = a.Im * (b.Im + b.Re);
+            return new(t1 - t3, t1 + t2);
         }
         public static ComplexNumber operator *(double a, ComplexNumber b) => new ComplexNumber(a, 0d) * b;
         public static ComplexNumber operator *(ComplexNumber a, double b) => a * new ComplexNumber(b, 0d);

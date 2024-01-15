@@ -1,4 +1,4 @@
-﻿using obiekty;
+﻿using ReImagine.Obiekty;
 namespace ComplexMath
 {
     public static class Complex

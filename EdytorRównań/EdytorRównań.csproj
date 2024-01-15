@@ -9,7 +9,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\TestParsera\Parser.csproj" />
-	<ProjectReference Include="..\obiekty\obiekty.csproj" />
+	<ProjectReference Include="..\obiekty\Obiekty.csproj" />
   </ItemGroup>
 
 </Project>

@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace obiekty
+namespace ReImagine.Obiekty
 {
     /// <summary>
     /// klasa reprezuntująca parę x,y wraz z postawowymi operacjami

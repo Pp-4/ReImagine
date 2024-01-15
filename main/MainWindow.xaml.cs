@@ -1,21 +1,22 @@
 ﻿using ReImagine.ObliczanieKompilacją;
+
 using System;
 using System.Collections.Generic;
 using System.Reflection;
+using System.Linq;
+
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
-using static System.Math;
-using obiekty;
-using ParserWyrażeń;
-using Point = obiekty.Point;
-using System.Linq;
-using ComplexMath;
-using System.Numerics;
 
-[assembly: AssemblyVersion("1.3.7.2")]
+using static System.Math;
+using ReImagine.Obiekty;
+using Point = ReImagine.Obiekty.Point;
+
+
+[assembly: AssemblyVersion("1.3.7.3")]
 namespace ReImagine
 {
 
@@ -26,13 +27,10 @@ namespace ReImagine
     public partial class MainWindow : Window//code behind dla okna
     {
         public MainWindow() => InitializeComponent();//inicjalizacja okna
-        readonly Stan LastHope = new();
-        //public SetCalculations? OstatniFraktal;
-        internal ObliczanieMetodąKompilacji? PierwszyFraktal;
+        internal readonly Stan Ustawienia = new();
+        internal ObliczanieMetodąKompilacji? Fraktal;
         internal SetExamples sets = new();
-        public string równanie = "Z^2+C";
-        public Gradient gradient = new(new(100 / MathF.PI, 50 / MathF.PI, 0 / MathF.PI), new(30.72f, 10.24f, 51.2f), 230, 0);
-
+        public string równanie = "Z*Z+C";
         EdytorRównań? okonoEdytora;
         Kolory? oknoPalety;
         private void Window_Loaded(object sender, RoutedEventArgs e) //ustalenie zawartości okna po jego zbudowaniu
@@ -40,8 +38,8 @@ namespace ReImagine
             Assembly? punktWejścia = Assembly.GetEntryAssembly();
             if (punktWejścia is not null) this.Title += " " + punktWejścia.GetName().Version;
 
-            LastHope.RozmiarFizyczny = new(new(0, 0), GetCanvasSize());//ustalenie wymiarów obiektu do rysowania
-            Inincjalizacja(LastHope);//wartości stanu są przekazane do okna
+            Ustawienia.Kamera.FizMinMax = new(new(0, 0), GetCanvasSize());//ustalenie wymiarów obiektu do rysowania
+            Inincjalizacja(Ustawienia);//wartości stanu są przekazane do okna
             okonoEdytora = new();
             oknoPalety = new();
         }
@@ -55,53 +53,61 @@ namespace ReImagine
 
             var tempSize = GetCanvasSize();
             double tempRes;
-            if (TempRes is not null && TempRes.IsChecked == true) tempRes = Min(LastHope.SkalaRysowania, lokalnaSkalaRysowania) / 100d;
-            else tempRes = LastHope.SkalaRysowania / 100d;//ustawienie skali rysowania
-            LastHope.RozmiarFizyczny.Max = tempSize;
+            if (TempRes is not null && TempRes.IsChecked == true) tempRes = Min(Ustawienia.SkalaRysowania, lokalnaSkalaRysowania) / 100d;
+            else tempRes = Ustawienia.SkalaRysowania / 100d;//ustawienie skali rysowania
+            Ustawienia.Kamera.FizMinMax.Max = tempSize;
             tempSize *= tempRes;
             IntegralPoint ip = new((int)tempSize.x, (int)tempSize.y);
-            PierwszyFraktal ??= new(LastHope.Kamera, ip);
-            PierwszyFraktal.Rozdzielczość = ip;
-            PierwszyFraktal.MaksimumIteracji = LastHope.MaksIteracji;
-            PierwszyFraktal.Kamera = LastHope.Kamera;
-            PierwszyFraktal.PrzygotujRównanie(string.Join("", równanie.Select(x => char.ToUpper(x))));
-            PierwszyFraktal.ObliczRównanie(new() { new(0, 0), LastHope.C }, LastHope.JuliaMode);
-            //OstatniFraktal = new((int)tempSize.x, (int)tempSize.y, LastHope.C, LastHope.Kamera);
-            //OstatniFraktal.JuliaMode = LastHope.JuliaMode;//wybranie trybu Julii
-            //OstatniFraktal.Iteration(LastHope.MaksIteracji);//obliczenia
-            if (PierwszyFraktal.DaneWyjściowe is not null)
-            {
-                //Img1.Source = Draw.DrawImage(Draw.ColorMap(PierwszyFraktal.DaneWyjściowe, R1, G1, B1));//rysowanie obrazu
-                Img1.Source = Draw.DrawImage(Draw.RozszerzonaMapaKolorówSIMD(PierwszyFraktal.DaneWyjściowe, gradient));//rysowanie obrazu
-            }
+            Fraktal ??= new(Ustawienia.Kamera, ip);
+            Fraktal.Rozdzielczość = ip;
+            Fraktal.MaksimumIteracji = Ustawienia.MaksIteracji;
+            Fraktal.Kamera = Ustawienia.Kamera;
+
+            Fraktal.PrzygotujRównanie(string.Join("", równanie.Select(char.ToUpper)));
+            Fraktal.ObliczRównanie(Ustawienia.Zmienne.Values.ToList(), Ustawienia.JuliaMode);
+            Maluj();
             return true;
         }
         private void DrawWindow_MouseWheel(object sender, MouseWheelEventArgs e)
         {//przybliżanie i oddalanie przy użyciu kółka myszy
             double scale = e.Delta > 0 ? 1.25 : 0.8;
-            LastHope.Kamera = AffineTransformations.Zoom(scale, LastHope.Kamera, LastHope.PozLogMyszki[0]);
+            Ustawienia.Kamera = new(AffineTransformations.Zoom(scale, Ustawienia.Kamera.MinMax, Ustawienia.PozLogMyszki[0]));
             UpdateCanvas(25);
+        }
+        public void Maluj()
+        {
+            if (Fraktal is not null && Fraktal.DaneWyjściowe is not null)
+                Img1.Source = Draw.DrawImage(Draw.MapaKolorówSIMD(Fraktal.DaneWyjściowe, Ustawienia.gradient));//rysowanie obrazu
         }
         private void DrawWindow_MouseMove(object sender, MouseEventArgs e) //funkcja obsługuje przesuwanie obrazu oraz punktu C w trybie Julii
         {
             bool PPM = e.RightButton == MouseButtonState.Pressed, LPM = e.LeftButton == MouseButtonState.Pressed;
             var temp = Mouse.GetPosition(DrawWindow);
-            LastHope.PozFizMyszki = new(temp.X, temp.Y); //pozycja myszki na płótnie
-            LastHope.PozLogMyszki[0] = Conv.PositionMap(LastHope.PozFizMyszki, LastHope.RozmiarFizyczny, LastHope.Kamera); //pozycja myszki na obrazie
-            UpdateTextBox(10, $"Zmienna C:\n{LastHope.C}", false);
-            UpdateTextBox(20, $"Pozycja Log Mysz:\n{LastHope.PozLogMyszki[0]}");
-            Point delta = LastHope.PozLogMyszki[0] - LastHope.PozLogMyszki[1];
-            if (LPM) (LastHope.Kamera, LastHope.PozLogMyszki) = AffineTransformations.Pan(LastHope.Kamera, LastHope.PozLogMyszki);
-            if (PPM) LastHope.C += (ComplexNumber)delta;
+            Ustawienia.PozFizMyszki = new(temp.X, temp.Y); //pozycja myszki na płótnie
+            Ustawienia.PozLogMyszki[0] = Conv.PositionMap(Ustawienia.PozFizMyszki, Ustawienia.Kamera.FizMinMax, Ustawienia.Kamera.MinMax); //pozycja myszki na obrazie
+            UpdateTextBox(10, $"Zmienna C:\n{Ustawienia.Zmienne["C"]}", false);
+            UpdateTextBox(20, $"Pozycja Log Mysz:\n{Ustawienia.PozLogMyszki[0]}");
+
+            if (LPM)
+            {
+                var tupla = AffineTransformations.Pan(Ustawienia.Kamera.MinMax, Ustawienia.PozLogMyszki);
+                Ustawienia.Kamera.Pan(tupla.Item1);
+                Ustawienia.PozLogMyszki = tupla.Item2;
+                UpdateTextBox(21, $"Poprzednia pozycja kamery :\n{Ustawienia.Kamera.MinMaxP}");
+                UpdateTextBox(22, $"Obecna pozycja kamery :\n{Ustawienia.Kamera.MinMax}");
+                UpdateTextBox(23, $"acc :\n{Fraktal.Akumulator}");
+            }
+
+            if (PPM) Ustawienia.Zmienne["C"] += (ComplexNumber)Ustawienia.Kamera.Delta;
             if (LPM | PPM) UpdateCanvas(25);
-            LastHope.PozLogMyszki[1] = LastHope.PozLogMyszki[0];
+            Ustawienia.PozLogMyszki[1] = Ustawienia.PozLogMyszki[0];
         }
         public void TextBox_TextChanged(object sender, RoutedEventArgs e)//aktualizacja po zmianie zawartości
         {
             var element = e.Source as TextBox;
             if (mainW.IsLoaded && element is not null &&
-                int.TryParse(DepthNumber.Text, out LastHope.MaksIteracji) &&
-                double.TryParse(ResXYNumber.Text, out LastHope.SkalaRysowania))//for some reason this event fires before window initialization
+                int.TryParse(DepthNumber.Text, out Ustawienia.MaksIteracji) &&
+                double.TryParse(ResXYNumber.Text, out Ustawienia.SkalaRysowania))//for some reason this event fires before window initialization
             {
                 bool temp = double.TryParse(element.Text.Replace('.', ','), out double ret);
                 if (FieldsKeys.Pola.ContainsKey(element.Name)) FieldsKeys.Pola[element.Name] = temp ? ret : 0;
@@ -121,47 +127,43 @@ namespace ReImagine
         }
         private void JuliaMode_Checked(object sender, RoutedEventArgs e)//przełącza rysowanie w tryb Julii
         {
-            var temp = e.Source as CheckBox;
-            if (temp is not null && temp.IsChecked == true) LastHope.JuliaMode = true;
-            else LastHope.JuliaMode = false;
+            Ustawienia.JuliaMode = sender is CheckBox temp && temp.IsChecked == true;
             UpdateCanvas();
         }
         private void DrawWindow_SizeChanged(object? sender = null, SizeChangedEventArgs? e = null)//wymusza przerysowanie przy zmianie rozmiaru okna
         {
-            LastHope.RozmiarFizyczny.Max = GetCanvasSize();
-            LastHope.Kamera = AffineTransformations.Ratio(LastHope.Kamera, LastHope.RozmiarFizyczny.Min - LastHope.RozmiarFizyczny.Max);
+            Ustawienia.Kamera.FizMinMax.Max = GetCanvasSize();
+            Ustawienia.Kamera = new(AffineTransformations.Ratio(Ustawienia.Kamera.MinMax, Ustawienia.Kamera.FizMinMax.Min - Ustawienia.Kamera.FizMinMax.Max));
             UpdateCanvas(25);
         }
         private void Reset(object? sender = null, RoutedEventArgs? e = null)//odtwarza domyślny zbiór po kliknięciu na przycisk
         {
-            LastHope.Kamera = new(new(-2, -2), new(2, 2));
-            LastHope.C = new(0.3305, -0.041);
+            Ustawienia.Kamera = new(new(-2, -2), new(2, 2));
+            Ustawienia.Zmienne["C"] = new(0.3305, -0.041);
             DrawWindow_SizeChanged();//po resecie trzeba sprawdzić rozmiar okna
         }
-        private void Redraw(object? sender = null, RoutedEventArgs? e = null)//wymusza przerysowanie na żądanie użytkownika
-        {
-            UpdateCanvas();
-        }
+        private void Redraw(object? sender = null, RoutedEventArgs? e = null) => UpdateCanvas();//wymusza przerysowanie na żądanie użytkownika
+        private void TempRes_Click(object sender, RoutedEventArgs e) => UpdateCanvas(25);//zmniejsza rozdzielczość rysowania
         private void SelectPredefined_SelectionChanged(object sender, SelectionChangedEventArgs e)//zmienia rysowany wzór
         {
             var temp = e.Source as ComboBox;
 
             if (temp is not null)
             {
-                LastHope.WybranyWzór = temp.SelectedIndex;
+                Ustawienia.WybranyWzór = temp.SelectedIndex;
                 sets.Aktywuj(sets.ListaWzorów()[temp.SelectedIndex]);
                 AdtVars.Children.Clear();
-                UpdateTextBox(23, $"Ilość nadmiarowych zmiennych:\n{sets.DodatkoweZmienne()}");
+                UpdateTextBox(25, $"Ilość nadmiarowych zmiennych:\n{sets.DodatkoweZmienne()}");
                 if (sets.DodatkoweZmienne() > 0) Interface(AdtVars, "P");
 
             }
             UpdateCanvas(25);
         }
-        private void TempRes_Click(object sender, RoutedEventArgs e)//zmniejsza rozdzielczość rysowania
-        {
-            UpdateCanvas(25);
-        }
-        public Point GetCanvasSize()//zwraca rozmiar obszaru rysującego w pikselach
+        /// <summary>
+        /// Zwraca rozmiar obszaru rysującego w pikselach
+        /// </summary>
+        /// <returns>wymiary obszaru w px</returns>
+        public Point GetCanvasSize()
         {
             Point wymiary;
             try
@@ -176,58 +178,15 @@ namespace ReImagine
             }
             return wymiary;
         }
-        public void UpdateTextBox(int pozycja, string tekst, bool updateNow = true)
-        {
-            //pozycja określa kolejność wiadomości
-            //tekst zawiera wiadomość do wypisania
-            //updateNow określa czy TextBox ma zostać od razu nadpisany
-            LastHope.Informacje[pozycja] = tekst;
-            if (updateNow)
-            {
-                string output = "";
-                foreach (string info in LastHope.Informacje) if (info is not null) output += info + "\n";
-                if (InfoBox != null) InfoBox.Text = output;
 
-            }
-        }
-        public static StackPanel Interface(StackPanel content, string name)
+        private void ExportClik(object sender, RoutedEventArgs e)
         {
-            TextBox P = new()
+            if (Fraktal is not null && Fraktal.DaneWyjściowe is not null)
             {
-                HorizontalAlignment = HorizontalAlignment.Left,
-                VerticalAlignment = VerticalAlignment.Top
-            };
-            Thickness margin = P.Margin;
-            margin.Left = 10; margin.Right = 10; margin.Top = 10; margin.Bottom = 10;
-            P.Margin = margin;
-            P.TextWrapping = TextWrapping.Wrap;
-            P.FontSize = 15;
-            P.Background = Brushes.White;
-            P.Width = 45;
-            P.Height = 30;
-            P.Text = "2";
-            P.Name = name;
-            P.Cursor = Cursors.SizeNS;
-            var main = App.Current.MainWindow as MainWindow;
-            if (main is not null)
-            {
-                P.TextChanged += main.TextBox_TextChanged;
-                P.PreviewMouseWheel += main.TextBox_PreviewMouseWheel;
-
-            }
-            content.Children.Add(P);
-            return content;
-
-        }
-        private void MenuItem_Click(object sender, RoutedEventArgs e)
-        {
-            if (PierwszyFraktal is not null && PierwszyFraktal.DaneWyjściowe is not null)
-            {
-                BitmapSource obraz = Draw.DrawImage(Draw.ColorMap(PierwszyFraktal.DaneWyjściowe));
+                BitmapSource obraz = Draw.DrawImage(Draw.MapaKolorówSIMD(Fraktal.DaneWyjściowe, Ustawienia.gradient));
                 ImageExport.ExportPNG(obraz);
             }
         }
-
         private void OtwórzEdytor(object sender, RoutedEventArgs e)
         {
             if (okonoEdytora is not null && !okonoEdytora.IsLoaded)
@@ -236,13 +195,6 @@ namespace ReImagine
                 okonoEdytora.Show();
             }
         }
-
-        private void ZamknijProgram(object sender, System.ComponentModel.CancelEventArgs e)
-        {
-            base.OnClosed(e);
-            Application.Current.Shutdown();
-        }
-
         private void OtwórzPaletę(object sender, RoutedEventArgs e)
         {
             if (oknoPalety is not null && !oknoPalety.IsLoaded)
@@ -250,6 +202,11 @@ namespace ReImagine
                 oknoPalety = new();
                 oknoPalety.Show();
             }
+        }
+        private void ZamknijProgram(object sender, System.ComponentModel.CancelEventArgs e)
+        {
+            base.OnClosed(e);
+            Application.Current.Shutdown();
         }
     }
 }

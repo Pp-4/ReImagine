@@ -6,6 +6,6 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 	<ItemGroup>
-		<ProjectReference Include="..\obiekty\obiekty.csproj" />
+		<ProjectReference Include="..\obiekty\Obiekty.csproj" />
 	</ItemGroup>
 </Project>

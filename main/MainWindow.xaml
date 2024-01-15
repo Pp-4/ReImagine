@@ -46,7 +46,7 @@
                 <MenuItem Header ="Paleta kolorów" Command="" Click="OtwórzPaletę"/>
                 <MenuItem Header ="Ustawienia graficzne" Command=""/>
             </MenuItem>
-            <MenuItem Header="Eksport" Click="MenuItem_Click" />
+            <MenuItem Header="Eksport" Click="ExportClik" />
             <MenuItem Header="Edytor" Click="OtwórzEdytor"/>
         </Menu>
     </Grid>

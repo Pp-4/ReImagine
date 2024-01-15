@@ -5,7 +5,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using static System.Math;
 
-using obiekty;
+using ReImagine.Obiekty;
 namespace ReImagine
 {
     static class Draw//convert matrix to image
@@ -141,9 +141,15 @@ namespace ReImagine
                     }
                 }
             }
-            return wynik;   
+            return wynik;
         }
-        public static uint[,] RozszerzonaMapaKolorówSIMD(double[,] czasyUcieczki, Gradient gradient)
+        /// <summary>
+        /// Funkcja mapująca czasy ucieczki na kolor, wersja rozbudowana z użyciem wektorów
+        /// </summary>
+        /// <param name="czasyUcieczki">macierz wynikowa z obliczeń fraktalu</param>
+        /// <param name="gradient"></param>
+        /// <returns></returns>
+        public static uint[,] MapaKolorówSIMD(double[,] czasyUcieczki, Gradient gradient)
         {
             int x = czasyUcieczki.GetLength(0), y = czasyUcieczki.GetLength(1);
             uint[,] wynik = new uint[x, y];

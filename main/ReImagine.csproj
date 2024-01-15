@@ -44,8 +44,7 @@
   </ItemGroup>
 	<ItemGroup>
 		<ProjectReference Include="..\TestParsera\Parser.csproj" />
-		<ProjectReference Include="..\obiekty\obiekty.csproj" />
-		<ProjectReference Include="..\EdytorRównań\EdytorRównań.csproj" />
+		<ProjectReference Include="..\obiekty\Obiekty.csproj" />
 		<ProjectReference Include="..\ComplexMath\ComplexMath.csproj" />
 	</ItemGroup>
   <ItemGroup>

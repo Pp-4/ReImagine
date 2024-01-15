@@ -1,9 +1,12 @@
 ﻿using System;
 using System.Collections.Generic;
-using obiekty;
+using ReImagine.Obiekty;
 namespace ReImagine
 {
-    public class SetExamples//wzorzec dla równań
+    /// <summary>
+    /// Klasa dla przykładowych równań
+    /// </summary>
+    public class SetExamples
     {
         class Zbiór(string nazwa, List<ComplexNumber> zmienne, string wzór, Func<ComplexNumber[], ComplexNumber> równanie, string opis = "")
         {

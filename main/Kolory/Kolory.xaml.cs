@@ -5,7 +5,7 @@ using System.Windows.Input;
 using System.Windows.Controls;
 
 using static System.Math;
-using obiekty;
+using ReImagine.Obiekty;
 
 namespace ReImagine
 {
@@ -17,7 +17,7 @@ namespace ReImagine
         public Kolory() => InitializeComponent();
         private double[,]? BaseGradientBox;
         private Gradient gradient;
-        private bool updatingFront = false, updatingBack = false;
+        private bool updatingFront = false;
         private bool oknoZaładowane = false;
         private void Window_Loaded(object sender, RoutedEventArgs e)
         {
@@ -31,7 +31,7 @@ namespace ReImagine
         /// </summary>
         private void ColorGradientSIMD()
         {
-            if (BaseGradientBox is not null) GradientCanvas.Source = Draw.DrawImage(Draw.RozszerzonaMapaKolorówSIMD(BaseGradientBox, gradient));
+            if (BaseGradientBox is not null) GradientCanvas.Source = Draw.DrawImage(Draw.MapaKolorówSIMD(BaseGradientBox, gradient));
         }
         /// <summary>
         /// Tworzy macierz o podanych wartościach i uzupełnia wszystkie komórki numerem kolumny
@@ -84,7 +84,6 @@ namespace ReImagine
         {
             if (oknoZaładowane && !updatingFront)
             {
-                updatingBack = true;
                 if (src == 1)
                 {
                     _ = float.TryParse(PhaseBoxR.Text, out float R);
@@ -107,11 +106,10 @@ namespace ReImagine
                     gradient.C = (int)MultiSld0.Value;
                     gradient.D = (int)ShiftSld0.Value;
                 }
-                updatingBack = false;
                 UpdateFrontEnd();
             }
         }
-        private void GetGradientFromOG() => gradient = ((MainWindow)Application.Current.MainWindow).gradient;
+        private void GetGradientFromOG() => gradient = ((MainWindow)Application.Current.MainWindow).Ustawienia.gradient;
         /// <summary>
         /// Upewnia się, że do elementu TextBox zostanie przekazana liczba
         /// </summary>
@@ -171,7 +169,7 @@ namespace ReImagine
         private void ApplyGradient_Click(object _, RoutedEventArgs __)
         {
             MainWindow og = (MainWindow)Application.Current.MainWindow;
-            og.gradient = gradient;
+            og.Ustawienia.gradient = gradient;
             og.UpdateCanvas(25);
         }
     }

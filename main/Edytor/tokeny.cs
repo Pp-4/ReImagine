@@ -1,12 +1,12 @@
 ﻿using ParserWyrażeń;
-using obiekty;
+using ReImagine.Obiekty;
 using static System.Math;
 using System.Diagnostics;
 using System.Windows;
 using System.Windows.Media;
 using System.Collections.Generic;
 using System.Linq;
-using Point = obiekty.Point;
+using Point = ReImagine.Obiekty.Point;
 using System;
 namespace ReImagine
 {

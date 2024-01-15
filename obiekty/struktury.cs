@@ -1,4 +1,4 @@
-﻿namespace obiekty
+﻿namespace ReImagine.Obiekty
 {
     /// <summary>
     /// wartości skrajne przedziału min max

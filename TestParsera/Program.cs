@@ -1,6 +1,6 @@
 ﻿using System.Reflection;
 using System.Runtime.Versioning;
-using obiekty;
+using ReImagine.Obiekty;
 namespace ParserWyrażeń
 {
     //1.odczyt             v

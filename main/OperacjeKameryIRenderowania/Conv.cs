@@ -1,29 +1,66 @@
 ﻿using static System.Math;
-using obiekty;
+using ReImagine.Obiekty;
 namespace ReImagine
 {
-    public class Conv //methods for changing numbers between canvas range and internal range
+    /// <summary>
+    /// Metody normalizowania pomiędzy obrazem ,a stanem logicznym
+    /// </summary>
+    public class Conv
     {
 
-        public static Point NormalizePonit(Point a, Point min, Point max) => new(Abs(min.x - a.x) / Abs(max.x - min.x), Abs(min.y - a.y) / Abs(max.y - min.y));
-        //nomalizes point on (0 to 1) scale
+        /// <summary>
+        /// Normalizuje punkt do skali 0-1
+        /// </summary>
+        /// <param name="punkt"> Punkt do normalizacji</param>
+        /// <param name="min">Wejściowy zakres minimalny</param>
+        /// <param name="max">Wejściowy zakres maksymalny</param>
+        /// <returns>znormalizowany punkt</returns>
+        public static Point NormalizePonit(Point punkt, Point min, Point max) => new(Abs(min.x - punkt.x) / Abs(max.x - min.x), Abs(min.y - punkt.y) / Abs(max.y - min.y));
 
-        public static Point DenormalizePonit(Point a, Point min, Point max) => new(a.x * Abs(max.x - min.x) + min.x, a.y * Abs(max.y - min.y) + min.y);
-        //denomalizes point on (Min to Max) scale
-        public static Point PositionMap(Point position, Range<Point> source, Range<Point> dest) =>
-            DenormalizePoint(NormalizePoint(position, source.Min, source.Max), dest.Min, dest.Max);//możliwe ,że source is dest są na odwrót
+        /// <summary>
+        /// Normalizuje punkt do skali min-max
+        /// </summary>
+        /// <param name="punkt"> Punkt do normalizacji</param>
+        /// <param name="min">Wyjściowy zakres minimalny</param>
+        /// <param name="max">Wyjściowy zakres maksymalny</param>
+        /// <returns>znormalizowany punkt</returns>
+        public static Point DenormalizePonit(Point punkt, Point min, Point max) => new(punkt.x * Abs(max.x - min.x) + min.x, punkt.y * Abs(max.y - min.y) + min.y);
 
-        public static Point DenormalizePoint(Point position, Point min, Point max) =>
+        /// <summary>
+        /// Mapuje punkt na nowe koordynaty
+        /// </summary>
+        /// <param name="punkt">punkt</param>
+        /// <param name="source">skala wejściowa</param>
+        /// <param name="dest">skala wyjściowa</param>
+        /// <returns>zmapowany punkt</returns>
+        public static Point PositionMap(Point punkt, Range<Point> source, Range<Point> dest) =>
+            DenormalizePoint(NormalizePoint(punkt, source.Min, source.Max), dest.Min, dest.Max);//możliwe ,że source is dest są na odwrót
+
+        /// <summary>
+        /// Normalizuje punkt do skali min-max
+        /// </summary>
+        /// <param name="punkt"> Punkt do normalizacji</param>
+        /// <param name="min">Wyjściowy zakres minimalny</param>
+        /// <param name="max">Wyjściowy zakres maksymalny</param>
+        /// <returns>znormalizowany punkt</returns>
+        public static Point DenormalizePoint(Point punkt, Point min, Point max) =>
             new(
-                position.x * Abs(max.x - min.x) + min.x,
-                position.y * Abs(max.y - min.y) + min.y
+                punkt.x * Abs(max.x - min.x) + min.x,
+                punkt.y * Abs(max.y - min.y) + min.y
             );
-        public static Point NormalizePoint(Point position, Point min, Point max) =>
+
+        /// <summary>
+        /// Normalizuje punkt do skali 0-1
+        /// </summary>
+        /// <param name="punkt"> Punkt do normalizacji</param>
+        /// <param name="min">Wejściowy zakres minimalny</param>
+        /// <param name="max">Wejściowy zakres maksymalny</param>
+        /// <returns>znormalizowany punkt</returns>
+        public static Point NormalizePoint(Point punkt, Point min, Point max) =>
             new(
-                Abs(min.x - position.x) / Abs(max.x - min.x),
-                Abs(min.y - position.y) / Abs(max.y - min.y)
+                Abs(min.x - punkt.x) / Abs(max.x - min.x),
+                Abs(min.y - punkt.y) / Abs(max.y - min.y)
             );
         public static int StrToInt(string a) => int.TryParse(a, out int b) ? b : -1;
-        //try convert string to number , return -1 if fail
     }
 }

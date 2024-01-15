@@ -1,7 +1,7 @@
 ﻿using System.Collections.Generic;
 using System.Diagnostics;
 using static System.Math;
-using obiekty;
+using ReImagine.Obiekty;
 using ParserWyrażeń;
 namespace ReImagine
 {

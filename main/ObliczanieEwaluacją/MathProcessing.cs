@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
 using System.Text.RegularExpressions;
-using obiekty;
+using ReImagine.Obiekty;
 namespace ReImagine
 {
     //Co chcę uzyskać :

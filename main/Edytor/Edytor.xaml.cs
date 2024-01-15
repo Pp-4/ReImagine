@@ -5,9 +5,9 @@ using System.Windows.Media;
 using System.Windows.Shapes;
 using System.Windows.Controls;
 
-using obiekty;
+using ReImagine.Obiekty;
 using System.Windows.Input;
-using Point = obiekty.Point;
+using Point = ReImagine.Obiekty.Point;
 using System.Linq;
 
 namespace ReImagine

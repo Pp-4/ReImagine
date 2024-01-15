@@ -8,7 +8,7 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Runtime.Loader;
-using obiekty;
+using ReImagine.Obiekty;
 
 namespace ParserWyrażeń
 {
@@ -43,7 +43,6 @@ namespace ParserWyrażeń
             tokeny = new();
             typy = new();
             string buforTokenu = "", typBuforu = "none", czystyTekst = FunkcjePomocnicze.Sanitanizuj(tekst) + '@';
-
             foreach (char znak in czystyTekst)
             {
                 if (znak == '@')//@ oznacza koniec równania
@@ -183,7 +182,7 @@ namespace ParserWyrażeń
                         {
                             string nazwaZmiennej = $"l{stan.indexLiczb++}";
                             string typZmiennej = stan.TypZmiennej(drzewoWyrażeń.liczba);
-                            if(typZmiennej != "double")
+                            if (typZmiennej != "double")
                                 zmienne.Add(drzewoWyrażeń.liczba, new(0, 0));
                             temp = nazwaZmiennej;
                             if (typZmiennej == "Imaginary") //liczbę zespoloną można utworzyć z części urojonej "i" , która nie posiada żadnej wartości
@@ -288,7 +287,7 @@ namespace ParserWyrażeń
             string kod = $@"using System;
 using System.Collections.Generic;
 {(debug ? "using System.Diagnostics;" : "")}
-using obiekty;
+using ReImagine.Obiekty;
 using ComplexMath;
 namespace {typeof(Parser).Namespace} {{
  public partial class NazwaKlasy {{
@@ -366,7 +365,7 @@ namespace {typeof(Parser).Namespace} {{
                     Path.Combine(basePath, "System.Runtime.Extensions.dll"),
                     Path.Combine(basePath, "mscorlib.dll"),
                     Path.Combine(selfPath, "Parser.dll"),
-                    Path.Combine(selfPath, "obiekty.dll"),
+                    Path.Combine(selfPath, "Obiekty.dll"),
                     Path.Combine(selfPath, "ComplexMath.dll")
                 };
                 referencePaths.AddRange(references.Select(x => Path.Combine(basePath, $"{x.Name}.dll")));
