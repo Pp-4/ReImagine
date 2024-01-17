@@ -16,7 +16,7 @@ using ReImagine.Obiekty;
 using Point = ReImagine.Obiekty.Point;
 
 
-[assembly: AssemblyVersion("1.3.7.3")]
+[assembly: AssemblyVersion("1.3.8.0")]
 namespace ReImagine
 {
 
@@ -33,6 +33,7 @@ namespace ReImagine
         public string równanie = "Z*Z+C";
         EdytorRównań? okonoEdytora;
         Kolory? oknoPalety;
+        int roz = 50;
         private void Window_Loaded(object sender, RoutedEventArgs e) //ustalenie zawartości okna po jego zbudowaniu
         {
             Assembly? punktWejścia = Assembly.GetEntryAssembly();
@@ -72,7 +73,7 @@ namespace ReImagine
         {//przybliżanie i oddalanie przy użyciu kółka myszy
             double scale = e.Delta > 0 ? 1.25 : 0.8;
             Ustawienia.Kamera = new(AffineTransformations.Zoom(scale, Ustawienia.Kamera.MinMax, Ustawienia.PozLogMyszki[0]));
-            UpdateCanvas(25);
+            UpdateCanvas(roz);
         }
         public void Maluj()
         {
@@ -99,10 +100,10 @@ namespace ReImagine
             }
 
             if (PPM) Ustawienia.Zmienne["C"] += (ComplexNumber)Ustawienia.Kamera.Delta;
-            if (LPM | PPM) UpdateCanvas(25);
+            if (LPM | PPM) UpdateCanvas(roz);
             Ustawienia.PozLogMyszki[1] = Ustawienia.PozLogMyszki[0];
         }
-        public void TextBox_TextChanged(object sender, RoutedEventArgs e)//aktualizacja po zmianie zawartości
+        public void TextBox_TextChanged(object sender, RoutedEventArgs e)//aktualizacja po zmianie zawartości 
         {
             var element = e.Source as TextBox;
             if (mainW.IsLoaded && element is not null &&
@@ -112,7 +113,7 @@ namespace ReImagine
                 bool temp = double.TryParse(element.Text.Replace('.', ','), out double ret);
                 if (FieldsKeys.Pola.ContainsKey(element.Name)) FieldsKeys.Pola[element.Name] = temp ? ret : 0;
                 else FieldsKeys.Pola.Add(element.Name, temp ? ret : 0);
-                UpdateCanvas(25);
+                UpdateCanvas(roz);
             }
         }
         public void TextBox_PreviewMouseWheel(object sender, MouseWheelEventArgs e)//wykrywa scrolling nad elementami ui
@@ -134,7 +135,7 @@ namespace ReImagine
         {
             Ustawienia.Kamera.FizMinMax.Max = GetCanvasSize();
             Ustawienia.Kamera = new(AffineTransformations.Ratio(Ustawienia.Kamera.MinMax, Ustawienia.Kamera.FizMinMax.Min - Ustawienia.Kamera.FizMinMax.Max));
-            UpdateCanvas(25);
+            UpdateCanvas(roz);
         }
         private void Reset(object? sender = null, RoutedEventArgs? e = null)//odtwarza domyślny zbiór po kliknięciu na przycisk
         {
@@ -143,7 +144,7 @@ namespace ReImagine
             DrawWindow_SizeChanged();//po resecie trzeba sprawdzić rozmiar okna
         }
         private void Redraw(object? sender = null, RoutedEventArgs? e = null) => UpdateCanvas();//wymusza przerysowanie na żądanie użytkownika
-        private void TempRes_Click(object sender, RoutedEventArgs e) => UpdateCanvas(25);//zmniejsza rozdzielczość rysowania
+        private void TempRes_Click(object sender, RoutedEventArgs e) => UpdateCanvas(roz);//zmniejsza rozdzielczość rysowania
         private void SelectPredefined_SelectionChanged(object sender, SelectionChangedEventArgs e)//zmienia rysowany wzór
         {
             var temp = e.Source as ComboBox;
@@ -157,7 +158,7 @@ namespace ReImagine
                 if (sets.DodatkoweZmienne() > 0) Interface(AdtVars, "P");
 
             }
-            UpdateCanvas(25);
+            UpdateCanvas(roz);
         }
         /// <summary>
         /// Zwraca rozmiar obszaru rysującego w pikselach
