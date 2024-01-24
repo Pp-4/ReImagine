@@ -2,8 +2,8 @@
 using System.Diagnostics;
 using static System.Math;
 using ReImagine.Obiekty;
-using ParserWyrażeń;
-namespace ReImagine
+
+namespace StaryParser
 {
     public class SetCalculations//klasa obliczająca zbiór
     {//przy tworzeniu kolejnych obliczeń wykorzystywana jest ta sama instancja
@@ -54,7 +54,7 @@ namespace ReImagine
                         {
                             Z = new(PointMatrix[i, j]);
                             k = 0;
-                            while (!TestUcieczkiPunktu(Z) && k++ < iterations) Z = main.sets.Równanie(new ComplexNumber[] { Z, C, P, K });
+                            //awhile (!TestUcieczkiPunktu(Z) && k++ < iterations) Z = main.sets.Równanie(new ComplexNumber[] { Z, C, P, K });
                             DepthMatrix[i, j] = (k <= iterations) ? k : -1;
                         }
                     }
@@ -70,7 +70,7 @@ namespace ReImagine
                             k = 0;
                             //Argumenty["C"] = new(PointMatrix[i, j]);
                             //Argumenty["Z"] = new(0,0);
-                            while (!TestUcieczkiPunktu(Z) && k++ < iterations) Z = main.sets.Równanie(new ComplexNumber[] { Z, C, P, K });
+                            //while (!TestUcieczkiPunktu(Z) && k++ < iterations) Z = main.sets.Równanie(new ComplexNumber[] { Z, C, P, K });
                             //while (!EscapeCheck(Argumenty["Z"]) && k++ < iterations) Argumenty["Z"] = new(MathProcessing.TreeParser(Równanie, true, Argumenty));
                             DepthMatrix[i, j] = (k <= iterations) ? k : -1;
                         }

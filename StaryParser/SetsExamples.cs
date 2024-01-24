@@ -12,9 +12,7 @@ namespace ReImagine
         {
             public string Nazwa { get; set; } = nazwa;
             public string Opis { get; set; } = opis;
-            public List<ComplexNumber> Zmienne { get; set; } = zmienne;
             public string Wzór { get; set; } = wzór;
-            public Func<ComplexNumber[], ComplexNumber> Równanie { get; set; } = równanie;
         }
         readonly Dictionary<string, Zbiór> metody;
         public string AktywnaMetoda;
@@ -29,11 +27,6 @@ namespace ReImagine
         {
             metody.Add(nazwa, new(nazwa, new List<ComplexNumber> { new(0, 0), new(0, 0) }, "Z*Z+C", równanie));
             AktywnaMetoda = nazwa;
-            return this;
-        }
-        public SetExamples DodajZmienną(ComplexNumber zmienna)
-        {
-            metody[AktywnaMetoda].Zmienne.Add(zmienna);
             return this;
         }
         public SetExamples UstawWzór(string wzór)

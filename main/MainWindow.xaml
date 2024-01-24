@@ -14,12 +14,12 @@
 
     <Grid Background="#FFBDBDBD">
         <StackPanel Margin="25,25,0,25" Orientation="Vertical" HorizontalAlignment="Left" Cursor="">
-            <StackPanel x:Name="górny_panel"       HorizontalAlignment="Left" Margin="0,0,0,0" Orientation="Horizontal" VerticalAlignment="Top">
-                <StackPanel x:Name="lewa_kolumna"  HorizontalAlignment="Left" Margin="0,0,0,0" Orientation="Vertical"   VerticalAlignment="Top">
-                    <Label Content="Calc Depth"    HorizontalAlignment="Left" Margin="0,0,0,0" VerticalAlignment="Top" FontSize="15" Width="85" Height="30"/>
-                    <Label Content="Resolution"    HorizontalAlignment="Left" Margin="0,0,0,0" VerticalAlignment="Top" FontSize="15" Width="85" Height="30"/>
-                    <Label Content="Temp Res"      HorizontalAlignment="Left" Margin="0,0,0,0" VerticalAlignment="Top" FontSize="15" Width="85" Height="30"/>
-                    <Label Content="Julia Mode"    HorizontalAlignment="Left" Margin="0,0,0,0" VerticalAlignment="Top" FontSize="15" Width="85" Height="30"/>
+            <StackPanel x:Name="górny_panel"        HorizontalAlignment="Left" Margin="0,0,0,0" Orientation="Horizontal" VerticalAlignment="Top">
+                <StackPanel x:Name="lewa_kolumna"   HorizontalAlignment="Left" Margin="0,0,0,0" Orientation="Vertical"   VerticalAlignment="Top">
+                    <Label Content="Ilość Iteracji" HorizontalAlignment="Left" Margin="0,0,0,0" VerticalAlignment="Top" FontSize="15" Width="100" Height="30"/>
+                    <Label Content="% detali"       HorizontalAlignment="Left" Margin="0,0,0,0" VerticalAlignment="Top" FontSize="15" Width="100" Height="30"/>
+                    <Label Content="Niskie detale"  HorizontalAlignment="Left" Margin="0,0,0,0" VerticalAlignment="Top" FontSize="15" Width="100" Height="30"/>
+                    <Label Content="Tryb Julii"     HorizontalAlignment="Left" Margin="0,0,0,0" VerticalAlignment="Top" FontSize="15" Width="100" Height="30"/>
                 </StackPanel>
                 <StackPanel x:Name="prawa_kolumna" HorizontalAlignment="Left" Margin="0,0,0,0" VerticalAlignment="Top" Orientation="Vertical">
                     <TextBox x:Name="DepthNumber"   HorizontalAlignment="Left" Margin="0,0,0,0" VerticalAlignment="Top" TextWrapping="Wrap" FontSize="15" Background="White" Width="45" Height="30" Text="0"  Cursor="SizeNS" TextChanged="TextBox_TextChanged"  PreviewMouseWheel="TextBox_PreviewMouseWheel"/>
@@ -28,15 +28,16 @@
                     <CheckBox x:Name="JuliaMode"   HorizontalAlignment="Left" Margin="0,8,0,0" VerticalAlignment="Top" IsChecked="True" Click="JuliaMode_Checked"/>
                 </StackPanel>
             </StackPanel>
-            <StackPanel x:Name="AdtVars" Orientation="Vertical" Margin="0,10,0,0" VerticalAlignment="Top" Height="100" ></StackPanel>
+            <StackPanel x:Name="AdtVars" Orientation="Vertical" Margin="0,10,0,0" VerticalAlignment="Top" Height="50" ></StackPanel>
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Top">
-                <Button Content="Reset"  HorizontalAlignment="Left" Margin="0,10,0,0" VerticalAlignment="Top" Width="90" Height="25" Click="Reset"/>
-                <Button Content="Redraw" HorizontalAlignment="Left" Margin="0,10,0,0" VerticalAlignment="Top" Width="90" Height="25" Click="Redraw"/>
+                <Button Content="Resetuj"  HorizontalAlignment="Left" Margin="0,10,0,0" VerticalAlignment="Top" Width="85" Height="25" Click="Reset"/>
+                <Button Content="Przerysuj" HorizontalAlignment="Left" Margin="0,10,0,0" VerticalAlignment="Top" Width="85" Height="25" Click="Redraw"/>
             </StackPanel>
             <DockPanel VerticalAlignment="Bottom" UseLayoutRounding="False" MinHeight="500">
-                <ComboBox  x:Name="SelectPredefined" IsReadOnly="True" SelectionChanged="SelectPredefined_SelectionChanged" DockPanel.Dock="Top">
+                <ComboBox  x:Name="SelectPredefined" IsReadOnly="True" SelectionChanged="SelectPredefined_SelectionChanged" DockPanel.Dock="Top" Margin="0,10,0,0">
+                    <ComboBoxItem Content="Mandellbrot" IsSelected="True"></ComboBoxItem>
                 </ComboBox>
-                <TextBlock x:Name="InfoBox" TextWrapping="Wrap" Text="IO" FontSize="10" Background="White" Width="160" HorizontalAlignment="Left" DockPanel.Dock="Bottom" Margin="0,0,0,10" />
+                <TextBlock x:Name="InfoBox" TextWrapping="Wrap" Text="IO" FontSize="10" Background="White" DockPanel.Dock="Bottom" Margin="0,10,0,10" Width="170" />
             </DockPanel>
         </StackPanel>
         <Canvas x:Name="DrawWindow" Margin="210,20,0,0" Panel.ZIndex="1" UseLayoutRounding="False" Background="White" MouseMove="DrawWindow_MouseMove" MouseWheel="DrawWindow_MouseWheel" SizeChanged="DrawWindow_SizeChanged"/>

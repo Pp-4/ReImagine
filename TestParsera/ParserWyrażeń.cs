@@ -282,7 +282,7 @@ namespace ParserWyrażeń
                 if (nazwa != "Z" && !nazwa.Any(char.IsDigit)) deklarowaneZmienne += $"{przesunięcie}{nazwa} = słownikZmiennych[\"{nazwa}\"];\n";
                 zmienneDoPojIter.Add($"słownikZmiennych[\"{nazwa}\"]");
             }
-            //string wynik = $"using System;\nnamespace TestParsera {{\n public partial class NazwaKlasy {{\n  private static {typZwracany} Kernel({nazwyZmiennych}) {{\n{kod}\n  }}\n";
+            //string wynik = $"using System;\nnamespace TestParsera {{\n public partial class Jądro {{\n  private static {typZwracany} Kernel({nazwyZmiennych}) {{\n{kod}\n  }}\n";
             //wynik += $"  public static {typZwracany} NazwaMetody(ComplexNumber[] zmienne) {{\n   return Kernel({nazwyZmiennych});\n  }}\n }}\n}}";
             string kod = $@"using System;
 using System.Collections.Generic;
@@ -290,7 +290,7 @@ using System.Collections.Generic;
 using ReImagine.Obiekty;
 using ComplexMath;
 namespace {typeof(Parser).Namespace} {{
- public partial class NazwaKlasy {{
+ public partial class Jądro {{
   public static {typZwracany} Iteracja({TypyPlusNazwy}) {{
 {kodJądra}
   }}

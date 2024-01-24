@@ -2,6 +2,7 @@
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows;
+using ReImagine.FunkcjePomocnicze;
 
 namespace ReImagine
 {

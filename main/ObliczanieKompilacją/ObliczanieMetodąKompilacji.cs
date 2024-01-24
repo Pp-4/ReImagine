@@ -1,8 +1,10 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Reflection;
 using ReImagine.Obiekty;
 using TerraFX.Interop.Gdiplus;
+using TerraFX.Interop.WinRT;
 
 namespace ReImagine.ObliczanieKompilacją
 {
@@ -19,11 +21,11 @@ namespace ReImagine.ObliczanieKompilacją
         public int? MaksimumIteracji = 50;    //po ilu iteracji program ma się poddać ze sprawdzaniem ucieczki dla danego punktu  
         public ParserWyrażeń.Parser parser;   //obiekt parsująco-kompilująco-obliczający PKO
         private dynamic? SkompilowanaFunkcja; //skompilowana funkcja do uruchomienia
-        List<ComplexNumber>? zmienne;         //zmienne przekazane do równania
+        Dictionary<string, ComplexNumber>? zmienne;         //zmienne przekazane do równania
         private Point delta = new();
         internal Point[,]? MacierzPozioma, MacierzPionowa;
         bool WymaganaZmianaKontekstu = false; //ta zmienna dyktuje czy wymagane jest rozładowanie poprzedniego jądra
-        internal ObliczanieMetodąKompilacji(Kamera kamera, IntegralPoint rozdzielczość, List<ComplexNumber>? zmienne = null)
+        internal ObliczanieMetodąKompilacji(Kamera kamera, IntegralPoint rozdzielczość, Dictionary<string,ComplexNumber>? zmienne = null)
         {
             Kamera = kamera;
             Rozdzielczość = rozdzielczość;
@@ -50,7 +52,7 @@ namespace ReImagine.ObliczanieKompilacją
                     parser.TwórzOtoczkę();
                     if (WymaganaZmianaKontekstu) SkompilowanaFunkcja = null;
                     Assembly assembly = parser.KompilujRównanie(true);
-                    Type? Klasa = assembly.GetType("ParserWyrażeń.NazwaKlasy", true, true);
+                    Type? Klasa = assembly.GetType("ParserWyrażeń.Jądro", true, true);
                     if (Klasa is not null && Klasa.FullName is not null)
                     {
                         MethodInfo? Metoda = Klasa.GetMethod("Pętla", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static);
@@ -64,7 +66,7 @@ namespace ReImagine.ObliczanieKompilacją
             }
             else throw new ArgumentException("Brak równania do przetworzenia !!");
         }
-        internal dynamic? ObliczRównanie(List<ComplexNumber> zmienne, bool julia = false)
+        internal dynamic? ObliczRównanie(Dictionary<string, ComplexNumber> zmienne, bool julia = false)
         {
 
             if (Kamera.Przesunięto && DaneWyjściowe is not null)
@@ -161,18 +163,26 @@ namespace ReImagine.ObliczanieKompilacją
                 else if (ShiftX < 0) for (int i = 0; i < x; i++) Array.Copy(macierzŹródłowa, -i*ShiftX, macierzDocelowa, (i+1)*y2+ShiftX, -ShiftX);
             }
         }
-                private dynamic? WłaściweObliczenia(List<ComplexNumber> zmienne, bool julia, ref Point[,] macierzWejściowa, ref double[,] macierzWyjściowa)
+        private dynamic? WłaściweObliczenia(Dictionary<string, ComplexNumber> zmienne, bool julia, ref Point[,] macierzWejściowa, ref double[,] macierzWyjściowa)
         {
             if (SkompilowanaFunkcja is null) PrzygotujRównanie();
             if (SkompilowanaFunkcja is null) throw new Exception("Błąd kompilacji funkcji!");
             if (MaksimumIteracji is null) throw new Exception("Nie podano liczby iteracji!");
             if (parser.zmienne is null) throw new Exception("Błąd uzyskania zmiennych!");
             if (macierzWejściowa is null || macierzWyjściowa is null) throw new Exception("Błąd magazynu danych!");
-            zmienne.Add(new(0, 0));//Z
-            this.zmienne = zmienne;
-            int i = 0;
-            foreach (var para in parser.zmienne) parser.zmienne[para.Key] = zmienne[i++];
-            return SkompilowanaFunkcja.Item1.Invoke(SkompilowanaFunkcja.Item2, BindingFlags.InvokeMethod, Type.DefaultBinder, new object[] { parser.zmienne, MaksimumIteracji, macierzWejściowa, macierzWyjściowa, julia }, null);
+            foreach (string nazwaZmiennej in parser.zmienne.Keys) {
+                if (zmienne.ContainsKey(nazwaZmiennej)) parser.zmienne[nazwaZmiennej] = zmienne[nazwaZmiennej];
+            }
+            //foreach (var para in parser.zmienne) parser.zmienne[para.Key] = zmienne[i++];
+            try
+            {
+                return SkompilowanaFunkcja.Item1.Invoke(SkompilowanaFunkcja.Item2, BindingFlags.InvokeMethod, Type.DefaultBinder, new object[] { parser.zmienne, MaksimumIteracji, macierzWejściowa, macierzWyjściowa, julia }, null);
+                //return ParserWyrażeń.Jądro2.Pętla( this.zmienne, MaksimumIteracji, ref macierzWejściowa, ref macierzWyjściowa, julia);
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine(ex.Message); return null;
+            }
         }
         private void AktualizacjaStanu()
         {

@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Security.Policy;
 using ReImagine.Obiekty;
-namespace ReImagine
+namespace ReImagine.FunkcjePomocnicze
 {
     /// <summary>
     /// Przechowuje stan programu
@@ -34,7 +34,7 @@ namespace ReImagine
         public ComplexNumber[] DodatkoweZmienne;//chyba do usunięcia
         public bool TempResolution;
         public Gradient gradient;
-        public Dictionary<string,ComplexNumber> Zmienne;
+        public Dictionary<string, ComplexNumber> Zmienne;
         public Stan()
         {
             PozFizMyszki = new(0, 0);

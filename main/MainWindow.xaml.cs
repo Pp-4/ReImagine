@@ -14,9 +14,9 @@ using System.Windows.Media.Imaging;
 using static System.Math;
 using ReImagine.Obiekty;
 using Point = ReImagine.Obiekty.Point;
+using ReImagine.FunkcjePomocnicze;
 
-
-[assembly: AssemblyVersion("1.3.8.0")]
+[assembly: AssemblyVersion("1.3.9.1")]
 namespace ReImagine
 {
 
@@ -29,16 +29,16 @@ namespace ReImagine
         public MainWindow() => InitializeComponent();//inicjalizacja okna
         internal readonly Stan Ustawienia = new();
         internal ObliczanieMetodąKompilacji? Fraktal;
-        internal SetExamples sets = new();
+        //internal SetExamples sets = new();
         public string równanie = "Z*Z+C";
         EdytorRównań? okonoEdytora;
         Kolory? oknoPalety;
-        int roz = 50;
+        const int roz = 50;
         private void Window_Loaded(object sender, RoutedEventArgs e) //ustalenie zawartości okna po jego zbudowaniu
         {
             Assembly? punktWejścia = Assembly.GetEntryAssembly();
             if (punktWejścia is not null) this.Title += " " + punktWejścia.GetName().Version;
-
+            Ustawienia.JuliaMode = true;//tymczasowo
             Ustawienia.Kamera.FizMinMax = new(new(0, 0), GetCanvasSize());//ustalenie wymiarów obiektu do rysowania
             Inincjalizacja(Ustawienia);//wartości stanu są przekazane do okna
             okonoEdytora = new();
@@ -63,10 +63,18 @@ namespace ReImagine
             Fraktal.Rozdzielczość = ip;
             Fraktal.MaksimumIteracji = Ustawienia.MaksIteracji;
             Fraktal.Kamera = Ustawienia.Kamera;
-
-            Fraktal.PrzygotujRównanie(string.Join("", równanie.Select(char.ToUpper)));
-            Fraktal.ObliczRównanie(Ustawienia.Zmienne.Values.ToList(), Ustawienia.JuliaMode);
-            Maluj();
+            try
+            {
+                Fraktal.PrzygotujRównanie(string.Join("", równanie.Select(char.ToUpper)));
+                Fraktal.ObliczRównanie(Ustawienia.Zmienne, Ustawienia.JuliaMode);
+                Maluj();
+                UpdateTextBox(0,równanie);
+            }
+            catch (Exception ex)
+            {
+                UpdateTextBox(0, ex.Message);
+                return false;
+            }
             return true;
         }
         private void DrawWindow_MouseWheel(object sender, MouseWheelEventArgs e)
@@ -96,10 +104,11 @@ namespace ReImagine
                 Ustawienia.PozLogMyszki = tupla.Item2;
                 UpdateTextBox(21, $"Poprzednia pozycja kamery :\n{Ustawienia.Kamera.MinMaxP}");
                 UpdateTextBox(22, $"Obecna pozycja kamery :\n{Ustawienia.Kamera.MinMax}");
-                UpdateTextBox(23, $"acc :\n{Fraktal.Akumulator}");
+                UpdateTextBox(23, $"acc :\n{(Fraktal is not null ? Fraktal.Akumulator : "")}");
             }
 
-            if (PPM) Ustawienia.Zmienne["C"] += (ComplexNumber)Ustawienia.Kamera.Delta;
+            if (PPM)
+                Ustawienia.Zmienne["C"] = (ComplexNumber)Ustawienia.PozLogMyszki[0];
             if (LPM | PPM) UpdateCanvas(roz);
             Ustawienia.PozLogMyszki[1] = Ustawienia.PozLogMyszki[0];
         }
@@ -147,7 +156,7 @@ namespace ReImagine
         private void TempRes_Click(object sender, RoutedEventArgs e) => UpdateCanvas(roz);//zmniejsza rozdzielczość rysowania
         private void SelectPredefined_SelectionChanged(object sender, SelectionChangedEventArgs e)//zmienia rysowany wzór
         {
-            var temp = e.Source as ComboBox;
+            /*var temp = e.Source as ComboBox;
 
             if (temp is not null)
             {
@@ -158,7 +167,7 @@ namespace ReImagine
                 if (sets.DodatkoweZmienne() > 0) Interface(AdtVars, "P");
 
             }
-            UpdateCanvas(roz);
+            UpdateCanvas(roz);*/
         }
         /// <summary>
         /// Zwraca rozmiar obszaru rysującego w pikselach
