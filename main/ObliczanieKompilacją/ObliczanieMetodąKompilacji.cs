@@ -18,7 +18,7 @@ namespace ReImagine.ObliczanieKompilacją
         internal Point[,] DaneWejściowe;      //początkowy zestaw danych
         internal Point[,] DaneOperacyjne;     //dane ,na których przeprowadzane są operacje
         public double[,]? DaneWyjściowe;      //macierz przechowująca ilość iteracji ,po których punkt uciekł, -1 oznacza brak ucieczki
-        public int? MaksimumIteracji = 50;    //po ilu iteracji program ma się poddać ze sprawdzaniem ucieczki dla danego punktu  
+        public int MaksimumIteracji = 50;    //po ilu iteracji program ma się poddać ze sprawdzaniem ucieczki dla danego punktu  
         public ParserWyrażeń.Parser parser;   //obiekt parsująco-kompilująco-obliczający PKO
         private dynamic? SkompilowanaFunkcja; //skompilowana funkcja do uruchomienia
         Dictionary<string, ComplexNumber>? zmienne;         //zmienne przekazane do równania
@@ -66,7 +66,7 @@ namespace ReImagine.ObliczanieKompilacją
             }
             else throw new ArgumentException("Brak równania do przetworzenia !!");
         }
-        internal dynamic? ObliczRównanie(Dictionary<string, ComplexNumber> zmienne, bool julia = false)
+        internal void ObliczRównanie(Dictionary<string, ComplexNumber> zmienne, bool julia = false)
         {
 
             if (Kamera.Przesunięto && DaneWyjściowe is not null)
@@ -107,12 +107,11 @@ namespace ReImagine.ObliczanieKompilacją
                 }
                 Kamera.Delta = new();
                 Kamera.Przesunięto = false;
-                return null;
             }
             else
             {
                 AktualizacjaStanu();
-                return WłaściweObliczenia(zmienne, julia, ref DaneOperacyjne, ref DaneWyjściowe);
+                WłaściweObliczenia(zmienne, julia, ref DaneOperacyjne, ref DaneWyjściowe);
             }
         }
         /// <summary>
@@ -163,11 +162,11 @@ namespace ReImagine.ObliczanieKompilacją
                 else if (ShiftX < 0) for (int i = 0; i < x; i++) Array.Copy(macierzŹródłowa, -i*ShiftX, macierzDocelowa, (i+1)*y2+ShiftX, -ShiftX);
             }
         }
-        private dynamic? WłaściweObliczenia(Dictionary<string, ComplexNumber> zmienne, bool julia, ref Point[,] macierzWejściowa, ref double[,] macierzWyjściowa)
+        private void WłaściweObliczenia(Dictionary<string, ComplexNumber> zmienne, bool julia, ref Point[,] macierzWejściowa, ref double[,] macierzWyjściowa)
         {
             if (SkompilowanaFunkcja is null) PrzygotujRównanie();
             if (SkompilowanaFunkcja is null) throw new Exception("Błąd kompilacji funkcji!");
-            if (MaksimumIteracji is null) throw new Exception("Nie podano liczby iteracji!");
+            //if (MaksimumIteracji is null) throw new Exception("Nie podano liczby iteracji!");
             if (parser.zmienne is null) throw new Exception("Błąd uzyskania zmiennych!");
             if (macierzWejściowa is null || macierzWyjściowa is null) throw new Exception("Błąd magazynu danych!");
             foreach (string nazwaZmiennej in parser.zmienne.Keys) {
@@ -176,12 +175,12 @@ namespace ReImagine.ObliczanieKompilacją
             //foreach (var para in parser.zmienne) parser.zmienne[para.Key] = zmienne[i++];
             try
             {
-                return SkompilowanaFunkcja.Item1.Invoke(SkompilowanaFunkcja.Item2, BindingFlags.InvokeMethod, Type.DefaultBinder, new object[] { parser.zmienne, MaksimumIteracji, macierzWejściowa, macierzWyjściowa, julia }, null);
-                //return ParserWyrażeń.Jądro2.Pętla( this.zmienne, MaksimumIteracji, ref macierzWejściowa, ref macierzWyjściowa, julia);
+                SkompilowanaFunkcja.Item1.Invoke(SkompilowanaFunkcja.Item2, BindingFlags.InvokeMethod, Type.DefaultBinder, new object[] { parser.zmienne, MaksimumIteracji, macierzWejściowa, macierzWyjściowa, julia }, null);
+                //ParserWyrażeń.Jądro2.Pętla( parser.zmienne, MaksimumIteracji, macierzWejściowa, macierzWyjściowa, julia);
             }
             catch (Exception ex)
             {
-                Debug.WriteLine(ex.Message); return null;
+                Debug.WriteLine(ex.Message);
             }
         }
         private void AktualizacjaStanu()

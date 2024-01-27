@@ -38,7 +38,7 @@ namespace ReImagine
         {
             Assembly? punktWejścia = Assembly.GetEntryAssembly();
             if (punktWejścia is not null) this.Title += " " + punktWejścia.GetName().Version;
-            Ustawienia.JuliaMode = true;//tymczasowo
+            //Ustawienia.JuliaMode = true;//tymczasowo
             Ustawienia.Kamera.FizMinMax = new(new(0, 0), GetCanvasSize());//ustalenie wymiarów obiektu do rysowania
             Inincjalizacja(Ustawienia);//wartości stanu są przekazane do okna
             okonoEdytora = new();
