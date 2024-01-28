@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Numerics;
 using System.Text;
 using System.Threading.Tasks;
 using static System.Math;
@@ -57,7 +58,13 @@ namespace ReImagine.Obiekty
         public static ComplexNumber operator -(ComplexNumber a) => new(-a.Re, -a.Im);
         public static ComplexNumber operator -(double a, ComplexNumber b) => new(a - b.Re, -b.Im);
         public static ComplexNumber operator -(ComplexNumber a, double b) => new(a.Re - b, a.Im);
-        public static ComplexNumber operator *(ComplexNumber a, ComplexNumber b)//mnożenie
+        /// <summary>
+        /// mnożenie metodą gausa
+        /// </summary>
+        /// <param name="a">liczba 1</param>
+        /// <param name="b">liczba 2</param>
+        /// <returns>wynik mnożenia</returns>
+        public static ComplexNumber operator *(ComplexNumber a, ComplexNumber b)
         {//3 mnożenia,3 dodawania,2 odejmowania
             double t1 = b.Re * (a.Re + a.Im);
             double t2 = a.Re * (b.Im - b.Re);
@@ -66,7 +73,7 @@ namespace ReImagine.Obiekty
         }
         public static ComplexNumber operator *(double a, ComplexNumber b) => new ComplexNumber(a, 0d) * b;
         public static ComplexNumber operator *(ComplexNumber a, double b) => a * new ComplexNumber(b, 0d);
-        public static ComplexNumber operator /(ComplexNumber a, ComplexNumber b)//dzielenie
+        /*public static ComplexNumber operator /(ComplexNumber a, ComplexNumber b)//dzielenie naiwne
         {
             if (b.Re != 0 && b.Im != 0)
             {
@@ -75,6 +82,20 @@ namespace ReImagine.Obiekty
             }
             else if (b.Im == 0) return new(a.Re / b.Re, a.Im / b.Im);
             else return new(a.Im / b.Im, -a.Re / b.Im);
+        }*/
+        /// <summary>
+        /// Dzielenie metodą "gausa"
+        /// </summary>
+        /// <param name="a">liczba 1</param>
+        /// <param name="b">liczba 2</param>
+        /// <returns>wynik dzielenia</returns>
+        public static ComplexNumber operator /(ComplexNumber a, ComplexNumber b)
+        {//5 mnożeń,6 dodawań,2 dzielenia
+            double R = b.Re * b.Re + b.Im * b.Im;
+            double d0 = a.Re - a.Im;
+            double d1 = -(a.Re + a.Im);
+            double d2 = (b.Re + b.Im) * a.Im;
+            return new((b.Re * d0 + d2) / R, (b.Im * d1 + d2) / R);
         }
         public static ComplexNumber operator /(double a, ComplexNumber b) => new(b.Re / a, b.Im / a);
         public static ComplexNumber operator /(ComplexNumber a, double b) => new(a.Re / b, a.Im / b);

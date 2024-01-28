@@ -25,6 +25,7 @@ namespace ReImagine.ObliczanieKompilacją
         private Point delta = new();
         internal Point[,]? MacierzPozioma, MacierzPionowa;
         bool WymaganaZmianaKontekstu = false; //ta zmienna dyktuje czy wymagane jest rozładowanie poprzedniego jądra
+        bool debugowanie = false;
         internal ObliczanieMetodąKompilacji(Kamera kamera, IntegralPoint rozdzielczość, Dictionary<string,ComplexNumber>? zmienne = null)
         {
             Kamera = kamera;
@@ -175,8 +176,16 @@ namespace ReImagine.ObliczanieKompilacją
             //foreach (var para in parser.zmienne) parser.zmienne[para.Key] = zmienne[i++];
             try
             {
-                SkompilowanaFunkcja.Item1.Invoke(SkompilowanaFunkcja.Item2, BindingFlags.InvokeMethod, Type.DefaultBinder, new object[] { parser.zmienne, MaksimumIteracji, macierzWejściowa, macierzWyjściowa, julia }, null);
-                //ParserWyrażeń.Jądro2.Pętla( parser.zmienne, MaksimumIteracji, macierzWejściowa, macierzWyjściowa, julia);
+                if (debugowanie)
+                {
+                    ParserWyrażeń.Jądro2.Pętla(parser.zmienne, MaksimumIteracji, macierzWejściowa, macierzWyjściowa, julia);
+                }
+                else
+                {
+                    SkompilowanaFunkcja.Item1.Invoke(
+                        SkompilowanaFunkcja.Item2, BindingFlags.InvokeMethod, Type.DefaultBinder, new object[] {
+                            parser.zmienne, MaksimumIteracji, macierzWejściowa, macierzWyjściowa, julia }, null);
+                }
             }
             catch (Exception ex)
             {

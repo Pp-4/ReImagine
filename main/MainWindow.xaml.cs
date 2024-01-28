@@ -64,11 +64,14 @@ namespace ReImagine
             Fraktal.MaksimumIteracji = Ustawienia.MaksIteracji;
             Fraktal.Kamera = Ustawienia.Kamera;
             try
-            {
+            {   
                 Fraktal.PrzygotujRównanie(string.Join("", równanie.Select(char.ToUpper)));
+                var czas = System.Diagnostics.Stopwatch.StartNew();
                 Fraktal.ObliczRównanie(Ustawienia.Zmienne, Ustawienia.JuliaMode);
+                czas.Stop();
                 Maluj();
                 UpdateTextBox(0,równanie);
+                UpdateTextBox(21, $"czas renderowania :\n{czas.ElapsedMilliseconds}ms");
             }
             catch (Exception ex)
             {
@@ -102,8 +105,8 @@ namespace ReImagine
                 var tupla = AffineTransformations.Pan(Ustawienia.Kamera.MinMax, Ustawienia.PozLogMyszki);
                 Ustawienia.Kamera.Pan(tupla.Item1);
                 Ustawienia.PozLogMyszki = tupla.Item2;
-                UpdateTextBox(21, $"Poprzednia pozycja kamery :\n{Ustawienia.Kamera.MinMaxP}");
-                UpdateTextBox(22, $"Obecna pozycja kamery :\n{Ustawienia.Kamera.MinMax}");
+                //UpdateTextBox(21, $"Poprzednia pozycja kamery :\n{Ustawienia.Kamera.MinMaxP}");
+                //UpdateTextBox(22, $"Obecna pozycja kamery :\n{Ustawienia.Kamera.MinMax}");
                 UpdateTextBox(23, $"acc :\n{(Fraktal is not null ? Fraktal.Akumulator : "")}");
             }
 

@@ -237,7 +237,7 @@ namespace ParserWyrażeń
                 }
                 if (Root)
                 {
-                    kodJądra += $"{przesunięcie}return output;";
+                    //kodJądra += $"{przesunięcie}return output;";
                     return (kodJądra, zmienne);
                 }
                 else return (temp, zmienne);
@@ -263,7 +263,15 @@ namespace ParserWyrażeń
         /// <param name="Drzewo">Drzewo wyrażeń do przeszukania</param>
         /// <param name="Root">oznacza początek drzewa , nie ruszać</param>
         /// <returns>tekst zawierający jądro kodu oraz listę potrzebnyych zmiennych, lista nie zawiera żadnych oblicznonych wartości</returns>
-
+        public string PomocOtoczki(Dictionary<string, ComplexNumber> zmienne, string zmienna)
+        {
+            List<string> list = new List<string>();
+            foreach (string key in zmienne.Keys)
+            {
+                list.Add(key != zmienna ? key : "(ComplexNumber)macierzPunktów[i, j]");
+            }
+            return string.Join(",", list);
+        }
         public string TwórzOtoczkę(string? kodJądra = null, Dictionary<string, ComplexNumber>? zmienne = null)
         {//dodaje potrzebne metody i zwraca informacje o przebnych zmiennych
             kodJądra ??= this.kodJądra;
@@ -286,50 +294,62 @@ namespace ParserWyrażeń
             //wynik += $"  public static {typZwracany} NazwaMetody(ComplexNumber[] zmienne) {{\n   return Kernel({nazwyZmiennych});\n  }}\n }}\n}}";
             string kod = $@"using System;
 using System.Collections.Generic;
+using System.Threading.Tasks;
+using static System.Threading.Tasks.Parallel;
 {(debug ? "using System.Diagnostics;" : "")}
 using ReImagine.Obiekty;
 using ComplexMath;
-namespace {typeof(Parser).Namespace} {{
- public partial class Jądro {{
-  public static {typZwracany} Iteracja({TypyPlusNazwy}) {{
-{kodJądra}
-  }}
-  public static ComplexNumber? Pętla(Dictionary<string,ComplexNumber> słownikZmiennych,int? ilośćIteracji, ref Point[,]? macierzPunktów,ref double[,]? czasyUcieczki , bool trybJulii) {{
-   if(macierzPunktów is not null)
-   {{
-{(debug ? "foreach (var element in słownikZmiennych) Debug.WriteLine($\"{element.Key} {element.Value}\");" : "")}    
-{deklarowaneZmienne}
-    for (int i = 0; i < macierzPunktów.GetLength(0); i++)
+
+namespace {typeof(Parser).Namespace}
+{{
+  public partial class Jądro
+  {{
+    public static int Iteracja({TypyPlusNazwy}, int ilośćIteracji)
     {{
-     for (int j = 0; j < macierzPunktów.GetLength(1); j++)
-     {{
-      int k = 0;
-      bool ucieczka = false;
-      if (trybJulii)
+      int iteracje = 0;
+      while (iteracje < ilośćIteracji)
       {{
-       Z = (ComplexNumber)macierzPunktów[i, j];
-       C = słownikZmiennych[""C""];
+        {kodJądra}
+        Z = output;
+        iteracje++;
+        if (Z.Moduł() > 4) return iteracje;
       }}
-      else {{
-       Z = new(0,0);//dodać inicjalizację pustej zmiennej
-       C = (ComplexNumber)macierzPunktów[i, j];
-      }}
-      while (k<=ilośćIteracji && !ucieczka) {{ 
-        Z = Iteracja({sameZmienne});
-        ucieczka = Z.Moduł() > 4;
-        k++;
-      }}
-      if(k >= ilośćIteracji) k = -1;
-      czasyUcieczki[i, j] = k;
-     }}
+      return -1;
     }}
-     return null;
-   }}
-   else  {{
-    return Iteracja({NazwyZeSłownika});
-   }}
+    public static void Pętla(Dictionary<string, ComplexNumber> słownikZmiennych, int ilośćIteracji, Point[,]? macierzPunktów, double[,] czasyUcieczki, bool trybJulii)
+    {{
+      if(macierzPunktów is not null)
+      {{
+        int szerokość = macierzPunktów.GetLength(0);
+        int wysokość = macierzPunktów.GetLength(1);
+        {(debug ? "foreach (var element in słownikZmiennych) Debug.WriteLine($\"{element.Key} {element.Value}\");" : "")}    
+        {deklarowaneZmienne}
+        if (trybJulii)
+        {{
+          C = słownikZmiennych[""C""];
+          Parallel.For(0, szerokość, i =>
+          {{
+            Parallel.For(0, wysokość, j =>
+            {{
+              czasyUcieczki[i, j] = Iteracja({PomocOtoczki(zmienne,"Z")}, ilośćIteracji);
+            }});
+          }});
+        }}
+        else
+        {{
+          Z = new(0,0);
+          Parallel.For(0, szerokość, i =>
+          {{
+            Parallel.For(0, wysokość, j =>
+            {{
+              C = (ComplexNumber)macierzPunktów[i, j];          
+              czasyUcieczki[i, j] = Iteracja({PomocOtoczki(zmienne, "C")}, ilośćIteracji);
+            }});
+          }});
+        }}
+      }}
+    }}
   }}
- }}
 }}
 ";
             this.całyKod = kod;
