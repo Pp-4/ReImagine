@@ -9,6 +9,7 @@ using ReImagine.Obiekty;
 using System.Windows.Input;
 using Point = ReImagine.Obiekty.Point;
 using System.Linq;
+using TerraFX.Interop.Windows;
 
 namespace ReImagine
 {
@@ -44,7 +45,7 @@ namespace ReImagine
                     TextBox tekst = new()
                     {
                         Text = token.wartość,
-                        FontSize = Token.skala*5,
+                        FontSize = Token.skala * 5,
                         Width = token.wymiary.x,
                         Height = token.wymiary.y,
                         DataContext = token,
@@ -59,7 +60,8 @@ namespace ReImagine
                     if (token.fokus == true)
                     {
                         Keyboard.Focus(tekst);
-                        if (token.karetka != -1) {
+                        if (token.karetka != -1)
+                        {
                             tekst.CaretIndex = token.karetka;
                             //token.karetka = -1;
                         }
@@ -198,152 +200,48 @@ namespace ReImagine
             string po = tekst[(miejscePrzerwy + 1)..];
             return (przed, po);
         }
-
-        private void Przycisk_Abs(object sender, RoutedEventArgs e)
+        private void ObsługaPrzycisków(object sender, RoutedEventArgs e)
         {
-            if (this.token.ZnajdźPoFokusie() is Liczba temp)
+            string? adres = this.token.ZnajdźPoFokusie();
+            if (adres is not null && this.token.ZnajdźPoTokenie(adres) is Liczba token && sender is Button przycisk)
             {
-                if (temp.karetka == -1)
+                (string funkcja, int karetka) = MapujNazwy((string)przycisk.Content);
+                if (token.karetka == -1)
                 {
-                    temp.wartość = $"abs({temp.wartość})";
-                    temp.karetka = temp.wartość.Length - 1;
+                    token.wartość = $"{funkcja}({token.wartość})";
+                    token.karetka = token.wartość.Length - 1;
                 }
                 else
                 {
-                    temp.wartość = $"{temp.wartość[..temp.karetka]}abs(){temp.wartość[temp.karetka..]}";
-                    temp.karetka += 4;
+                    token.wartość = $"{token.wartość[..token.karetka]}{funkcja}(){token.wartość[token.karetka..]}";
+                    token.karetka += karetka;
                 }
-                temp.AktualizujWymiary();
+                token.AktualizujWymiary();
                 PrzestrzeńEdytora.Children.Clear();
                 this.token = OperacjeNaTokenach.ParserTokenów(this.token, true);
                 RysowanieTokenów(this.token);
             }
         }
-
-        private void Przycisk_Pow(object sender, RoutedEventArgs e)
+        static private (string funkcja, int karetka) MapujNazwy(string tekst)
         {
-            if (this.token.ZnajdźPoFokusie() is Liczba temp)
+            (string funkcja, int karetka) = tekst switch
             {
-                if (temp.karetka == -1)
-                {
-                    temp.wartość = $"pow({temp.wartość},)";
-                    temp.karetka = temp.wartość.Length - 1;
-                }
-                else
-                {
-                    temp.wartość = $"{temp.wartość[..temp.karetka]}pow(,){temp.wartość[temp.karetka..]}";
-                    temp.karetka += 5;
-                }
-                temp.AktualizujWymiary();
-                PrzestrzeńEdytora.Children.Clear();
-                this.token = OperacjeNaTokenach.ParserTokenów(this.token, true);
-                RysowanieTokenów(this.token);
-            }
-        }
-
-        private void Przycisk_Moduł(object sender, RoutedEventArgs e)
-        {
-            if (this.token.ZnajdźPoFokusie() is Liczba temp)
-            {
-                if (temp.karetka == -1)
-                {
-                    temp.wartość = $"modul({temp.wartość})";
-                    temp.karetka = temp.wartość.Length - 1;
-                }
-                else
-                {
-                    temp.wartość = $"{temp.wartość[..temp.karetka]}modul(){temp.wartość[temp.karetka..]}";
-                    temp.karetka += 6;
-                }
-                temp.AktualizujWymiary();
-                PrzestrzeńEdytora.Children.Clear();
-                this.token = OperacjeNaTokenach.ParserTokenów(this.token, true);
-                RysowanieTokenów(this.token);
-            }
-        }
-
-        private void Przycisk_Argument(object sender, RoutedEventArgs e)
-        {
-            if (this.token.ZnajdźPoFokusie() is Liczba temp)
-            {
-                if (temp.karetka == -1)
-                {
-                    temp.wartość = $"arg({temp.wartość})";
-                    temp.karetka = temp.wartość.Length - 1;
-                }
-                else
-                {
-                    temp.wartość = $"{temp.wartość[..temp.karetka]}arg(){temp.wartość[temp.karetka..]}";
-                    temp.karetka += 4;
-                }
-                temp.AktualizujWymiary();
-                PrzestrzeńEdytora.Children.Clear();
-                this.token = OperacjeNaTokenach.ParserTokenów(this.token, true);
-                RysowanieTokenów(this.token);
-            }
-        }
-
-        private void Przycisk_Sprzężenie(object sender, RoutedEventArgs e)
-        {
-            if (this.token.ZnajdźPoFokusie() is Liczba temp)
-            {
-                if (temp.karetka == -1)
-                {
-                    temp.wartość = $"spr({temp.wartość})";
-                    temp.karetka = temp.wartość.Length - 1;
-                }
-                else
-                {
-                    temp.wartość = $"{temp.wartość[..temp.karetka]}spr(){temp.wartość[temp.karetka..]}";
-                    temp.karetka += 4;
-                }
-                temp.AktualizujWymiary();
-                PrzestrzeńEdytora.Children.Clear();
-                this.token = OperacjeNaTokenach.ParserTokenów(this.token, true);
-                RysowanieTokenów(this.token);
-            }
-        }
-
-        private void Przycisk_Real(object sender, RoutedEventArgs e)
-        {
-            if (this.token.ZnajdźPoFokusie() is Liczba temp)
-            {
-                if (temp.karetka == -1)
-                {
-                    temp.wartość = $"re({temp.wartość})";
-                    temp.karetka = temp.wartość.Length - 1;
-                }
-                else
-                {
-                    temp.wartość = $"{temp.wartość[..temp.karetka]}re(){temp.wartość[temp.karetka..]}";
-                    temp.karetka += 3;
-                }
-                temp.AktualizujWymiary();
-                PrzestrzeńEdytora.Children.Clear();
-                this.token = OperacjeNaTokenach.ParserTokenów(this.token, true);
-                RysowanieTokenów(this.token);
-            }
-        }
-
-        private void Przycisk_Imag(object sender, RoutedEventArgs e)
-        {
-            if (this.token.ZnajdźPoFokusie() is Liczba temp)
-            {
-                if (temp.karetka == -1)
-                {
-                    temp.wartość = $"im({temp.wartość})";
-                    temp.karetka = temp.wartość.Length - 1;
-                }
-                else
-                {
-                    temp.wartość = $"{temp.wartość[..temp.karetka]}im(){temp.wartość[temp.karetka..]}";
-                    temp.karetka += 3;
-                }
-                temp.AktualizujWymiary();
-                PrzestrzeńEdytora.Children.Clear();
-                this.token = OperacjeNaTokenach.ParserTokenów(this.token, true);
-                RysowanieTokenów(this.token);
-            }
+                "Sprzężenie" => ("spr", 4),
+                "Argument" => ("arg", 4),
+                "Moduł" => ("modul", 6),
+                "Potęga" => ("pow", 4),
+                "Rzecz" => ("re", 3),
+                "Uroj" => ("im", 3),
+                "Rabs" => ("rabs", 5),
+                "Iabs" => ("iabs", 5),
+                "Abs" => ("abs", 4),
+                "Cos" => ("cos", 4),
+                "Sin" => ("sin", 4),
+                "Tan" => ("tan", 4),
+                "Cot" => ("cot", 4),
+                _ => ("", 0)
+            };
+            return (funkcja, karetka);
         }
     }
 }

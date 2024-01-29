@@ -9,6 +9,7 @@ using System.Linq;
 using System.Reflection;
 using System.Runtime.Loader;
 using ReImagine.Obiekty;
+using System.Diagnostics;
 
 namespace ParserWyrażeń
 {
@@ -89,8 +90,10 @@ namespace ParserWyrażeń
                 else if (token.Any(char.IsAsciiLetter)) typy.Add("F");
                 else typy.Add(token);
             }
-
+            Debug.WriteLine(FunkcjePomocnicze.Formatuj(tokeny));
+            Debug.WriteLine(FunkcjePomocnicze.Formatuj(typy));
             return (tokeny, typy);
+            
         }
 
         /// <summary>
@@ -142,6 +145,7 @@ namespace ParserWyrażeń
                 else numerOperacji++;
             }
             drzewoWyrażeń = Tree[0];
+            Debug.WriteLine(FunkcjePomocnicze.Formatuj(Tree));
             return Tree[0];
         }
 
@@ -156,7 +160,7 @@ namespace ParserWyrażeń
             drzewoWyrażeń ??= this.drzewoWyrażeń;
             if (drzewoWyrażeń is null) return ("Błąd! Brak drzewa wyrażeń !", this.zmienne);
             typy ??= this.typy is null ? new() : this.typy;
-            string przesunięcie = "   ";
+            string przesunięcie = "           ";
             string? temp = "warość począkowa\n";
             int stanPól = (drzewoWyrażeń.dzieci is not null ? 2 : 0) + (drzewoWyrażeń.liczba is not null ? 1 : 0) + (drzewoWyrażeń.operacja is not null ? 4 : 0);
             if (Root)
@@ -186,7 +190,8 @@ namespace ParserWyrażeń
                                 zmienne.Add(drzewoWyrażeń.liczba, new(0, 0));
                             temp = nazwaZmiennej;
                             if (typZmiennej == "Imaginary") //liczbę zespoloną można utworzyć z części urojonej "i" , która nie posiada żadnej wartości
-                                kodJądra += $"{przesunięcie}ComplexNumber {nazwaZmiennej} = new(\"{drzewoWyrażeń.liczba}\");\n";
+                                //kodJądra += $"{przesunięcie}ComplexNumber {nazwaZmiennej} = new(\"{drzewoWyrażeń.liczba}\");\n";
+                                kodJądra += $"{przesunięcie}ComplexNumber {nazwaZmiennej} = new(0,1);\n";
                             else kodJądra += $"{przesunięcie}{typZmiennej} {nazwaZmiennej} = {drzewoWyrażeń.liczba};\n";
                             stan.liczby.Add(new(drzewoWyrażeń.liczba, nazwaZmiennej, typZmiennej));
                         }
@@ -309,7 +314,7 @@ namespace {typeof(Parser).Namespace}
       int iteracje = 0;
       while (iteracje < ilośćIteracji)
       {{
-        {kodJądra}
+{kodJądra}
         Z = output;
         iteracje++;
         if (Z.Moduł() > 4) return iteracje;

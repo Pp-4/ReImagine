@@ -113,6 +113,8 @@ namespace ReImagine.Obiekty
             return new(re, im);
         }
         public ComplexNumber Absolute() => new(Abs(Re), Abs(Im));
+        public ComplexNumber RAbs() => new(Abs(Re), Im);
+        public ComplexNumber IAbs() => new(Re, Abs(Im));
         public ComplexNumber Sprzężenie() => new(Re, -Im);//Sprzężenie - negacja części urojonej
         public override int GetHashCode() => 0;
         public override bool Equals(object? obj) => base.Equals(obj);

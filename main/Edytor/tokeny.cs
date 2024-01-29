@@ -46,12 +46,13 @@ namespace ReImagine
         {
             return adres.Length > 1 ? dzieci[adres[1..][0] - '0'].ZnajdźPoTokenie(adres[1..]) : this;
         }
-        public Token? ZnajdźPoFokusie()
+        public string? ZnajdźPoFokusie()
         {
-            if (fokus) return this;
+            if (fokus) return this.adres;
             foreach (Token t in dzieci)
             {
-                if (t.NajbliższaLiczba() != null) return t.NajbliższaLiczba();
+                string? temp = t.ZnajdźPoFokusie();
+                if (temp is not null) return temp;
             }
             return null;
         }

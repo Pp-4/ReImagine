@@ -73,7 +73,7 @@ namespace ParserWyrażeń
         /// <returns></returns>
         internal string TypZmiennej(string nazwaLiczby)
         {
-            if (nazwaLiczby == "i") return "Imaginary";
+            if (nazwaLiczby.ToLower() == "i") return "Imaginary";
             return CzyZespolona(nazwaLiczby) ? "ComplexNumber" : "double";
         }
         internal string CiągZmiennych(bool filtruj = false)
@@ -205,29 +205,34 @@ namespace ParserWyrażeń
                     typOperacji = "double";
                     klasaOperacji = "";
                     break;
-                case "cos":
-                case "tan":
-                case "ctan":
-                case "sin":
-                case "asin":
-                case "acos":
-                case "atan":
-                case "actan":
                 case "pow":
                 case "sqrt":
                 case "abs":
+                case "rabs":
+                case "iabs":
                 case "mod":
                 case "min":
                 case "max ":
                     typOperacji = "ComplexNumber";
                     klasaOperacji = typOperacji == "ComplexNumber" ? "Complex" : "Math";
                     break;
+                case "cos":
+                case "tan":
+                case "cot":
+                case "sin":
+                case "asin":
+                case "acos":
+                case "atan":
+                case "acot":
+                    typOperacji = NajwyższyTypParametrów(typyParametrów);
+                    klasaOperacji = typOperacji == "ComplexNumber" ? "ComplexMath" : "Math";
+                    break;
                 case "equal":
                 case "eql":
                 case "less":
                 case "more":
-                    klasaOperacji = NajwyższyTypParametrów(typyParametrów) == "ComplexNumber" ? "ComplexMath" : "Math";
                     typOperacji = "bool";
+                    klasaOperacji = NajwyższyTypParametrów(typyParametrów) == "ComplexNumber" ? "ComplexMath" : "Math";
                     break;
                 default: throw new Exception("Nie znaleziono funkcji o takiej nazwie!");
             }
@@ -250,12 +255,14 @@ namespace ParserWyrażeń
                 "imaginary" => "Img",           //xx
                 "cos" => "Cos",
                 "tan" => "Tan",
-                "ctan" => "Tanh",
+                "cot" => "Cot",
                 "sin" => "Sin",
                 "asin" => "Asin",
                 "acos" => "Acos",
                 "atan" => "Atan",
                 "actan" => "Atanh",
+                "rabs" =>"Rabs",
+                "iabs" => "Iabs",
                 "pow" => typOperacji == "double" ? "Pow" : "Power",     //xx
                 "sqrt" => "Sqrt",
                 "abs" => typOperacji == "double" ? "Abs" : "Absolute",  //xx
@@ -281,5 +288,6 @@ namespace ParserWyrażeń
             foreach (string typ in TypyParametrów) hierarhia.Add((typ == "ComplexNumber" || typ == "Imaginary") ? 2 : (typ == "double" || typ == "integer") ? 1 : 0);
             return hierarhia.Max() == 2 ? "ComplexNumber" : "double";
         }
+        public static string Formatuj<T>(List<T> lista) => string.Join(",", lista);
     }
 }
