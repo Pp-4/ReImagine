@@ -73,7 +73,7 @@ namespace ParserWyrażeń
         /// <returns></returns>
         internal string TypZmiennej(string nazwaLiczby)
         {
-            if (nazwaLiczby == "i") return "Imaginary";
+            if (nazwaLiczby.ToLower() == "i") return "Imaginary";
             return CzyZespolona(nazwaLiczby) ? "ComplexNumber" : "double";
         }
         internal string CiągZmiennych(bool filtruj = false)
@@ -170,68 +170,16 @@ namespace ParserWyrażeń
         /// oraz w jakiej klasie szukać danej operacji
         /// </summary>
         /// <param name="nazwaFunkcji">nazwa funkcji ,której kontekst ma zostać znaleziony</param>
-        /// <param name="typyParametrów">lista typów parametrów, na których zostanie uruchomiona funkcja</param>
+        /// <param name="szukaneZmienne">lista typów parametrów, na których zostanie uruchomiona funkcja</param>
         /// <returns>poprawna nazwa funkcji,typ wyniku funkcji, nazwa klasy</returns>
         /// <exception cref="Exception">pusta lista parametrów</exception>
-        static internal (string, string, string) ZnajdźKontekstFunkcji(string nazwaFunkcji, List<string> typyParametrów)
+        [Obsolete]
+        static internal (string, string, string) ZnajdźKontekstFunkcji(string nazwaFunkcji, List<string> szukaneZmienne, Dictionary<string,string> słownikZmiennych)
         {
-
-            // HACK da się to zrobić lepiej ,np korzystając z refleksji sprawidzić jakie metody mają klasy
-            if (typyParametrów.Count < 1) throw new Exception("Wymagane podanie co najmniej jednego typu parametru!");
+            string nazwaKlasyOblZesp = "Complex", nazwaKlasyOblRzecz = "Math";
+            if (szukaneZmienne.Count < 1) throw new Exception("Wymagane podanie co najmniej jednego typu parametru!");
             string klasaOperacji, typOperacji;
-            switch (nazwaFunkcji.ToLower())
-            {
-                case "sprzężenie":
-                case "sprzezenie":
-                case "spr":
-                case "con":
-                case "conjugate":
-                    typOperacji = "ComplexNumber";
-                    klasaOperacji = "";
-                    break;
-                case "moduł":
-                case "modul":
-                case "argument":
-                case "arg":
-                    typOperacji = "double";
-                    klasaOperacji = "";
-                    break;
-                case "re":
-                case "real":
-                case "im":
-                case "img":
-                case "imaginary":
-                    typOperacji = "double";
-                    klasaOperacji = "";
-                    break;
-                case "cos":
-                case "tan":
-                case "ctan":
-                case "sin":
-                case "asin":
-                case "acos":
-                case "atan":
-                case "actan":
-                case "pow":
-                case "sqrt":
-                case "abs":
-                case "mod":
-                case "min":
-                case "max ":
-                    typOperacji = NajwyższyTypParametrów(typyParametrów);
-                    klasaOperacji = typOperacji == "ComplexNumber" ? "ComplexMath" : "Math";
-                    break;
-                case "equal":
-                case "eql":
-                case "less":
-                case "more":
-                    klasaOperacji = NajwyższyTypParametrów(typyParametrów) == "ComplexNumber" ? "ComplexMath" : "Math";
-                    typOperacji = "bool";
-                    break;
-                default: throw new Exception("Nie znaleziono funkcji o takiej nazwie!");
-            }
-            string poprawnaNazwaFunkcj;
-            poprawnaNazwaFunkcj = nazwaFunkcji.ToLower() switch
+            string poprawnaNazwa = nazwaFunkcji.ToLower() switch
             {
                 "sprzężenie" => "Sprzężenie",
                 "sprzezenie" => "Sprzężenie",
@@ -246,39 +194,94 @@ namespace ParserWyrażeń
                 "real" => "Real",
                 "im" => "Img",
                 "img" => "Img",
-                "imaginary" => "Img",
+                "imaginary" => "Img",        
                 "cos" => "Cos",
                 "tan" => "Tan",
-                "ctan" => "Tanh",
+                "cot" => "Cot",
+                "ctg" => "Cot",
+                "ctan" => "Cot",
                 "sin" => "Sin",
                 "asin" => "Asin",
                 "acos" => "Acos",
                 "atan" => "Atan",
                 "actan" => "Atanh",
-                "pow" => typOperacji == "double" ? "Pow" : "Power",
+                "rabs" => "Rabs",
+                "iabs" => "Iabs",
+                "pow" =>  "Pow",    
                 "sqrt" => "Sqrt",
-                "abs" => typOperacji == "double" ? "Abs" : "Absolute",
+                "abs" => "Abs", 
                 "mod" => "Mod",
                 "min" => "Min",
                 "max " => "Max",
                 "equal" => "Equals",
                 "eql" => "Equals",
-                "less" => "Less",// TODO takie operacje są nieprawidłowe w tym kontekście
+                "less" => "Less",
                 "more" => "More",
                 _ => ""
             };
-            return (poprawnaNazwaFunkcj, typOperacji, klasaOperacji);
+            switch (poprawnaNazwa)
+            {
+                case "Sprzężenie":
+                    typOperacji = "ComplexNumber";
+                    klasaOperacji = "";
+                    break;
+                case "Moduł":
+                case "Argument":
+                    typOperacji = "double";
+                    klasaOperacji = "";
+                    break;
+                case "Real":
+                case "Img":
+                    typOperacji = "double";
+                    klasaOperacji = "";
+                    break;
+                case "Pow":
+                case "Sqrt":
+                case "Abs":
+                case "Rabs":
+                case "Iabs":
+                case "Mod":
+                case "Min":
+                case "Max ":
+                    typOperacji = "ComplexNumber";
+                    klasaOperacji = typOperacji == "ComplexNumber" ? nazwaKlasyOblZesp : nazwaKlasyOblRzecz;
+                    break;
+                case "Cos"://typ wyjścioy taki jak typ wejściowy
+                case "Tan":
+                case "Cot":
+                case "Sin":
+                case "Asin":
+                case "Acos":
+                case "Atan":
+                case "Acot":
+                    typOperacji = NajwyższyTypParametrów(szukaneZmienne, słownikZmiennych);
+                    klasaOperacji = typOperacji == "ComplexNumber" ? nazwaKlasyOblZesp : nazwaKlasyOblRzecz;
+                    break;
+                case "Equals":
+                case "Less":
+                case "More":
+                    typOperacji = "bool";
+                    klasaOperacji = NajwyższyTypParametrów(szukaneZmienne, słownikZmiennych) == "ComplexNumber" ? nazwaKlasyOblZesp : nazwaKlasyOblRzecz;
+                    break;
+                default: throw new Exception("Nie znaleziono funkcji o takiej nazwie!");
+            }
+            return (poprawnaNazwa, typOperacji, klasaOperacji);
         }
         /// <summary>
         /// zwraca najwyży hierarchią typ parametru
         /// </summary>
-        /// <param name="TypyParametrów">lista parametrów</param>
+        /// <param name="nazwyZmiennych">lista parametrów</param>
         /// <returns>typ parametru</returns>
-        static string NajwyższyTypParametrów(List<string> TypyParametrów)
+        static string NajwyższyTypParametrów(List<string> nazwyZmiennych, Dictionary<string,string> słownikZmiennych)
         {
             List<int> hierarhia = new();
-            foreach (string typ in TypyParametrów) hierarhia.Add((typ == "ComplexNumber" || typ == "Imaginary") ? 2 : (typ == "double" || typ == "integer") ? 1 : 0);
+            foreach (string nazwa in nazwyZmiennych)
+            {
+                string typ = słownikZmiennych[nazwa];
+                hierarhia.Add((typ == "ComplexNumber" || typ == "Imaginary") ? 2 : (typ == "double" || typ == "integer") ? 1 : 0);
+            }
             return hierarhia.Max() == 2 ? "ComplexNumber" : "double";
         }
+        public static string Formatuj<T>(List<T> lista) => string.Join(",", lista);
     }
 }

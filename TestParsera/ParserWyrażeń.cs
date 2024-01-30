@@ -8,7 +8,8 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Runtime.Loader;
-using obiekty;
+using ReImagine.Obiekty;
+using System.Diagnostics;
 
 namespace ParserWyrażeń
 {
@@ -25,9 +26,10 @@ namespace ParserWyrażeń
         internal List<string>? tokeny, typy;//                  Etap 1
         internal Node? drzewoWyrażeń;//                         Etap 2
         internal StanRacjonalny? stan;//                        Etap 3
-        public Dictionary<string, ComplexNumber>? zmienne;// Etap 3
-        internal string? kodJądra, całyKod;//                  Etap 3 , Etap 4
+        public Dictionary<string, ComplexNumber>? zmienne;//    Etap 3
+        internal string? kodJądra, całyKod;//                   Etap 3 , Etap 4
         public bool debug = false;
+        public Dictionary<string, string> typyZmiennych = new();
         public Parser(string? tekst = null) { if (tekst is not null) równanie = tekst; }
         public void UstawRównanie(string? równanie) => this.równanie = równanie;
         public string? TekstRównaia() => this.równanie;
@@ -43,7 +45,6 @@ namespace ParserWyrażeń
             tokeny = new();
             typy = new();
             string buforTokenu = "", typBuforu = "none", czystyTekst = FunkcjePomocnicze.Sanitanizuj(tekst) + '@';
-
             foreach (char znak in czystyTekst)
             {
                 if (znak == '@')//@ oznacza koniec równania
@@ -90,8 +91,10 @@ namespace ParserWyrażeń
                 else if (token.Any(char.IsAsciiLetter)) typy.Add("F");
                 else typy.Add(token);
             }
-
+            Debug.WriteLine(FunkcjePomocnicze.Formatuj(tokeny));
+            Debug.WriteLine(FunkcjePomocnicze.Formatuj(typy));
             return (tokeny, typy);
+            
         }
 
         /// <summary>
@@ -143,6 +146,7 @@ namespace ParserWyrażeń
                 else numerOperacji++;
             }
             drzewoWyrażeń = Tree[0];
+            Debug.WriteLine(FunkcjePomocnicze.Formatuj(Tree));
             return Tree[0];
         }
 
@@ -157,7 +161,7 @@ namespace ParserWyrażeń
             drzewoWyrażeń ??= this.drzewoWyrażeń;
             if (drzewoWyrażeń is null) return ("Błąd! Brak drzewa wyrażeń !", this.zmienne);
             typy ??= this.typy is null ? new() : this.typy;
-            string przesunięcie = "   ";
+            string przesunięcie = "           ";
             string? temp = "warość począkowa\n";
             int stanPól = (drzewoWyrażeń.dzieci is not null ? 2 : 0) + (drzewoWyrażeń.liczba is not null ? 1 : 0) + (drzewoWyrażeń.operacja is not null ? 4 : 0);
             if (Root)
@@ -165,6 +169,7 @@ namespace ParserWyrażeń
                 stan = new StanRacjonalny();
                 kodJądra = "";
                 zmienne = new();
+                typyZmiennych = new();
             }
             if (stan != null && stanPól > 3 && stanPól < 7)
             {
@@ -179,16 +184,20 @@ namespace ParserWyrażeń
                     else if (stanPól == 5)
                     {
                         temp = stan.ZnajdźNazwę(drzewoWyrażeń.liczba);//sprawdź czy podana liczba jest już na liście
-                        if (temp is null)
+                        if (temp is null && drzewoWyrażeń.liczba is not null)
                         {
                             string nazwaZmiennej = $"l{stan.indexLiczb++}";
                             string typZmiennej = stan.TypZmiennej(drzewoWyrażeń.liczba);
-                            zmienne.Add(drzewoWyrażeń.liczba, new(0, 0));
+                            if (typZmiennej != "double")
+                                zmienne.Add(drzewoWyrażeń.liczba, new(0, 0));
                             temp = nazwaZmiennej;
                             if (typZmiennej == "Imaginary") //liczbę zespoloną można utworzyć z części urojonej "i" , która nie posiada żadnej wartości
-                                kodJądra += $"{przesunięcie}ComplexNumber {nazwaZmiennej} = new(\"{drzewoWyrażeń.liczba}\");\n";
+                                //kodJądra += $"{przesunięcie}ComplexNumber {nazwaZmiennej} = new(\"{drzewoWyrażeń.liczba}\");\n";
+                                kodJądra += $"{przesunięcie}ComplexNumber {nazwaZmiennej} = new(0,1);\n";
                             else kodJądra += $"{przesunięcie}{typZmiennej} {nazwaZmiennej} = {drzewoWyrażeń.liczba};\n";
                             stan.liczby.Add(new(drzewoWyrażeń.liczba, nazwaZmiennej, typZmiennej));
+                            if (!typyZmiennych.ContainsKey(nazwaZmiennej)) typyZmiennych.Add(nazwaZmiennej, typZmiennej);
+
                         }
                     }
                     if (Root) kodJądra += $"output = {temp};\n";
@@ -212,9 +221,13 @@ namespace ParserWyrażeń
                             typWyniku = z1zn.Any(stan.CzyZespolona) ? "ComplexNumber" : "double";
                             break;
                         case "FUN":
-                            (string nazwaFunkcji, typWyniku, string klasa) = FunkcjePomocnicze.ZnajdźKontekstFunkcji(z1zn[0], z1zn.Skip(1).ToList());
+                            (string nazwaFunkcji, typWyniku, string klasa) = FunkcjePomocnicze.ZnajdźKontekstFunkcji(z1zn[0], z1zn.Skip(1).ToList(), typyZmiennych);
                             bool pustaKlasa = klasa == "";
                             PrawaStrona = $"{klasa}{(pustaKlasa ? z1zn[1] : "")}.{nazwaFunkcji}({string.Join(",", z1zn.Skip(pustaKlasa ? 2 : 1))});\n";
+                            break;
+                        case "NUM"://obsługa nawiasów
+                            typWyniku = z1zn.Any(stan.CzyZespolona) ? "ComplexNumber" : "double";
+                            PrawaStrona = $"{z1zn[0]};\n";
                             break;
                         default:
                             typWyniku = z1zn.Any(stan.CzyZespolona) ? "ComplexNumber" : "double";
@@ -229,11 +242,12 @@ namespace ParserWyrażeń
                     }
                     else LewaStrona = "output";
                     kodJądra += $"{przesunięcie}{typWyniku} {LewaStrona} = {PrawaStrona}";
+                    if (!typyZmiennych.ContainsKey(LewaStrona)) typyZmiennych.Add(LewaStrona, typWyniku);
                     temp = LewaStrona;
                 }
                 if (Root)
                 {
-                    kodJądra += $"{przesunięcie}return output;";
+                    //kodJądra += $"{przesunięcie}return output;";
                     return (kodJądra, zmienne);
                 }
                 else return (temp, zmienne);
@@ -259,7 +273,15 @@ namespace ParserWyrażeń
         /// <param name="Drzewo">Drzewo wyrażeń do przeszukania</param>
         /// <param name="Root">oznacza początek drzewa , nie ruszać</param>
         /// <returns>tekst zawierający jądro kodu oraz listę potrzebnyych zmiennych, lista nie zawiera żadnych oblicznonych wartości</returns>
-
+        public static string PomocOtoczki(Dictionary<string, ComplexNumber> zmienne, string zmienna)
+        {
+            List<string> list = new();
+            foreach (string key in zmienne.Keys)
+            {
+                list.Add(key != zmienna ? key : "(ComplexNumber)macierzPunktów[i, j]");
+            }
+            return string.Join(",", list);
+        }
         public string TwórzOtoczkę(string? kodJądra = null, Dictionary<string, ComplexNumber>? zmienne = null)
         {//dodaje potrzebne metody i zwraca informacje o przebnych zmiennych
             kodJądra ??= this.kodJądra;
@@ -275,56 +297,69 @@ namespace ParserWyrażeń
             string deklarowaneZmienne = $"ComplexNumber {sameZmienne};\n";
             foreach (string nazwa in zmienne.Keys)
             {
-                if (nazwa != "Z") deklarowaneZmienne += $"{przesunięcie}{nazwa} = słownikZmiennych[\"{nazwa}\"];\n";
+                if (nazwa != "Z" && !nazwa.Any(char.IsDigit)) deklarowaneZmienne += $"{przesunięcie}{nazwa} = słownikZmiennych[\"{nazwa}\"];\n";
                 zmienneDoPojIter.Add($"słownikZmiennych[\"{nazwa}\"]");
             }
-            //string wynik = $"using System;\nnamespace TestParsera {{\n public partial class NazwaKlasy {{\n  private static {typZwracany} Kernel({nazwyZmiennych}) {{\n{kod}\n  }}\n";
+            //string wynik = $"using System;\nnamespace TestParsera {{\n public partial class Jądro {{\n  private static {typZwracany} Kernel({nazwyZmiennych}) {{\n{kod}\n  }}\n";
             //wynik += $"  public static {typZwracany} NazwaMetody(ComplexNumber[] zmienne) {{\n   return Kernel({nazwyZmiennych});\n  }}\n }}\n}}";
             string kod = $@"using System;
 using System.Collections.Generic;
+using System.Threading.Tasks;
+using static System.Threading.Tasks.Parallel;
 {(debug ? "using System.Diagnostics;" : "")}
-using obiekty;
-namespace {typeof(Parser).Namespace} {{
- public partial class NazwaKlasy {{
-  public static {typZwracany} Iteracja({TypyPlusNazwy}) {{
-{kodJądra}
-  }}
-  public static ComplexNumber? Pętla(Dictionary<string,ComplexNumber> słownikZmiennych,int? ilośćIteracji, ref Point[,]? macierzPunktów,ref double[,]? czasyUcieczki , bool trybJulii) {{
-   if(macierzPunktów is not null)
-   {{
-{(debug ? "foreach (var element in słownikZmiennych) Debug.WriteLine($\"{element.Key} {element.Value}\");" : "")}    
-{deklarowaneZmienne}
-    for (int i = 0; i < macierzPunktów.GetLength(0); i++)
+using ReImagine.Obiekty;
+using ComplexMath;
+
+namespace {typeof(Parser).Namespace}
+{{
+  public partial class Jądro
+  {{
+    public static int Iteracja({TypyPlusNazwy}, int ilośćIteracji)
     {{
-     for (int j = 0; j < macierzPunktów.GetLength(1); j++)
-     {{
-      int k = 0;
-      bool ucieczka = false;
-      if (trybJulii)
+      int iteracje = 0;
+      while (iteracje < ilośćIteracji)
       {{
-       Z = (ComplexNumber)macierzPunktów[i, j];
-       C = słownikZmiennych[""C""];
+{kodJądra}
+        Z = output;
+        iteracje++;
+        if (Z.Moduł() > 4) return iteracje;
       }}
-      else {{
-       Z = new(0,0);//dodać inicjalizację pustej zmiennej
-       C = (ComplexNumber)macierzPunktów[i, j];
-      }}
-      while (k<=ilośćIteracji && !ucieczka) {{ 
-        Z = Iteracja({sameZmienne});
-        ucieczka = Z.Moduł() > 4;
-        k++;
-      }}
-      if(k >= ilośćIteracji) k = -1;
-      czasyUcieczki[i, j] = k;
-     }}
+      return -1;
     }}
-     return null;
-   }}
-   else  {{
-    return Iteracja({NazwyZeSłownika});
-   }}
+    public static void Pętla(Dictionary<string, ComplexNumber> słownikZmiennych, int ilośćIteracji, Point[,]? macierzPunktów, double[,] czasyUcieczki, bool trybJulii)
+    {{
+      if(macierzPunktów is not null)
+      {{
+        int szerokość = macierzPunktów.GetLength(0);
+        int wysokość = macierzPunktów.GetLength(1);
+        {(debug ? "foreach (var element in słownikZmiennych) Debug.WriteLine($\"{element.Key} {element.Value}\");" : "")}    
+        {deklarowaneZmienne}
+        if (trybJulii)
+        {{
+          C = słownikZmiennych[""C""];
+          Parallel.For(0, szerokość, i =>
+          {{
+            Parallel.For(0, wysokość, j =>
+            {{
+              czasyUcieczki[i, j] = Iteracja({PomocOtoczki(zmienne,"Z")}, ilośćIteracji);
+            }});
+          }});
+        }}
+        else
+        {{
+          Z = new(0,0);
+          Parallel.For(0, szerokość, i =>
+          {{
+            Parallel.For(0, wysokość, j =>
+            {{
+              C = (ComplexNumber)macierzPunktów[i, j];          
+              czasyUcieczki[i, j] = Iteracja({PomocOtoczki(zmienne, "C")}, ilośćIteracji);
+            }});
+          }});
+        }}
+      }}
+    }}
   }}
- }}
 }}
 ";
             this.całyKod = kod;
@@ -360,7 +395,8 @@ namespace {typeof(Parser).Namespace} {{
                     Path.Combine(basePath, "System.Runtime.Extensions.dll"),
                     Path.Combine(basePath, "mscorlib.dll"),
                     Path.Combine(selfPath, "Parser.dll"),
-                    Path.Combine(selfPath, "obiekty.dll")
+                    Path.Combine(selfPath, "Obiekty.dll"),
+                    Path.Combine(selfPath, "ComplexMath.dll")
                 };
                 referencePaths.AddRange(references.Select(x => Path.Combine(basePath, $"{x.Name}.dll")));
                 var executableReferences = new List<PortableExecutableReference>();

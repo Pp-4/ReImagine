@@ -1,66 +1,247 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using System.Windows;
-using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
-using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Shapes;
-using obiekty;
-using edytorRównań;
-using TerraFX.Interop.Windows;
-using System.Xml.Linq;
 using System.Diagnostics;
+using System.Windows.Media;
+using System.Windows.Shapes;
+using System.Windows.Controls;
+
+using ReImagine.Obiekty;
+using System.Windows.Input;
+using Point = ReImagine.Obiekty.Point;
+using System.Linq;
+using TerraFX.Interop.Windows;
 
 namespace ReImagine
 {
     /// <summary>
     /// Logika interakcji dla klasy Edytor.xaml
     /// </summary>
+    ///
     public partial class EdytorRównań : Window
     {
-        public EdytorRównań()
-        {
-            InitializeComponent();
-        }
-
+        public EdytorRównań() => InitializeComponent();
+        //Token token = new Root(new Mnożenie(new Dzielenie(new Dodawanie(), new Odejmowanie()), new Potęgowanie()));
+        Token token = new Root();
         private void Window_Loaded(object sender, RoutedEventArgs e)
         {
-            List<DaneTokenu> daneTokenów = new();//wymiary, LDPG i id tokenów
-            List<Token> tokeny = new() { new Dzielenie(new Znak("2"), new Dzielenie(new Znak("3"), new Znak("4"))) };
-            PozycjonowanieTokenów(ref tokeny, ref daneTokenów);
-            RysowanieTokenów(daneTokenów);
+            //token.ZnajdźPoTokenie("0000").wartość = "5";
+            //token.ZnajdźPoTokenie("00001").wartość = "2";
+            token = OperacjeNaTokenach.ParserTokenów(token);
+            token.UstawAdresy();
+            PrzestrzeńEdytora.Children.Clear();
+            this.token = OperacjeNaTokenach.ParserTokenów(this.token, true);
+            RysowanieTokenów(token);
+            Debug.WriteLine(token);
         }
-        private void PozycjonowanieTokenów(ref List<Token> listaTokenów, ref List<DaneTokenu> daneTokenów,obiekty.Point? przesunięcie = null)
+        private void RysowanieTokenów(Token token)
         {
-            przesunięcie ??= new(0, 0);
-            foreach (Token token in listaTokenów) {
-                obiekty.Point temp = (token.przesunięcie ?? new(0, 0)) + przesunięcie;
-                daneTokenów.Add(new(token.RozmiarWew(), temp, token.typTokenu));
-                if (token.dzieci is not null) PozycjonowanieTokenów(ref token.dzieci, ref daneTokenów,temp);
+            Point wymEdt = new(PrzestrzeńEdytora.ActualWidth, PrzestrzeńEdytora.ActualHeight);
+            foreach (Token dziecko in token.dzieci) RysowanieTokenów(dziecko);
+            {
+                //Color randomColor = Color.FromArgb(127, (byte)rnd.Next(256), (byte)rnd.Next(256), (byte)rnd.Next(256));
+                if (token.GetType().Name == "Liczba")//rysowanie znaku
+                {
+                    Point wym = Conv.PositionMap(token.pozycja - token.wymiary / 2, new Range<Point>(-wymEdt / 2, wymEdt / 2), new Range<Point>(new(0, 0), wymEdt));
+                    TextBox tekst = new()
+                    {
+                        Text = token.wartość,
+                        FontSize = Token.skala * 5,
+                        Width = token.wymiary.x,
+                        Height = token.wymiary.y,
+                        DataContext = token,
+                        BorderThickness = new Thickness(0),
+                        Background = new SolidColorBrush(Colors.LightGray)
+                    };
+                    tekst.KeyUp += InputKeyUp;
+                    tekst.SelectionChanged += InputClick;
+                    Canvas.SetLeft(tekst, wym.x);
+                    Canvas.SetBottom(tekst, wym.y);
+                    PrzestrzeńEdytora.Children.Add(tekst);
+                    if (token.fokus == true)
+                    {
+                        Keyboard.Focus(tekst);
+                        if (token.karetka != -1)
+                        {
+                            tekst.CaretIndex = token.karetka;
+                            //token.karetka = -1;
+                        }
+                        else
+                            tekst.CaretIndex = tekst.Text.Length;
+                    }
+                }
+                else//rysowanie operatora
+                {
+                    Point wym = Conv.PositionMap(token.pozycja - token.wymiary / 2, new Range<Point>(-wymEdt / 2, wymEdt / 2), new Range<Point>(new(0, 0), wymEdt));
+                    var kształtOperatora = new PointCollection();
+                    foreach (Point poz in token.kształt) kształtOperatora.Add(new(poz.x, poz.y));
+                    Polygon poly = new()
+                    {
+                        Stroke = new SolidColorBrush(Colors.DarkGray),
+                        Fill = new SolidColorBrush(Colors.Black),
+                        Width = token.wymiary.x,
+                        Height = token.wymiary.y,
+                        Points = kształtOperatora,
+                        IsEnabled = false
+                    };
+                    Canvas.SetLeft(poly, wym.x);
+                    Canvas.SetBottom(poly, wym.y);
+                    PrzestrzeńEdytora.Children.Add(poly);
+                }
+                Debug.WriteLine($"{token.wartość} wx{token.wymiary.x} wy{token.wymiary.y} px{token.pozycja.x} py{token.pozycja.y}");
             }
         }
-        private void RysowanieTokenów(List<DaneTokenu> daneTokenów) {
-            bool temp = true;
-            foreach (DaneTokenu token in daneTokenów) {
-                Rectangle rect = new()
-                {
-                    Stroke = new SolidColorBrush(temp? Colors.Black:Colors.Red),
-                    Fill = new SolidColorBrush(temp ? Colors.Black : Colors.Red),
-                    Width = token.wymZew.x,
-                    Height = token.wymZew.y
-                };
-                Canvas.SetLeft(rect, token.przesunięcie.x+100);
-                Canvas.SetBottom(rect, token.przesunięcie.y+100);
-                PrzestrzeńEdytora.Children.Add(rect);
-                Debug.WriteLine($"{token.id} wx{token.wymZew.x} wy{token.wymZew.y} px{token.przesunięcie.x} py{token.przesunięcie.y}");
-                temp = !temp;
+        private void InputClick(object sender, RoutedEventArgs e)
+        {
+            TextBox? element = sender as TextBox;
+
+            Liczba? token = new();
+            if (element is not null)
+            {
+                token = element.DataContext as Liczba;
             }
+            if (token is not null && element is not null)
+            {
+                this.token.WyłFokus();
+                token.fokus = true;
+                token.karetka = element.CaretIndex;
+            }
+        }
+        private void InputKeyUp(object sender, KeyEventArgs e)
+        {
+            TextBox? element = sender as TextBox;
+            this.token.WyłFokus();
+            Liczba? token = new();
+            string tekst = "";
+            if (element is not null)
+            {
+                token = element.DataContext as Liczba;
+                tekst = element.Text;
+            }
+            if (token is not null)
+            {
+                (bool czyZnaleziono, char coZnaleziono, int gdzieZnaleziono) = RodzajOperacji(tekst);
+                if (czyZnaleziono)
+                {
+                    (string lewyToken, string prawyToken) = PodziałTekstu(tekst, gdzieZnaleziono);
+                    Token temp = coZnaleziono switch
+                    {
+                        '+' => new Dodawanie(new Liczba(lewyToken), new Liczba(prawyToken, true)),
+                        '-' => new Odejmowanie(new Liczba(lewyToken), new Liczba(prawyToken, true)),
+                        '*' => new Mnożenie(new Liczba(lewyToken), new Liczba(prawyToken, true)),
+                        '/' => new Dzielenie(new Liczba(lewyToken), new Liczba(prawyToken, true)),
+                        '^' => new Potęgowanie(new Liczba(lewyToken), new Liczba(prawyToken, true)),
+                        _ => new Liczba("null")
+                    };
+                    string adres = token.adres[..^1];
+                    int adr = token.adres[^1..][0] - '0';
+                    this.token.ZnajdźPoTokenie(adres).dzieci[adr] = temp;
+                    this.token.UstawAdresy();
+                }
+                else if (token.wartość == "" && e.Key.ToString() == "Back")
+                {
+                    string adres = token.adres[..^2];
+                    int adr = token.adres[^2..][0] - '0';
+                    int chdaddr = token.adres[^1..][0] - '0';
+                    string alt;
+                    if (this.token.ZnajdźPoTokenie(token.adres[..^1]).dzieci.Count > 1)
+                    {
+                        if (this.token.ZnajdźPoTokenie(token.adres[..^1]).dzieci[1 - chdaddr].dzieci.Count > 1)
+                        {
+                            this.token.ZnajdźPoTokenie(adres).dzieci[adr] = this.token.ZnajdźPoTokenie(token.adres[..^1]).dzieci[1 - chdaddr];
+                            this.token.ZnajdźPoTokenie(adres).dzieci[adr].fokus = true;
+                            Token? liczba = this.token.ZnajdźPoTokenie(adres).dzieci[adr].NajbliższaLiczba();
+                            if (liczba is not null) liczba.fokus = true;
+                        }
+                        else
+                        {
+                            alt = this.token.ZnajdźPoTokenie(token.adres[..^1]).dzieci[1 - chdaddr].wartość;
+                            this.token.ZnajdźPoTokenie(adres).dzieci[adr] = new Liczba(alt, true);
+                        }
+                    }
+                    else
+                    {
+                        alt = "";
+                        this.token.ZnajdźPoTokenie(adres).dzieci[adr] = new Liczba(alt, true);
+                    }
+                    this.token.UstawAdresy();
+                }
+                else
+                {
+                    token.fokus = true;
+                    token.wartość = tekst;
+                    token.AktualizujWymiary();
+                }
+            }
+            PrzestrzeńEdytora.Children.Clear();
+            this.token = OperacjeNaTokenach.ParserTokenów(this.token, true);
+            RysowanieTokenów(this.token);
+        }
+        private void Akceptuj(object sender, RoutedEventArgs e) => ((MainWindow)Application.Current.MainWindow).UpdadeEquation(this.token.ToString());
+        private void Window_SizeChanged(object sender, SizeChangedEventArgs e)
+        {
+            PrzestrzeńEdytora.Children.Clear();
+            this.token = OperacjeNaTokenach.ParserTokenów(this.token, true);
+            RysowanieTokenów(this.token);
+        }
+
+        private static (bool czyZnaleziono, char coZnaleziono, int gdzieZnaleziono) RodzajOperacji(string równanie)
+        {
+            string operacje = "^*/+-";
+            foreach (char znak in operacje)
+            {
+                if (równanie.Contains(znak)) return (true, znak, równanie.IndexOf(znak));
+            }
+            return (false, '0', -1);
+        }
+        private static (string przed, string po) PodziałTekstu(string tekst, int miejscePrzerwy)
+        {
+            if (miejscePrzerwy < 0 || miejscePrzerwy > tekst.Length) throw new Exception("Nieprawidłowe misjce przerwania tekstu!");
+            string przed = tekst[..miejscePrzerwy];
+            string po = tekst[(miejscePrzerwy + 1)..];
+            return (przed, po);
+        }
+        private void ObsługaPrzycisków(object sender, RoutedEventArgs e)
+        {
+            string? adres = this.token.ZnajdźPoFokusie();
+            if (adres is not null && this.token.ZnajdźPoTokenie(adres) is Liczba token && sender is Button przycisk)
+            {
+                (string funkcja, int karetka) = MapujNazwy((string)przycisk.Content);
+                if (token.karetka == -1)
+                {
+                    token.wartość = $"{funkcja}({token.wartość})";
+                    token.karetka = token.wartość.Length - 1;
+                }
+                else
+                {
+                    token.wartość = $"{token.wartość[..token.karetka]}{funkcja}(){token.wartość[token.karetka..]}";
+                    token.karetka += karetka;
+                }
+                token.AktualizujWymiary();
+                PrzestrzeńEdytora.Children.Clear();
+                this.token = OperacjeNaTokenach.ParserTokenów(this.token, true);
+                RysowanieTokenów(this.token);
+            }
+        }
+        static private (string funkcja, int karetka) MapujNazwy(string tekst)
+        {
+            (string funkcja, int karetka) = tekst switch
+            {
+                "Sprzężenie" => ("spr", 4),
+                "Argument" => ("arg", 4),
+                "Moduł" => ("modul", 6),
+                "Potęga" => ("pow", 4),
+                "Rzecz" => ("re", 3),
+                "Uroj" => ("im", 3),
+                "Rabs" => ("rabs", 5),
+                "Iabs" => ("iabs", 5),
+                "Abs" => ("abs", 4),
+                "Cos" => ("cos", 4),
+                "Sin" => ("sin", 4),
+                "Tan" => ("tan", 4),
+                "Cot" => ("cot", 4),
+                _ => ("", 0)
+            };
+            return (funkcja, karetka);
         }
     }
 }

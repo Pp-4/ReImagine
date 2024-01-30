@@ -1,25 +1,18 @@
 ﻿using System;
 using System.Collections.Generic;
-using obiekty;
+using ReImagine.Obiekty;
 namespace ReImagine
 {
-    public class SetExamples//wzorzec dla równań
+    /// <summary>
+    /// Klasa dla przykładowych równań
+    /// </summary>
+    public class SetExamples
     {
-        class Zbiór
+        class Zbiór(string nazwa, List<ComplexNumber> zmienne, string wzór, Func<ComplexNumber[], ComplexNumber> równanie, string opis = "")
         {
-            public string Nazwa { get; set; }
-            public string Opis { get; set; }
-            public List<ComplexNumber> Zmienne { get; set; }
-            public string Wzór { get; set; }
-            public Func<ComplexNumber[], ComplexNumber> Równanie { get; set; }
-            public Zbiór(string nazwa, List<ComplexNumber> zmienne, string wzór, Func<ComplexNumber[], ComplexNumber> równanie, string opis = "")
-            {
-                this.Nazwa = nazwa;
-                this.Zmienne = zmienne;
-                this.Wzór = wzór;
-                this.Równanie = równanie;
-                this.Opis = opis;
-            }
+            public string Nazwa { get; set; } = nazwa;
+            public string Opis { get; set; } = opis;
+            public string Wzór { get; set; } = wzór;
         }
         readonly Dictionary<string, Zbiór> metody;
         public string AktywnaMetoda;
@@ -34,11 +27,6 @@ namespace ReImagine
         {
             metody.Add(nazwa, new(nazwa, new List<ComplexNumber> { new(0, 0), new(0, 0) }, "Z*Z+C", równanie));
             AktywnaMetoda = nazwa;
-            return this;
-        }
-        public SetExamples DodajZmienną(ComplexNumber zmienna)
-        {
-            metody[AktywnaMetoda].Zmienne.Add(zmienna);
             return this;
         }
         public SetExamples UstawWzór(string wzór)

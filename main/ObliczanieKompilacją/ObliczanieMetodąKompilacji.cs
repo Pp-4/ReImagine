@@ -1,31 +1,40 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Reflection;
-using obiekty;
-using ParserWyrażeń;
+using ReImagine.Obiekty;
+using TerraFX.Interop.Gdiplus;
+using TerraFX.Interop.WinRT;
+
 namespace ReImagine.ObliczanieKompilacją
 {
     internal class ObliczanieMetodąKompilacji
     {
 
         internal bool JuliaMode = false;
-        internal Range<Point> Kamera;
+        internal Kamera Kamera;
         internal IntegralPoint Rozdzielczość;
+        public Point Akumulator = new();
         internal Point[,] DaneWejściowe;      //początkowy zestaw danych
-        internal Point[,] DaneOperacyjne;     //dane ,na których przeprowadzane są operacji
+        internal Point[,] DaneOperacyjne;     //dane ,na których przeprowadzane są operacje
         public double[,]? DaneWyjściowe;      //macierz przechowująca ilość iteracji ,po których punkt uciekł, -1 oznacza brak ucieczki
-        public int? MaksimumIteracji = 50;     //po ilu iteracji program ma się poddać ze sprawdzaniem ucieczki dla danego punktu  
-        public ParserWyrażeń.Parser parser;          //obiekt parsująco-kompilująco-obliczający PKO
+        public int MaksimumIteracji = 50;    //po ilu iteracji program ma się poddać ze sprawdzaniem ucieczki dla danego punktu  
+        public ParserWyrażeń.Parser parser;   //obiekt parsująco-kompilująco-obliczający PKO
         private dynamic? SkompilowanaFunkcja; //skompilowana funkcja do uruchomienia
-        List<ComplexNumber>? zmienne;         //zmienne przekazane do równania
+        readonly Dictionary<string, ComplexNumber>? zmienne;         //zmienne przekazane do równania
+        private Point delta = new();
+        internal Point[,]? MacierzPozioma, MacierzPionowa;
         bool WymaganaZmianaKontekstu = false; //ta zmienna dyktuje czy wymagane jest rozładowanie poprzedniego jądra
-        internal ObliczanieMetodąKompilacji(Range<Point> MinMax, IntegralPoint rozdzielczość, List<ComplexNumber>? zmienne = null)
+        readonly bool debugowanie = false;
+        readonly MainWindow uchwytOkna;
+        internal ObliczanieMetodąKompilacji(MainWindow okno,Kamera kamera, IntegralPoint rozdzielczość, Dictionary<string, ComplexNumber>? zmienne = null)
         {
-            Kamera = MinMax;
+            Kamera = kamera;
             Rozdzielczość = rozdzielczość;
             parser = new();
             DaneWejściowe = new Point[Rozdzielczość.X, Rozdzielczość.Y];
             DaneWyjściowe = new double[Rozdzielczość.X, Rozdzielczość.Y];
+            uchwytOkna = okno;
             InicjalizaciaMacierzyPunktów();
             DaneOperacyjne = DaneWejściowe;
             if (zmienne is not null) this.zmienne = zmienne;
@@ -43,9 +52,10 @@ namespace ReImagine.ObliczanieKompilacją
                     parser.BudujDrzewo();
                     parser.TwórzJądro();
                     parser.TwórzOtoczkę();
+                    UtwórzZmienne(parser.zmienne);
                     if (WymaganaZmianaKontekstu) SkompilowanaFunkcja = null;
                     Assembly assembly = parser.KompilujRównanie(true);
-                    Type? Klasa = assembly.GetType("ParserWyrażeń.NazwaKlasy", true, true);
+                    Type? Klasa = assembly.GetType("ParserWyrażeń.Jądro", true, true);
                     if (Klasa is not null && Klasa.FullName is not null)
                     {
                         MethodInfo? Metoda = Klasa.GetMethod("Pętla", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static);
@@ -59,18 +69,132 @@ namespace ReImagine.ObliczanieKompilacją
             }
             else throw new ArgumentException("Brak równania do przetworzenia !!");
         }
-        internal dynamic? ObliczRównanie(List<ComplexNumber> zmienne, bool julia = false)
+        internal void ObliczRównanie(Dictionary<string, ComplexNumber> zmienne, bool julia = false)
         {
-            AktualizacjaStanu();
+
+            if (Kamera.Przesunięto && DaneWyjściowe is not null)
+            {
+                Point RozmiarFiz = Kamera.FizMinMax.Max - Kamera.FizMinMax.Min;
+                Point RozmiarLog = Kamera.MinMax.Max - Kamera.MinMax.Min;
+                Point RozdzLok = new(DaneWyjściowe.GetLength(0), DaneWyjściowe.GetLength(1));
+                Akumulator += Kamera.Delta * RozmiarFiz / RozmiarLog * (RozdzLok / RozmiarFiz);
+                //Akumulator += Kamera.Delta * RozmiarFiz * RozmiarFiz / (RozmiarLog * RozdzLok);//mnożenie jest szybsze od dzielenia
+                DaneWejściowe = MacierzPunktów(Kamera.MinMax, Rozdzielczość);
+                int x1 = DaneWejściowe.GetLength(0), y1 = DaneWejściowe.GetLength(1);
+                //usuwanie niewidowcznych regionów i renderowanie nowych
+                if (Akumulator.x > 1 || Akumulator.x < -1)
+                {
+                    DaneWyjściowe = PrzesuńKolumny(DaneWyjściowe, (int)-Akumulator.x);
+                    int x = (int)Math.Floor(Math.Abs(Akumulator.x));
+                    Range<Point> zakres = Akumulator.x > 1
+                        ? new(DaneWejściowe[x1 - x, 0], DaneWejściowe[x1 - x, 0] - new Point(0, delta.x * Akumulator.x))
+                        : new(DaneWejściowe[0, 0], DaneWejściowe[0, 0] + new Point(0, delta.x * Akumulator.x));
+                    MacierzPionowa = MacierzPunktów(zakres, new(x, DaneWyjściowe.GetLength(1)));
+                    double[,] WynikPionowy = new double[MacierzPionowa.GetLength(0), MacierzPionowa.GetLength(1)];
+                    WłaściweObliczenia(zmienne, julia, ref MacierzPionowa, ref WynikPionowy);
+                    WstawKolumny(ref WynikPionowy, ref DaneWyjściowe, (int)-Akumulator.x);
+                    Akumulator.x %= Akumulator.x > 1 ? 1 : -1;
+                }
+                if (Akumulator.y > 1 || Akumulator.y < -1)
+                {
+                    DaneWyjściowe = PrzesuńWiersze(DaneWyjściowe, (int)-Akumulator.y);
+                    int y = (int)Math.Floor(Math.Abs(Akumulator.y));
+                    Range<Point> zakres = Akumulator.y > 1
+                        ? new(DaneWejściowe[0, y1 - y], DaneWejściowe[0, y1 - y] - new Point(delta.y * Akumulator.y, 0))
+                        : new(DaneWejściowe[0, 0], DaneWejściowe[0, 0] + new Point(delta.y * Akumulator.y, 0));
+                    MacierzPozioma = MacierzPunktów(zakres, new(DaneWyjściowe.GetLength(0), y));
+                    double[,] WynikPoziomy = new double[MacierzPozioma.GetLength(0), MacierzPozioma.GetLength(1)];
+                    WłaściweObliczenia(zmienne, julia, ref MacierzPozioma, ref WynikPoziomy);
+                    WstawWiersze(ref WynikPoziomy, ref DaneWyjściowe, (int)-Akumulator.y);
+                    Akumulator.y %= Akumulator.y > 1 ? 1 : -1;
+                }
+                Kamera.Delta = new();
+                Kamera.Przesunięto = false;
+            }
+            else
+            {
+                AktualizacjaStanu();
+                WłaściweObliczenia(zmienne, julia, ref DaneOperacyjne, ref DaneWyjściowe);
+            }
+        }
+        /// <summary>
+        /// Przesuwa macierz wejściową o Y wierszy
+        /// </summary>
+        /// <param name="macierz">macierz wejściowa</param>
+        /// <param name="ShiftY">o ile wierszy przesunąć</param>
+        /// <returns>macierz z przesuniętymi wierszami</returns>
+        private static T[,] PrzesuńKolumny<T>(T[,] macierz, int ShiftY)
+        {
+            if (ShiftY == 0) return macierz;
+            int x = macierz.GetLength(0), y = macierz.GetLength(1);
+            T[,] output = new T[x, y];
+            if (ShiftY > 0) Array.Copy(macierz, 0, output, ShiftY * y, y * (x - ShiftY));
+            else if (ShiftY < 0) Array.Copy(macierz, -ShiftY * y, output, 0, y * (x + ShiftY));
+            return output;
+        }
+        /// <summary>
+        /// Przesuwa macierz wejściową o X kolumn
+        /// </summary>
+        /// <param name="macierz">macierz wejściowa</param>
+        /// <param name="ShiftX">o ile kolumn przesunąć</param>
+        /// <returns>macierz z przesuniętymi kolumnami</returns>
+        private static T[,] PrzesuńWiersze<T>(T[,] macierz, int ShiftX)
+        {
+            if (ShiftX == 0) return macierz;
+            int x = macierz.GetLength(0), y = macierz.GetLength(1);
+            T[,] output = new T[x, y];
+            if (ShiftX > 0) for (int i = 0; i < x; i++) Array.Copy(macierz, i * y, output, i * y + ShiftX, y - ShiftX);
+            else if (ShiftX < 0) for (int i = 0; i < x; i++) Array.Copy(macierz, i * y - ShiftX, output, i * y, y + ShiftX);
+            return output;
+        }
+        private static void WstawKolumny<T>(ref T[,] macierzŹródłowa, ref T[,] macierzDocelowa, int ShiftY)
+        {
+            if (ShiftY != 0)
+            {
+                int x = macierzŹródłowa.GetLength(0), x2 = macierzDocelowa.GetLength(0), y = macierzDocelowa.GetLength(1);
+                if (ShiftY > 0) Array.Copy(macierzŹródłowa, 0, macierzDocelowa, 0, y * x);
+                else if (ShiftY < 0) Array.Copy(macierzŹródłowa, 0, macierzDocelowa, (x2 + ShiftY) * y, y * x);
+            }
+        }
+        private static void WstawWiersze<T>(ref T[,] macierzŹródłowa, ref T[,] macierzDocelowa, int ShiftX)
+        {
+            if (ShiftX != 0)
+            {
+                int y = macierzŹródłowa.GetLength(1), y2 = macierzDocelowa.GetLength(1), x = macierzDocelowa.GetLength(0);
+                if (ShiftX > 0) for (int i = 0; i < x; i++) Array.Copy(macierzŹródłowa, i * ShiftX, macierzDocelowa, i * y2 + ShiftX - 1, ShiftX);
+                else if (ShiftX < 0) for (int i = 0; i < x; i++) Array.Copy(macierzŹródłowa, -i * ShiftX, macierzDocelowa, (i + 1) * y2 + ShiftX, -ShiftX);
+            }
+        }
+        private void WłaściweObliczenia(Dictionary<string, ComplexNumber> zmienne, bool julia, ref Point[,] macierzWejściowa, ref double[,] macierzWyjściowa)
+        {
             if (SkompilowanaFunkcja is null) PrzygotujRównanie();
             if (SkompilowanaFunkcja is null) throw new Exception("Błąd kompilacji funkcji!");
-            if (MaksimumIteracji is null) throw new Exception("Nie podano liczby iteracji!");
+            //if (MaksimumIteracji is null) throw new Exception("Nie podano liczby iteracji!");
             if (parser.zmienne is null) throw new Exception("Błąd uzyskania zmiennych!");
-            if (DaneWejściowe is null || DaneWyjściowe is null) throw new Exception("Błąd magazynu danych!");
-            this.zmienne = zmienne;
-            int i = 0;
-            foreach (var para in parser.zmienne) parser.zmienne[para.Key] = zmienne[i++];
-            return SkompilowanaFunkcja.Item1.Invoke(SkompilowanaFunkcja.Item2, BindingFlags.InvokeMethod, Type.DefaultBinder, new object[] { parser.zmienne, MaksimumIteracji, DaneOperacyjne, DaneWyjściowe, julia }, null);
+            if (macierzWejściowa is null || macierzWyjściowa is null) throw new Exception("Błąd magazynu danych!");
+            foreach (string nazwaZmiennej in parser.zmienne.Keys)
+            {
+                if (zmienne.ContainsKey(nazwaZmiennej)) parser.zmienne[nazwaZmiennej] = zmienne[nazwaZmiennej];
+                else UzyskajZmienne(nazwaZmiennej, ref zmienne);
+            }
+            //foreach (var para in parser.zmienne) parser.zmienne[para.Key] = zmienne[i++];
+            try
+            {
+                if (debugowanie)
+                {
+                    ParserWyrażeń.Jądro2.Pętla(parser.zmienne, MaksimumIteracji, macierzWejściowa, macierzWyjściowa, julia);
+                }
+                else
+                {
+                    SkompilowanaFunkcja.Item1.Invoke(
+                        SkompilowanaFunkcja.Item2, BindingFlags.InvokeMethod, Type.DefaultBinder, new object[] {
+                            parser.zmienne, MaksimumIteracji, macierzWejściowa, macierzWyjściowa, julia }, null);
+                }
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine(ex.Message);
+            }
         }
         private void AktualizacjaStanu()
         {
@@ -78,15 +202,35 @@ namespace ReImagine.ObliczanieKompilacją
             DaneWyjściowe = new double[Rozdzielczość.X, Rozdzielczość.Y];
             InicjalizaciaMacierzyPunktów();
             DaneOperacyjne = DaneWejściowe;
-
         }
         private void InicjalizaciaMacierzyPunktów() //tworzy początkową macierz punktów
         {
-            Point delta = new((Kamera.Max.x - Kamera.Min.x) / Rozdzielczość.X, (Kamera.Max.y - Kamera.Min.y) / Rozdzielczość.Y);//delta is used to move from min to max
+            delta = new((Kamera.MinMax.Max.x - Kamera.MinMax.Min.x) / Rozdzielczość.X, (Kamera.MinMax.Max.y - Kamera.MinMax.Min.y) / Rozdzielczość.Y);//delta is used to move from min to max
             for (int i = 0; i < Rozdzielczość.X; i++)
             {
-                for (int j = 0; j < Rozdzielczość.Y; j++) DaneWejściowe[i, j] = new(Kamera.Min.x + delta.x * i, Kamera.Min.y + delta.y * j);
+                for (int j = 0; j < Rozdzielczość.Y; j++) DaneWejściowe[i, j] = new(Kamera.MinMax.Min.x + delta.x * i, Kamera.MinMax.Min.y + delta.y * j);
             }
+        }
+        private Point[,] MacierzPunktów(Range<Point> MinMax, IntegralPoint Rozdzielczość) //tworzy początkową macierz punktów
+        {
+            Point[,] macierz = new Point[Rozdzielczość.X, Rozdzielczość.Y];
+            //Point delta = new((MinMax.Max.x - MinMax.Min.x) / Rozdzielczość.X, (MinMax.Max.y - MinMax.Min.y) / Rozdzielczość.Y);//delta is used to move from min to max
+            for (int i = 0; i < Rozdzielczość.X; i++)
+            {
+                for (int j = 0; j < Rozdzielczość.Y; j++)
+                {
+                    macierz[i, j] = new(MinMax.Min.x + delta.x * i, MinMax.Min.y + delta.y * j);
+                }
+            }
+            return macierz;
+        }
+        private void UtwórzZmienne(Dictionary<string, ComplexNumber> zmienne)
+        {
+            uchwytOkna.UtwórzPola(zmienne);
+        }
+        private void UzyskajZmienne(string nazwaZmiennej, ref Dictionary<string, ComplexNumber> zmienne)
+        {
+            zmienne[nazwaZmiennej] = uchwytOkna.PrzekażWartośćPola(nazwaZmiennej);
         }
     }
 }

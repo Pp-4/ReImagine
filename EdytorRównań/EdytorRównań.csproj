@@ -1,7 +1,7 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <OutputType>Exe</OutputType>
+    <OutputType>Library</OutputType>
     <TargetFramework>net7.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
@@ -9,7 +9,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\TestParsera\Parser.csproj" />
-	<ProjectReference Include="..\obiekty\obiekty.csproj" />
+	<ProjectReference Include="..\obiekty\Obiekty.csproj" />
   </ItemGroup>
 
 </Project>

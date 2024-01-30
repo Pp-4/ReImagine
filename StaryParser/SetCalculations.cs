@@ -1,9 +1,9 @@
 ﻿using System.Collections.Generic;
 using System.Diagnostics;
 using static System.Math;
-using obiekty;
-using ParserWyrażeń;
-namespace ReImagine
+using ReImagine.Obiekty;
+
+namespace StaryParser
 {
     public class SetCalculations//klasa obliczająca zbiór
     {//przy tworzeniu kolejnych obliczeń wykorzystywana jest ta sama instancja
@@ -28,8 +28,8 @@ namespace ReImagine
             this.C = C;
             InicjalizaciaMacierzyPunktów();
         }
-        public void UstawDomyślne() { }
-        public void PrzywróćDoDomyślnych() { }
+        //public void UstawDomyślne() { }
+        //public void PrzywróćDoDomyślnych() { }
         public void Iteration(int iterations) //wykonuje test ucieczki na macierzy punktów
         {
             var main = System.Windows.Application.Current.MainWindow as MainWindow;
@@ -54,7 +54,7 @@ namespace ReImagine
                         {
                             Z = new(PointMatrix[i, j]);
                             k = 0;
-                            while (!TestUcieczkiPunktu(Z) && k++ < iterations) Z = main.sets.Równanie(new ComplexNumber[] { Z, C, P, K });
+                            //awhile (!TestUcieczkiPunktu(Z) && k++ < iterations) Z = main.sets.Równanie(new ComplexNumber[] { Z, C, P, K });
                             DepthMatrix[i, j] = (k <= iterations) ? k : -1;
                         }
                     }
@@ -70,7 +70,7 @@ namespace ReImagine
                             k = 0;
                             //Argumenty["C"] = new(PointMatrix[i, j]);
                             //Argumenty["Z"] = new(0,0);
-                            while (!TestUcieczkiPunktu(Z) && k++ < iterations) Z = main.sets.Równanie(new ComplexNumber[] { Z, C, P, K });
+                            //while (!TestUcieczkiPunktu(Z) && k++ < iterations) Z = main.sets.Równanie(new ComplexNumber[] { Z, C, P, K });
                             //while (!EscapeCheck(Argumenty["Z"]) && k++ < iterations) Argumenty["Z"] = new(MathProcessing.TreeParser(Równanie, true, Argumenty));
                             DepthMatrix[i, j] = (k <= iterations) ? k : -1;
                         }
@@ -81,7 +81,7 @@ namespace ReImagine
 
         //oblicza kolejną pozycję punktu używając predefiniowanego wzoru
 
-        internal bool TestUcieczkiPunktu(ComplexNumber a) => (a.Re * a.Re + a.Im * a.Im) > 4;//sprawdza ,czy punkt ucieka poza granicę
+        internal static bool TestUcieczkiPunktu(ComplexNumber a) => (a.Re * a.Re + a.Im * a.Im) > 4;//sprawdza ,czy punkt ucieka poza granicę
 
         internal void InicjalizaciaMacierzyPunktów() //tworzy początkową macierz punktów
         {
