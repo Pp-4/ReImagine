@@ -3,7 +3,7 @@ namespace ComplexMath
 {
     public static class Complex
     {
-        public static ComplexNumber Power(ComplexNumber a, double b)
+        public static ComplexNumber Pow(ComplexNumber a, double b)
         {
             double temp = Math.Pow(a.Moduł(), b);
             double potA = b * a.Argument();
@@ -11,17 +11,17 @@ namespace ComplexMath
             if (a.Im == 0 && b != (int)b) im = -im;
             return new(re, im);
         }
-        public static double Power(double a, double b) => Math.Pow(a, b);
+        public static double Pow(double a, double b) => Math.Pow(a, b);
 
-        public static ComplexNumber Absolute(ComplexNumber a) => a.Absolute();
-        public static double Absolute(double a) => Math.Abs(a);
+        public static ComplexNumber Abs(ComplexNumber a) => a.Absolute();
+        public static double Abs(double a) => Math.Abs(a);
         public static ComplexNumber Rabs(ComplexNumber a) => a.RAbs();
         public static double Rabs(double a) => Math.Abs(a);
         public static ComplexNumber Iabs(ComplexNumber a) => a.IAbs();
         public static double Iabs(double _) => 0;
 
         public static double Img(ComplexNumber a) => a.Im;
-        public static double Img(double a) => 0;
+        public static double Img(double _) => 0;
 
         public static double Real(ComplexNumber a) => a.Re;
         public static double Real(double a) => a;

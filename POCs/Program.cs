@@ -1,6 +1,6 @@
 ﻿using System.Runtime.CompilerServices;
 using System.Xml;
-
+///projekt do testowania konceptów
 namespace POCs
 {
     internal struct Punkt
@@ -18,9 +18,9 @@ namespace POCs
 
     internal class Program
     {
-        static void Main(string[] args)
+        static void Main()
         {
-            var a = test1(4,2);//4 kolumny y 2 wiersze x
+            var a = Test1(4,2);//4 kolumny y 2 wiersze x
             Punkt przesunięcie = new(-3,-1);
             PrintMatrix(a);
             Console.WriteLine();
@@ -31,7 +31,7 @@ namespace POCs
             PrintMatrix(a);
 
         }
-        private static double[,] test1(int y,int x)
+        private static double[,] Test1(int y,int x)
         {
             int width = x, height = y;
             double[,] output = new double[width, height];

@@ -29,6 +29,7 @@ namespace ParserWyrażeń
         public Dictionary<string, ComplexNumber>? zmienne;//    Etap 3
         internal string? kodJądra, całyKod;//                   Etap 3 , Etap 4
         public bool debug = false;
+        public Dictionary<string, string> typyZmiennych = new();
         public Parser(string? tekst = null) { if (tekst is not null) równanie = tekst; }
         public void UstawRównanie(string? równanie) => this.równanie = równanie;
         public string? TekstRównaia() => this.równanie;
@@ -168,6 +169,7 @@ namespace ParserWyrażeń
                 stan = new StanRacjonalny();
                 kodJądra = "";
                 zmienne = new();
+                typyZmiennych = new();
             }
             if (stan != null && stanPól > 3 && stanPól < 7)
             {
@@ -182,7 +184,7 @@ namespace ParserWyrażeń
                     else if (stanPól == 5)
                     {
                         temp = stan.ZnajdźNazwę(drzewoWyrażeń.liczba);//sprawdź czy podana liczba jest już na liście
-                        if (temp is null)
+                        if (temp is null && drzewoWyrażeń.liczba is not null)
                         {
                             string nazwaZmiennej = $"l{stan.indexLiczb++}";
                             string typZmiennej = stan.TypZmiennej(drzewoWyrażeń.liczba);
@@ -194,6 +196,8 @@ namespace ParserWyrażeń
                                 kodJądra += $"{przesunięcie}ComplexNumber {nazwaZmiennej} = new(0,1);\n";
                             else kodJądra += $"{przesunięcie}{typZmiennej} {nazwaZmiennej} = {drzewoWyrażeń.liczba};\n";
                             stan.liczby.Add(new(drzewoWyrażeń.liczba, nazwaZmiennej, typZmiennej));
+                            if (!typyZmiennych.ContainsKey(nazwaZmiennej)) typyZmiennych.Add(nazwaZmiennej, typZmiennej);
+
                         }
                     }
                     if (Root) kodJądra += $"output = {temp};\n";
@@ -217,7 +221,7 @@ namespace ParserWyrażeń
                             typWyniku = z1zn.Any(stan.CzyZespolona) ? "ComplexNumber" : "double";
                             break;
                         case "FUN":
-                            (string nazwaFunkcji, typWyniku, string klasa) = FunkcjePomocnicze.ZnajdźKontekstFunkcji(z1zn[0], z1zn.Skip(1).ToList());
+                            (string nazwaFunkcji, typWyniku, string klasa) = FunkcjePomocnicze.ZnajdźKontekstFunkcji(z1zn[0], z1zn.Skip(1).ToList(), typyZmiennych);
                             bool pustaKlasa = klasa == "";
                             PrawaStrona = $"{klasa}{(pustaKlasa ? z1zn[1] : "")}.{nazwaFunkcji}({string.Join(",", z1zn.Skip(pustaKlasa ? 2 : 1))});\n";
                             break;
@@ -238,6 +242,7 @@ namespace ParserWyrażeń
                     }
                     else LewaStrona = "output";
                     kodJądra += $"{przesunięcie}{typWyniku} {LewaStrona} = {PrawaStrona}";
+                    if (!typyZmiennych.ContainsKey(LewaStrona)) typyZmiennych.Add(LewaStrona, typWyniku);
                     temp = LewaStrona;
                 }
                 if (Root)
@@ -268,9 +273,9 @@ namespace ParserWyrażeń
         /// <param name="Drzewo">Drzewo wyrażeń do przeszukania</param>
         /// <param name="Root">oznacza początek drzewa , nie ruszać</param>
         /// <returns>tekst zawierający jądro kodu oraz listę potrzebnyych zmiennych, lista nie zawiera żadnych oblicznonych wartości</returns>
-        public string PomocOtoczki(Dictionary<string, ComplexNumber> zmienne, string zmienna)
+        public static string PomocOtoczki(Dictionary<string, ComplexNumber> zmienne, string zmienna)
         {
-            List<string> list = new List<string>();
+            List<string> list = new();
             foreach (string key in zmienne.Keys)
             {
                 list.Add(key != zmienna ? key : "(ComplexNumber)macierzPunktów[i, j]");

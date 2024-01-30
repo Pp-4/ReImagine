@@ -15,8 +15,9 @@ using static System.Math;
 using ReImagine.Obiekty;
 using Point = ReImagine.Obiekty.Point;
 using ReImagine.FunkcjePomocnicze;
+using TerraFX.Interop.Windows;
 
-[assembly: AssemblyVersion("1.3.9.1")]
+[assembly: AssemblyVersion("1.4.0.0")]
 namespace ReImagine
 {
 
@@ -29,9 +30,7 @@ namespace ReImagine
         public MainWindow() => InitializeComponent();//inicjalizacja okna
         internal readonly Stan Ustawienia = new();
         internal ObliczanieMetodąKompilacji? Fraktal;
-        //internal SetExamples sets = new();
-        public string równanie = "Z*Z+C";
-        EdytorRównań? okonoEdytora;
+        EdytorRównań? oknoEdytora;
         Kolory? oknoPalety;
         const int roz = 50;
         private void Window_Loaded(object sender, RoutedEventArgs e) //ustalenie zawartości okna po jego zbudowaniu
@@ -41,7 +40,7 @@ namespace ReImagine
             //Ustawienia.JuliaMode = true;//tymczasowo
             Ustawienia.Kamera.FizMinMax = new(new(0, 0), GetCanvasSize());//ustalenie wymiarów obiektu do rysowania
             Inincjalizacja(Ustawienia);//wartości stanu są przekazane do okna
-            okonoEdytora = new();
+            oknoEdytora = new();
             oknoPalety = new();
         }
         /// <summary>
@@ -59,18 +58,18 @@ namespace ReImagine
             Ustawienia.Kamera.FizMinMax.Max = tempSize;
             tempSize *= tempRes;
             IntegralPoint ip = new((int)tempSize.x, (int)tempSize.y);
-            Fraktal ??= new(Ustawienia.Kamera, ip);
+            Fraktal ??= new(this, Ustawienia.Kamera, ip);
             Fraktal.Rozdzielczość = ip;
             Fraktal.MaksimumIteracji = Ustawienia.MaksIteracji;
             Fraktal.Kamera = Ustawienia.Kamera;
             try
-            {   
-                Fraktal.PrzygotujRównanie(string.Join("", równanie.Select(char.ToUpper)));
+            {
+                Fraktal.PrzygotujRównanie(string.Join("", Ustawienia.ListaWzorów[Ustawienia.WybranyWzór].równanie.Select(char.ToUpper)));
                 var czas = System.Diagnostics.Stopwatch.StartNew();
                 Fraktal.ObliczRównanie(Ustawienia.Zmienne, Ustawienia.JuliaMode);
                 czas.Stop();
                 Maluj();
-                UpdateTextBox(0,równanie);
+                UpdateTextBox(0, Ustawienia.ListaWzorów[Ustawienia.WybranyWzór].równanie);
                 UpdateTextBox(21, $"czas renderowania :\n{czas.ElapsedMilliseconds}ms");
             }
             catch (Exception ex)
@@ -105,8 +104,6 @@ namespace ReImagine
                 var tupla = AffineTransformations.Pan(Ustawienia.Kamera.MinMax, Ustawienia.PozLogMyszki);
                 Ustawienia.Kamera.Pan(tupla.Item1);
                 Ustawienia.PozLogMyszki = tupla.Item2;
-                //UpdateTextBox(21, $"Poprzednia pozycja kamery :\n{Ustawienia.Kamera.MinMaxP}");
-                //UpdateTextBox(22, $"Obecna pozycja kamery :\n{Ustawienia.Kamera.MinMax}");
                 UpdateTextBox(23, $"acc :\n{(Fraktal is not null ? Fraktal.Akumulator : "")}");
             }
 
@@ -120,7 +117,7 @@ namespace ReImagine
             var element = e.Source as TextBox;
             if (mainW.IsLoaded && element is not null &&
                 int.TryParse(DepthNumber.Text, out Ustawienia.MaksIteracji) &&
-                double.TryParse(ResXYNumber.Text, out Ustawienia.SkalaRysowania))//for some reason this event fires before window initialization
+                double.TryParse(ResXYNumber.Text, out Ustawienia.SkalaRysowania))//event odpala się w trakcie inicjalizacji okna
             {
                 bool temp = double.TryParse(element.Text.Replace('.', ','), out double ret);
                 if (FieldsKeys.Pola.ContainsKey(element.Name)) FieldsKeys.Pola[element.Name] = temp ? ret : 0;
@@ -134,7 +131,7 @@ namespace ReImagine
             if (element is not null)
             {
                 int temp = Conv.StrToInt(element.Text);
-                if (element.Name == "ResXYNumber") element.Text = Min(Max(temp + (e.Delta > 0 ? 1 : -1), 1), 100).ToString(); //frontend update
+                if (element.Name == "ResXYNumber") element.Text = Min(Max(temp + (e.Delta > 0 ? 1 : -1), 1), 100).ToString();
                 else element.Text = Max(temp + (e.Delta > 0 ? 1 : -1), 1).ToString();
             }
         }
@@ -157,20 +154,15 @@ namespace ReImagine
         }
         private void Redraw(object? sender = null, RoutedEventArgs? e = null) => UpdateCanvas();//wymusza przerysowanie na żądanie użytkownika
         private void TempRes_Click(object sender, RoutedEventArgs e) => UpdateCanvas(roz);//zmniejsza rozdzielczość rysowania
-        private void SelectPredefined_SelectionChanged(object sender, SelectionChangedEventArgs e)//zmienia rysowany wzór
+        private void ZmianaWybranegoWzoru(object sender, SelectionChangedEventArgs e)//zmienia rysowany wzór
         {
-            /*var temp = e.Source as ComboBox;
-
-            if (temp is not null)
+            if (e.Source is ComboBox temp)
             {
-                Ustawienia.WybranyWzór = temp.SelectedIndex;
-                sets.Aktywuj(sets.ListaWzorów()[temp.SelectedIndex]);
-                AdtVars.Children.Clear();
-                UpdateTextBox(25, $"Ilość nadmiarowych zmiennych:\n{sets.DodatkoweZmienne()}");
-                if (sets.DodatkoweZmienne() > 0) Interface(AdtVars, "P");
-
+                int indeks = Ustawienia.ListaWzorów.FindIndex(x => x.nazwa == temp.SelectedValue.ToString());
+                Ustawienia.WybranyWzór = indeks;
+                SelectPredefined.SelectedIndex = indeks;
+                UpdateCanvas();
             }
-            UpdateCanvas(roz);*/
         }
         /// <summary>
         /// Zwraca rozmiar obszaru rysującego w pikselach
@@ -202,18 +194,26 @@ namespace ReImagine
         }
         private void OtwórzEdytor(object sender, RoutedEventArgs e)
         {
-            if (okonoEdytora is not null && !okonoEdytora.IsLoaded)
+            if (oknoEdytora is not null)
             {
-                okonoEdytora = new();
-                okonoEdytora.Show();
+                if (!oknoEdytora.IsLoaded)
+                {
+                    oknoEdytora = new();
+                    oknoEdytora.Show();
+                }
+                else oknoEdytora.Focus();
             }
         }
         private void OtwórzPaletę(object sender, RoutedEventArgs e)
         {
-            if (oknoPalety is not null && !oknoPalety.IsLoaded)
+            if (oknoPalety is not null)
             {
-                oknoPalety = new();
-                oknoPalety.Show();
+                if (!oknoPalety.IsLoaded)
+                {
+                    oknoPalety = new();
+                    oknoPalety.Show();
+                }
+                else oknoPalety.Focus();
             }
         }
         private void ZamknijProgram(object sender, System.ComponentModel.CancelEventArgs e)
@@ -221,5 +221,19 @@ namespace ReImagine
             base.OnClosed(e);
             Application.Current.Shutdown();
         }
+        public void UtwórzPola(Dictionary<string, ComplexNumber> zmienne)
+        {//dodać test czy nowe zmienne wymagają zmiany
+            DodatkoweZmienne.Children.Clear();
+            List<string> wykluczoneZmienne = new() { "Z", "C", "I" };
+            foreach (string zmienna in zmienne.Keys)
+            {
+                if (!wykluczoneZmienne.Contains(zmienna))
+                {
+                    var pole = PoleTekstowe(zmienna);
+                    DodatkoweZmienne.Children.Add(pole);
+                }
+            }
+        }
+        public ComplexNumber PrzekażWartośćPola(string nazwaPola) => Ustawienia.Zmienne.ContainsKey(nazwaPola) ? Ustawienia.Zmienne[nazwaPola] : new(0, 0);
     }
 }

@@ -31,8 +31,8 @@ namespace ReImagine.FunkcjePomocnicze
         public bool RelativeJuliaPosition;//przełączanie między wyborem nowego c a modyfikacją starego
         public int WybranyWzór;//indeks wybranego wzoru z listy wzorów
         public List<string> Informacje;//zmienna przechowująca tekst do wypisania
-        public ComplexNumber[] DodatkoweZmienne;//chyba do usunięcia
         public bool TempResolution;
+        public List<Wzór> ListaWzorów;
         public Gradient gradient;
         public Dictionary<string, ComplexNumber> Zmienne;
         public Stan()
@@ -47,9 +47,16 @@ namespace ReImagine.FunkcjePomocnicze
             RelativeJuliaPosition = false;
             WybranyWzór = 0;
             Informacje = new(new string[100]);
-            DodatkoweZmienne = new ComplexNumber[] { new(0, 0), new(0, 0), new(0, 0), new(0, 0) };
             TempResolution = true;
             gradient = new(new(100 / MathF.PI, 50 / MathF.PI, 0 / MathF.PI), new(30.72f, 10.24f, 51.2f), 230, 0);
+            ListaWzorów = new()
+            {
+                new("Mandelbrott", "z*z+c"),
+                new("Płonący statek", "abs(z)^2+c"),
+                new("Tricorn", "spr(z)^2+c"),
+                new("Pentakl", "z*z+c*i^(0-2)"),
+                new("własny", "z*z+c")
+            };
         }
     }
 }

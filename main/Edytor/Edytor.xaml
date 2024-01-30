@@ -37,6 +37,8 @@
             <Button Grid.Row="2" Grid.Column="0" Margin="10" Click="ObsługaPrzycisków">Abs</Button>
             <Button Grid.Row="2" Grid.Column="1" Margin="10" Click="ObsługaPrzycisków">Rabs</Button>
             <Button Grid.Row="2" Grid.Column="2" Margin="10" Click="ObsługaPrzycisków">Iabs</Button>
+
+            <Button MaxWidth="200" Grid.ColumnSpan="3" Grid.Row="3" Grid.Column="1" Margin="10" Click="Akceptuj">Ustaw równanie</Button>
         </Grid>
     </Grid>
 </Window>

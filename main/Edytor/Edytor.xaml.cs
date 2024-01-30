@@ -175,8 +175,8 @@ namespace ReImagine
             PrzestrzeńEdytora.Children.Clear();
             this.token = OperacjeNaTokenach.ParserTokenów(this.token, true);
             RysowanieTokenów(this.token);
-            ((MainWindow)Application.Current.MainWindow).równanie = this.token.ToString();
         }
+        private void Akceptuj(object sender, RoutedEventArgs e) => ((MainWindow)Application.Current.MainWindow).UpdadeEquation(this.token.ToString());
         private void Window_SizeChanged(object sender, SizeChangedEventArgs e)
         {
             PrzestrzeńEdytora.Children.Clear();

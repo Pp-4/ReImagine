@@ -3,7 +3,8 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows;
 using ReImagine.FunkcjePomocnicze;
-
+using TerraFX.Interop.Windows;
+using static System.Math;
 namespace ReImagine
 {
     public partial class MainWindow
@@ -14,6 +15,7 @@ namespace ReImagine
             DepthNumber.Text = Ustawienia.MaksIteracji.ToString();
             JuliaMode.IsChecked = Ustawienia.JuliaMode;
             TempRes.IsChecked = Ustawienia.TempResolution;
+            foreach (var item in Ustawienia.ListaWzorów) SelectPredefined.Items.Add(item.nazwa);
             SelectPredefined.SelectedIndex = Ustawienia.WybranyWzór;
         }
         /// <summary>
@@ -30,37 +32,78 @@ namespace ReImagine
                 string output = "";
                 foreach (string info in Ustawienia.Informacje) if (info is not null) output += info + "\n";
                 if (InfoBox != null) InfoBox.Text = output;
-
             }
         }
-        public static StackPanel Interface(StackPanel content, string name)
+        public void UpdadeEquation(string wzór)
         {
-            TextBox P = new()
+            int indeks = Ustawienia.ListaWzorów.FindLastIndex(x => x.nazwa == "własny");
+            Ustawienia.ListaWzorów[indeks] = new("własny", wzór);
+            Ustawienia.WybranyWzór = indeks;
+            UpdateCanvas();
+        }
+        public void AdtVarTextChanged(object sender, RoutedEventArgs e)//aktualizacja po zmianie zawartości 
+        {
+            if (mainW.IsLoaded && e.Source is TextBox element)
             {
-                HorizontalAlignment = HorizontalAlignment.Left,
-                VerticalAlignment = VerticalAlignment.Top
-            };
-            Thickness margin = P.Margin;
-            margin.Left = 10; margin.Right = 10; margin.Top = 10; margin.Bottom = 10;
-            P.Margin = margin;
-            P.TextWrapping = TextWrapping.Wrap;
-            P.FontSize = 15;
-            P.Background = Brushes.White;
-            P.Width = 45;
-            P.Height = 30;
-            P.Text = "2";
-            P.Name = name;
-            P.Cursor = Cursors.SizeNS;
-            var main = App.Current.MainWindow as MainWindow;
-            if (main is not null)
-            {
-                P.TextChanged += main.TextBox_TextChanged;
-                P.PreviewMouseWheel += main.TextBox_PreviewMouseWheel;
-
+                bool temp = double.TryParse(element.Text.Replace('.', ','), out double ret);
+                if (temp) {
+                    UpdateCanvas(roz);
+                }
             }
-            content.Children.Add(P);
-            return content;
-
+        }
+        public void AdtVarMouseWheel(object sender, MouseWheelEventArgs e)//wykrywa scrolling nad elementami ui
+        {
+            if (mainW.IsLoaded && e.Source is TextBox element)
+            {
+                bool temp = double.TryParse(element.Text.Replace('.', ','), out double ret);
+                if (temp)
+                {
+                    element.Text = Round(ret + (e.Delta > 0 ? 0.1 : -0.1), 4).ToString();
+                    e.Handled = true;
+                    bool re = element.Name[1..^0] == "Re";
+                    AktualizujWartość(element.Name[0].ToString(),re, ret);
+                    UpdateCanvas(roz);
+                }
+            }
+        }
+        public void AktualizujWartość(string nazwaZmiennej, bool typZmiennej, double wartość)
+        {
+            if (Ustawienia.Zmienne.ContainsKey(nazwaZmiennej))
+                Ustawienia.Zmienne[nazwaZmiennej] = typZmiennej ?
+                     new(wartość, Ustawienia.Zmienne[nazwaZmiennej].Im):
+                     new(Ustawienia.Zmienne[nazwaZmiennej].Re, wartość);
+            else Ustawienia.Zmienne.Add(nazwaZmiennej, typZmiennej ? new(wartość, 1) : new(1, wartość));
+        }
+        public StackPanel PoleTekstowe(string nazwaZmiennej)
+        {
+            TextBox Re = new()
+            {
+                Text = "1",
+                Width = 30,
+                Name = nazwaZmiennej + "Re",
+                Cursor = Cursors.SizeNS
+            };
+            Re.TextChanged += AdtVarTextChanged;
+            Re.PreviewMouseWheel += AdtVarMouseWheel;
+            TextBox Im = new()
+            {
+                Text = "0",
+                Width = 30,
+                Name = nazwaZmiennej + "Im",
+                Cursor = Cursors.SizeNS
+            };
+            Im.TextChanged += AdtVarTextChanged;
+            Im.PreviewMouseWheel += AdtVarMouseWheel;
+            Label tytuł = new() { Content = nazwaZmiennej };
+            Label etykietaRe = new() { Content = "Re" };
+            Label etykietaIm = new() { Content = "Im" };
+            StackPanel panel = new() { Orientation = Orientation.Horizontal };
+            panel.Children.Add(tytuł);
+            panel.Children.Add(etykietaRe);
+            panel.Children.Add(Re);
+            panel.Children.Add(etykietaIm);
+            panel.Children.Add(Im);
+            return panel;
         }
     }
 }

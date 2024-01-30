@@ -21,19 +21,20 @@ namespace ReImagine.ObliczanieKompilacją
         public int MaksimumIteracji = 50;    //po ilu iteracji program ma się poddać ze sprawdzaniem ucieczki dla danego punktu  
         public ParserWyrażeń.Parser parser;   //obiekt parsująco-kompilująco-obliczający PKO
         private dynamic? SkompilowanaFunkcja; //skompilowana funkcja do uruchomienia
-        Dictionary<string, ComplexNumber>? zmienne;         //zmienne przekazane do równania
+        readonly Dictionary<string, ComplexNumber>? zmienne;         //zmienne przekazane do równania
         private Point delta = new();
         internal Point[,]? MacierzPozioma, MacierzPionowa;
         bool WymaganaZmianaKontekstu = false; //ta zmienna dyktuje czy wymagane jest rozładowanie poprzedniego jądra
-        bool debugowanie = false;
-        internal ObliczanieMetodąKompilacji(Kamera kamera, IntegralPoint rozdzielczość, Dictionary<string,ComplexNumber>? zmienne = null)
+        readonly bool debugowanie = false;
+        readonly MainWindow uchwytOkna;
+        internal ObliczanieMetodąKompilacji(MainWindow okno,Kamera kamera, IntegralPoint rozdzielczość, Dictionary<string, ComplexNumber>? zmienne = null)
         {
             Kamera = kamera;
             Rozdzielczość = rozdzielczość;
             parser = new();
             DaneWejściowe = new Point[Rozdzielczość.X, Rozdzielczość.Y];
             DaneWyjściowe = new double[Rozdzielczość.X, Rozdzielczość.Y];
-
+            uchwytOkna = okno;
             InicjalizaciaMacierzyPunktów();
             DaneOperacyjne = DaneWejściowe;
             if (zmienne is not null) this.zmienne = zmienne;
@@ -51,6 +52,7 @@ namespace ReImagine.ObliczanieKompilacją
                     parser.BudujDrzewo();
                     parser.TwórzJądro();
                     parser.TwórzOtoczkę();
+                    UtwórzZmienne(parser.zmienne);
                     if (WymaganaZmianaKontekstu) SkompilowanaFunkcja = null;
                     Assembly assembly = parser.KompilujRównanie(true);
                     Type? Klasa = assembly.GetType("ParserWyrażeń.Jądro", true, true);
@@ -85,7 +87,7 @@ namespace ReImagine.ObliczanieKompilacją
                     DaneWyjściowe = PrzesuńKolumny(DaneWyjściowe, (int)-Akumulator.x);
                     int x = (int)Math.Floor(Math.Abs(Akumulator.x));
                     Range<Point> zakres = Akumulator.x > 1
-                        ? new(DaneWejściowe[x1-x,0], DaneWejściowe[x1-x,0] - new Point(0, delta.x * Akumulator.x))
+                        ? new(DaneWejściowe[x1 - x, 0], DaneWejściowe[x1 - x, 0] - new Point(0, delta.x * Akumulator.x))
                         : new(DaneWejściowe[0, 0], DaneWejściowe[0, 0] + new Point(0, delta.x * Akumulator.x));
                     MacierzPionowa = MacierzPunktów(zakres, new(x, DaneWyjściowe.GetLength(1)));
                     double[,] WynikPionowy = new double[MacierzPionowa.GetLength(0), MacierzPionowa.GetLength(1)];
@@ -159,8 +161,8 @@ namespace ReImagine.ObliczanieKompilacją
             if (ShiftX != 0)
             {
                 int y = macierzŹródłowa.GetLength(1), y2 = macierzDocelowa.GetLength(1), x = macierzDocelowa.GetLength(0);
-                if (ShiftX > 0) for (int i = 0; i < x; i++) Array.Copy(macierzŹródłowa, i*ShiftX, macierzDocelowa, i * y2 + ShiftX-1, ShiftX);
-                else if (ShiftX < 0) for (int i = 0; i < x; i++) Array.Copy(macierzŹródłowa, -i*ShiftX, macierzDocelowa, (i+1)*y2+ShiftX, -ShiftX);
+                if (ShiftX > 0) for (int i = 0; i < x; i++) Array.Copy(macierzŹródłowa, i * ShiftX, macierzDocelowa, i * y2 + ShiftX - 1, ShiftX);
+                else if (ShiftX < 0) for (int i = 0; i < x; i++) Array.Copy(macierzŹródłowa, -i * ShiftX, macierzDocelowa, (i + 1) * y2 + ShiftX, -ShiftX);
             }
         }
         private void WłaściweObliczenia(Dictionary<string, ComplexNumber> zmienne, bool julia, ref Point[,] macierzWejściowa, ref double[,] macierzWyjściowa)
@@ -170,8 +172,10 @@ namespace ReImagine.ObliczanieKompilacją
             //if (MaksimumIteracji is null) throw new Exception("Nie podano liczby iteracji!");
             if (parser.zmienne is null) throw new Exception("Błąd uzyskania zmiennych!");
             if (macierzWejściowa is null || macierzWyjściowa is null) throw new Exception("Błąd magazynu danych!");
-            foreach (string nazwaZmiennej in parser.zmienne.Keys) {
+            foreach (string nazwaZmiennej in parser.zmienne.Keys)
+            {
                 if (zmienne.ContainsKey(nazwaZmiennej)) parser.zmienne[nazwaZmiennej] = zmienne[nazwaZmiennej];
+                else UzyskajZmienne(nazwaZmiennej, ref zmienne);
             }
             //foreach (var para in parser.zmienne) parser.zmienne[para.Key] = zmienne[i++];
             try
@@ -219,6 +223,14 @@ namespace ReImagine.ObliczanieKompilacją
                 }
             }
             return macierz;
+        }
+        private void UtwórzZmienne(Dictionary<string, ComplexNumber> zmienne)
+        {
+            uchwytOkna.UtwórzPola(zmienne);
+        }
+        private void UzyskajZmienne(string nazwaZmiennej, ref Dictionary<string, ComplexNumber> zmienne)
+        {
+            zmienne[nazwaZmiennej] = uchwytOkna.PrzekażWartośćPola(nazwaZmiennej);
         }
     }
 }

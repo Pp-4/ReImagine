@@ -21,4 +21,14 @@
         public int X { get; set; } = x;
         public int Y { get; set; } = y;
     }
+    /// <summary>
+    /// nazwa i równanie wzoru
+    /// </summary>
+    /// <param name="nazwa">nazwa wzoru</param>
+    /// <param name="równanie">równanie wzoru</param>
+    public struct Wzór(string nazwa, string równanie)
+    {
+        public string nazwa = nazwa;
+        public string równanie = równanie;
+    }
 }
