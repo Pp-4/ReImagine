@@ -1,10 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace ReImagine.Obiekty
+﻿namespace ReImagine.Obiekty
 {
     /// <summary>
     /// klasa reprezuntująca parę x,y wraz z postawowymi operacjami
@@ -22,7 +16,8 @@ namespace ReImagine.Obiekty
             x = a.Re;
             y = a.Im;
         }
-        public Point() {
+        public Point()
+        {
             x = 0;
             y = 0;
         }

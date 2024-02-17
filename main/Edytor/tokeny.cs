@@ -1,13 +1,11 @@
-﻿using ParserWyrażeń;
-using ReImagine.Obiekty;
-using static System.Math;
+﻿using System;
+using System.Collections.Generic;
 using System.Diagnostics;
+using System.Linq;
 using System.Windows;
 using System.Windows.Media;
-using System.Collections.Generic;
-using System.Linq;
+using static System.Math;
 using Point = ReImagine.Obiekty.Point;
-using System;
 namespace ReImagine
 {
     public enum TypTokenu
@@ -56,9 +54,11 @@ namespace ReImagine
             }
             return null;
         }
-        public Token? NajbliższaLiczba() {//zwracja token będący liczbą lub null jeżeli nie znaleziono
+        public Token? NajbliższaLiczba()
+        {//zwracja token będący liczbą lub null jeżeli nie znaleziono
             if (GetType() == typeof(Liczba)) return this;
-            foreach (Token t in dzieci) {
+            foreach (Token t in dzieci)
+            {
                 if (t.NajbliższaLiczba() != null) return t.NajbliższaLiczba();
             }
             return null;
@@ -150,7 +150,7 @@ namespace ReImagine
     {
         public Root(Token? liczba1 = null)
         {
-            dzieci = new() { liczba1 ?? new Liczba("",true) };
+            dzieci = new() { liczba1 ?? new Liczba("", true) };
             wartość = "root";
             wymiary = new();
             Relacje();
@@ -259,11 +259,11 @@ namespace ReImagine
                 System.Globalization.CultureInfo.CurrentCulture,
                 FlowDirection.LeftToRight,
                 typeface,
-                skala*5, // Font size
+                skala * 5, // Font size
                 Brushes.Black,
                 1.0
             );
-            wymiary = new(Max( 1.5 * skala,formattedText.Width), Max(4.5 * skala,formattedText.Height));
+            wymiary = new(Max(1.5 * skala, formattedText.Width), Max(4.5 * skala, formattedText.Height));
         }
     }
     public static class OperacjeNaTokenach

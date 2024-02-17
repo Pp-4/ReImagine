@@ -1,6 +1,4 @@
-﻿using System.Runtime.CompilerServices;
-using System.Xml;
-///projekt do testowania konceptów
+﻿///projekt do testowania konceptów
 namespace POCs
 {
     internal struct Punkt
@@ -20,24 +18,24 @@ namespace POCs
     {
         static void Main()
         {
-            var a = Test1(4,2);//4 kolumny y 2 wiersze x
-            Punkt przesunięcie = new(-3,-1);
+            var a = Test1(4, 2);//4 kolumny y 2 wiersze x
+            Punkt przesunięcie = new(-3, -1);
             PrintMatrix(a);
             Console.WriteLine();
-            a = PrzesuńPionowo(a,przesunięcie.y);   
+            a = PrzesuńPionowo(a, przesunięcie.y);
             PrintMatrix(a);
             Console.WriteLine();
             a = PrzesuńPoziomo(a, przesunięcie.x);
             PrintMatrix(a);
 
         }
-        private static double[,] Test1(int y,int x)
+        private static double[,] Test1(int y, int x)
         {
             int width = x, height = y;
             double[,] output = new double[width, height];
             for (int i = 0; i < width; i++)
             {
-                for (int j = 0; j < height; j++) output[i, j] = height*i+j+1;
+                for (int j = 0; j < height; j++) output[i, j] = height * i + j + 1;
             }
             return output;
         }
@@ -71,9 +69,12 @@ namespace POCs
             else if (ShiftX < 0) for (int i = 0; i < x; i++) Array.Copy(macierz, i * y - ShiftX, output, i * y, y + ShiftX);
             return output;
         }
-        private static void PrintMatrix<T>(T[,] macierz) {
-            for (int i = 0; i < macierz.GetLength(0); i++) {
-                for (int j = 0; j < macierz.GetLength(1); j++) {
+        private static void PrintMatrix<T>(T[,] macierz)
+        {
+            for (int i = 0; i < macierz.GetLength(0); i++)
+            {
+                for (int j = 0; j < macierz.GetLength(1); j++)
+                {
                     Console.Write($"{macierz[i, j]}  ");
                 }
                 Console.WriteLine();

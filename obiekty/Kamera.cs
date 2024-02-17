@@ -1,5 +1,4 @@
-﻿using ReImagine.Obiekty;
-namespace ReImagine.Obiekty
+﻿namespace ReImagine.Obiekty
 {
     public class Kamera
     {
@@ -12,7 +11,7 @@ namespace ReImagine.Obiekty
         {
             MinMax = new Range<Point>(Min, Max);
             MinMaxP = new Range<Point>(Min, Max);
-            FizMinMax = new Range<Point>(new(),new());
+            FizMinMax = new Range<Point>(new(), new());
         }
         public Kamera(Range<Point> MinMax)
         {

@@ -1,9 +1,6 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using ReImagine.Obiekty;
 using System.Diagnostics;
-using System.Linq;
 using System.Text.RegularExpressions;
-using ReImagine.Obiekty;
 namespace ReImagine
 {
     //Co chcę uzyskać :

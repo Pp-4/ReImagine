@@ -1,6 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using ReImagine.Obiekty;
+﻿using ReImagine.Obiekty;
 namespace ReImagine
 {
     /// <summary>
@@ -40,7 +38,7 @@ namespace ReImagine
         }
         public SetExamples UstawRównanie(Func<ComplexNumber[], ComplexNumber> równanie)
         {
-            metody[AktywnaMetoda].Równanie = równanie;
+            //metody[AktywnaMetoda].Równanie = równanie;
             return this;
         }
         public SetExamples UstawOpis(string opis)
@@ -53,9 +51,9 @@ namespace ReImagine
             AktywnaMetoda = nazwa;
             return this;
         }
-        public ComplexNumber Równanie(params ComplexNumber[] a) => metody[AktywnaMetoda].Równanie(a);
+        //public ComplexNumber Równanie(params ComplexNumber[] a) => metody[AktywnaMetoda].Równanie(a);
         public List<string> ListaWzorów() => new(this.metody.Keys);
-        public int DodatkoweZmienne() => metody[AktywnaMetoda].Zmienne.Count - 2;
-        public List<ComplexNumber> ListaZmiennych() => metody[AktywnaMetoda].Zmienne;
+        //public int DodatkoweZmienne() => metody[AktywnaMetoda].Zmienne.Count - 2;
+        //public List<ComplexNumber> ListaZmiennych() => metody[AktywnaMetoda].Zmienne;
     }
 }

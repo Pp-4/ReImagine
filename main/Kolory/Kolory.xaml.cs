@@ -1,11 +1,9 @@
-﻿using System;
-using System.Numerics;
+﻿using ReImagine.Obiekty;
+using System;
 using System.Windows;
-using System.Windows.Input;
 using System.Windows.Controls;
-
+using System.Windows.Input;
 using static System.Math;
-using ReImagine.Obiekty;
 
 namespace ReImagine
 {
