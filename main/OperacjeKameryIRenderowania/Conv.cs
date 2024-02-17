@@ -1,5 +1,5 @@
-﻿using static System.Math;
-using ReImagine.Obiekty;
+﻿using ReImagine.Obiekty;
+using static System.Math;
 namespace ReImagine
 {
     /// <summary>

@@ -1,12 +1,6 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Threading.Tasks;
-using static System.Threading.Tasks.Parallel;
+﻿using ReImagine.Obiekty;
 using System.Diagnostics;
-using ReImagine.Obiekty;
-using ComplexMath;
-using ILGPU;
-using ILGPU.Runtime;
+
 namespace ParserWyrażeń
 {
     public partial class Jądro2
@@ -35,8 +29,8 @@ namespace ParserWyrażeń
                 int wysokość = macierzPunktów.GetLength(1);
                 foreach (var element in słownikZmiennych) Debug.WriteLine($"{element.Key} {element.Value}");
 
-                Context context = Context.CreateDefault();
-                Accelerator accelerator = context.GetPreferredDevice(preferCPU: false).CreateAccelerator(context);
+                //Context context = Context.CreateDefault();
+                //Accelerator accelerator = context.GetPreferredDevice(preferCPU: false).CreateAccelerator(context);
 
                 ComplexNumber Z, C;
                 C = słownikZmiennych["C"];
@@ -63,8 +57,8 @@ namespace ParserWyrażeń
                         });
                     });
                 }
-                accelerator.Dispose();
-                context.Dispose();
+                //accelerator.Dispose();
+                //context.Dispose();
             }
         }
     }

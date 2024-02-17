@@ -49,7 +49,7 @@ namespace ReImagine
         /// <param name="RozmiarOdniesienia">Rozmiar odniesienia może być wymiarem źródłowym, proporcjami, lub znormalizowanymi proporcjami</param>
         /// <returns>kamera z nowymi proporcjami</returns>
         public static Range<Point> Ratio(Range<Point> Kamera, Point RozmiarOdniesienia)//Zmiana proporcji kamery
-        { 
+        {
             Point proporcja = Ratio(RozmiarOdniesienia) / Ratio(Kamera.Min - Kamera.Max);//o ile % zmieniły się proporcje kamery
             Point środek = (Kamera.Max + Kamera.Min) / 2;
 

@@ -1,15 +1,12 @@
-﻿using System;
-using System.Windows;
+﻿using ReImagine.Obiekty;
+using System;
 using System.Diagnostics;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Shapes;
-using System.Windows.Controls;
-
-using ReImagine.Obiekty;
-using System.Windows.Input;
 using Point = ReImagine.Obiekty.Point;
-using System.Linq;
-using TerraFX.Interop.Windows;
 
 namespace ReImagine
 {

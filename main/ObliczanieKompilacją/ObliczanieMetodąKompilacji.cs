@@ -1,10 +1,8 @@
-﻿using System;
+﻿using ReImagine.Obiekty;
+using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Reflection;
-using ReImagine.Obiekty;
-using TerraFX.Interop.Gdiplus;
-using TerraFX.Interop.WinRT;
 
 namespace ReImagine.ObliczanieKompilacją
 {
@@ -27,7 +25,7 @@ namespace ReImagine.ObliczanieKompilacją
         bool WymaganaZmianaKontekstu = false; //ta zmienna dyktuje czy wymagane jest rozładowanie poprzedniego jądra
         readonly bool debugowanie = false;
         readonly MainWindow uchwytOkna;
-        internal ObliczanieMetodąKompilacji(MainWindow okno,Kamera kamera, IntegralPoint rozdzielczość, Dictionary<string, ComplexNumber>? zmienne = null)
+        internal ObliczanieMetodąKompilacji(MainWindow okno, Kamera kamera, IntegralPoint rozdzielczość, Dictionary<string, ComplexNumber>? zmienne = null)
         {
             Kamera = kamera;
             Rozdzielczość = rozdzielczość;
@@ -82,6 +80,7 @@ namespace ReImagine.ObliczanieKompilacją
                 DaneWejściowe = MacierzPunktów(Kamera.MinMax, Rozdzielczość);
                 int x1 = DaneWejściowe.GetLength(0), y1 = DaneWejściowe.GetLength(1);
                 //usuwanie niewidowcznych regionów i renderowanie nowych
+                int przesX = 0;
                 if (Akumulator.x > 1 || Akumulator.x < -1)
                 {
                     DaneWyjściowe = PrzesuńKolumny(DaneWyjściowe, (int)-Akumulator.x);
@@ -93,8 +92,11 @@ namespace ReImagine.ObliczanieKompilacją
                     double[,] WynikPionowy = new double[MacierzPionowa.GetLength(0), MacierzPionowa.GetLength(1)];
                     WłaściweObliczenia(zmienne, julia, ref MacierzPionowa, ref WynikPionowy);
                     WstawKolumny(ref WynikPionowy, ref DaneWyjściowe, (int)-Akumulator.x);
+                    przesX = (int)-Akumulator.x;
                     Akumulator.x %= Akumulator.x > 1 ? 1 : -1;
                 }
+                //przesuanie x i y działa na przecinającym się obszarze 
+                //przesunięcie y musi wziąc pod uwagę przesunięcie x
                 if (Akumulator.y > 1 || Akumulator.y < -1)
                 {
                     DaneWyjściowe = PrzesuńWiersze(DaneWyjściowe, (int)-Akumulator.y);
@@ -105,7 +107,8 @@ namespace ReImagine.ObliczanieKompilacją
                     MacierzPozioma = MacierzPunktów(zakres, new(DaneWyjściowe.GetLength(0), y));
                     double[,] WynikPoziomy = new double[MacierzPozioma.GetLength(0), MacierzPozioma.GetLength(1)];
                     WłaściweObliczenia(zmienne, julia, ref MacierzPozioma, ref WynikPoziomy);
-                    WstawWiersze(ref WynikPoziomy, ref DaneWyjściowe, (int)-Akumulator.y);
+                    WstawWiersze(ref WynikPoziomy, ref DaneWyjściowe, (int)-Akumulator.y, przesX);
+                    przesX = 0;
                     Akumulator.y %= Akumulator.y > 1 ? 1 : -1;
                 }
                 Kamera.Delta = new();
@@ -147,22 +150,33 @@ namespace ReImagine.ObliczanieKompilacją
             else if (ShiftX < 0) for (int i = 0; i < x; i++) Array.Copy(macierz, i * y - ShiftX, output, i * y, y + ShiftX);
             return output;
         }
-        private static void WstawKolumny<T>(ref T[,] macierzŹródłowa, ref T[,] macierzDocelowa, int ShiftY)
-        {
-            if (ShiftY != 0)
-            {
-                int x = macierzŹródłowa.GetLength(0), x2 = macierzDocelowa.GetLength(0), y = macierzDocelowa.GetLength(1);
-                if (ShiftY > 0) Array.Copy(macierzŹródłowa, 0, macierzDocelowa, 0, y * x);
-                else if (ShiftY < 0) Array.Copy(macierzŹródłowa, 0, macierzDocelowa, (x2 + ShiftY) * y, y * x);
-            }
-        }
-        private static void WstawWiersze<T>(ref T[,] macierzŹródłowa, ref T[,] macierzDocelowa, int ShiftX)
+        private static void WstawKolumny<T>(ref T[,] macierzŹródłowa, ref T[,] macierzDocelowa, int ShiftX)
         {
             if (ShiftX != 0)
             {
+                int x = macierzŹródłowa.GetLength(0), x2 = macierzDocelowa.GetLength(0), y = macierzDocelowa.GetLength(1);
+                int mod1 = ShiftX > 0 ? 0 : (x2 + ShiftX) * y;
+                Array.Copy(macierzŹródłowa, 0, macierzDocelowa, mod1, y * x);
+                //if (ShiftX > 0) Array.Copy(macierzŹródłowa, 0, macierzDocelowa, 0, y * x);
+                //else if (ShiftX < 0) Array.Copy(macierzŹródłowa, 0, macierzDocelowa, (x2 + ShiftX) * y, y * x);
+            }
+        }
+        private static void WstawWiersze<T>(ref T[,] macierzŹródłowa, ref T[,] macierzDocelowa, int ShiftY, int ShiftX)
+        {
+            if (ShiftY != 0)
+            {
                 int y = macierzŹródłowa.GetLength(1), y2 = macierzDocelowa.GetLength(1), x = macierzDocelowa.GetLength(0);
-                if (ShiftX > 0) for (int i = 0; i < x; i++) Array.Copy(macierzŹródłowa, i * ShiftX, macierzDocelowa, i * y2 + ShiftX - 1, ShiftX);
-                else if (ShiftX < 0) for (int i = 0; i < x; i++) Array.Copy(macierzŹródłowa, -i * ShiftX, macierzDocelowa, (i + 1) * y2 + ShiftX, -ShiftX);
+                int mod1 = ShiftY > 0 ? 0 : 1;
+                int mod2 = ShiftY > 0 ? 0 : y;
+                //int mod3 = ShiftX > 0 ? ShiftX : y2 + ShiftX;
+                //bool kierunek = ShiftX > 0;
+                for (int i = 0; i < x; i++)
+                {
+                    //if ((kierunek && i < mod3) || (!kierunek && i > mod3)) Array.Copy(macierzŹródłowa, i * y, macierzDocelowa, (i + mod1) * y2 - mod2 + ShiftX, y);
+                    Array.Copy(macierzŹródłowa, i * y, macierzDocelowa, (i + mod1) * y2 - mod2, y);
+                }
+                //if (ShiftX > 0) for (int i = 0; i < x; i++) Array.Copy(macierzŹródłowa, i * y, macierzDocelowa, i * y2, y);
+                //else if (ShiftX < 0) for (int i = 0; i < x; i++) Array.Copy(macierzŹródłowa, i * y, macierzDocelowa, (i + 1) * y2 - y, y);
             }
         }
         private void WłaściweObliczenia(Dictionary<string, ComplexNumber> zmienne, bool julia, ref Point[,] macierzWejściowa, ref double[,] macierzWyjściowa)
@@ -224,13 +238,8 @@ namespace ReImagine.ObliczanieKompilacją
             }
             return macierz;
         }
-        private void UtwórzZmienne(Dictionary<string, ComplexNumber> zmienne)
-        {
-            uchwytOkna.UtwórzPola(zmienne);
-        }
+        private void UtwórzZmienne(Dictionary<string, ComplexNumber> zmienne) => uchwytOkna.UtwórzPola(zmienne);
         private void UzyskajZmienne(string nazwaZmiennej, ref Dictionary<string, ComplexNumber> zmienne)
-        {
-            zmienne[nazwaZmiennej] = uchwytOkna.PrzekażWartośćPola(nazwaZmiennej);
-        }
+            => zmienne[nazwaZmiennej] = uchwytOkna.PrzekażWartośćPola(nazwaZmiennej);
     }
 }

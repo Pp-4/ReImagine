@@ -1,10 +1,9 @@
-﻿using System.Windows.Controls;
-using System.Windows.Input;
-using System.Windows.Media;
+﻿using ReImagine.FunkcjePomocnicze;
 using System.Windows;
-using ReImagine.FunkcjePomocnicze;
-using TerraFX.Interop.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
 using static System.Math;
+
 namespace ReImagine
 {
     public partial class MainWindow
@@ -46,7 +45,10 @@ namespace ReImagine
             if (mainW.IsLoaded && e.Source is TextBox element)
             {
                 bool temp = double.TryParse(element.Text.Replace('.', ','), out double ret);
-                if (temp) {
+                if (temp)
+                {
+                    bool re = element.Name[1..^0] == "Re";
+                    AktualizujWartość(element.Name[0].ToString(), re, ret);
                     UpdateCanvas(roz);
                 }
             }
@@ -59,10 +61,6 @@ namespace ReImagine
                 if (temp)
                 {
                     element.Text = Round(ret + (e.Delta > 0 ? 0.1 : -0.1), 4).ToString();
-                    e.Handled = true;
-                    bool re = element.Name[1..^0] == "Re";
-                    AktualizujWartość(element.Name[0].ToString(),re, ret);
-                    UpdateCanvas(roz);
                 }
             }
         }
@@ -70,15 +68,16 @@ namespace ReImagine
         {
             if (Ustawienia.Zmienne.ContainsKey(nazwaZmiennej))
                 Ustawienia.Zmienne[nazwaZmiennej] = typZmiennej ?
-                     new(wartość, Ustawienia.Zmienne[nazwaZmiennej].Im):
+                     new(wartość, Ustawienia.Zmienne[nazwaZmiennej].Im) :
                      new(Ustawienia.Zmienne[nazwaZmiennej].Re, wartość);
             else Ustawienia.Zmienne.Add(nazwaZmiennej, typZmiennej ? new(wartość, 1) : new(1, wartość));
         }
         public StackPanel PoleTekstowe(string nazwaZmiennej)
         {
+            if (!Ustawienia.Zmienne.TryGetValue(nazwaZmiennej, out var liczba)) liczba = new(1, 1);
             TextBox Re = new()
             {
-                Text = "1",
+                Text = liczba.Re.ToString(),
                 Width = 30,
                 Name = nazwaZmiennej + "Re",
                 Cursor = Cursors.SizeNS
@@ -87,7 +86,7 @@ namespace ReImagine
             Re.PreviewMouseWheel += AdtVarMouseWheel;
             TextBox Im = new()
             {
-                Text = "0",
+                Text = liczba.Im.ToString(),
                 Width = 30,
                 Name = nazwaZmiennej + "Im",
                 Cursor = Cursors.SizeNS

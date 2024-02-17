@@ -2,14 +2,10 @@
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Emit;
-using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Linq;
-using System.Reflection;
-using System.Runtime.Loader;
 using ReImagine.Obiekty;
 using System.Diagnostics;
+using System.Reflection;
+using System.Runtime.Loader;
 
 namespace ParserWyrażeń
 {
@@ -94,7 +90,7 @@ namespace ParserWyrażeń
             Debug.WriteLine(FunkcjePomocnicze.Formatuj(tokeny));
             Debug.WriteLine(FunkcjePomocnicze.Formatuj(typy));
             return (tokeny, typy);
-            
+
         }
 
         /// <summary>
@@ -341,7 +337,7 @@ namespace {typeof(Parser).Namespace}
           {{
             Parallel.For(0, wysokość, j =>
             {{
-              czasyUcieczki[i, j] = Iteracja({PomocOtoczki(zmienne,"Z")}, ilośćIteracji);
+              czasyUcieczki[i, j] = Iteracja({PomocOtoczki(zmienne, "Z")}, ilośćIteracji);
             }});
           }});
         }}
@@ -382,7 +378,7 @@ namespace {typeof(Parser).Namespace}
             var symbolsName = Path.ChangeExtension(assemblyName, "pdb");
             string? basePath = Path.GetDirectoryName(typeof(System.Runtime.GCSettings).GetTypeInfo().Assembly.Location);
             string? selfPath = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
-            if (diagnostyka) System.Diagnostics.Debug.WriteLine(syntaxTree);
+            if (diagnostyka) Debug.WriteLine(syntaxTree);
             CompilationUnitSyntax? root = syntaxTree.GetRoot() as CompilationUnitSyntax;
             if (root is not null && basePath is not null && selfPath is not null)
             {

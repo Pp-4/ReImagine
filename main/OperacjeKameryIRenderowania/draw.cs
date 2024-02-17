@@ -1,11 +1,10 @@
-﻿using System;
+﻿using ReImagine.Obiekty;
+using System;
 using System.Numerics;
 using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using static System.Math;
-
-using ReImagine.Obiekty;
 namespace ReImagine
 {
     static class Draw//convert matrix to image

@@ -174,7 +174,7 @@ namespace ParserWyrażeń
         /// <returns>poprawna nazwa funkcji,typ wyniku funkcji, nazwa klasy</returns>
         /// <exception cref="Exception">pusta lista parametrów</exception>
         [Obsolete]
-        static internal (string, string, string) ZnajdźKontekstFunkcji(string nazwaFunkcji, List<string> szukaneZmienne, Dictionary<string,string> słownikZmiennych)
+        static internal (string, string, string) ZnajdźKontekstFunkcji(string nazwaFunkcji, List<string> szukaneZmienne, Dictionary<string, string> słownikZmiennych)
         {
             string nazwaKlasyOblZesp = "Complex", nazwaKlasyOblRzecz = "Math";
             if (szukaneZmienne.Count < 1) throw new Exception("Wymagane podanie co najmniej jednego typu parametru!");
@@ -194,7 +194,7 @@ namespace ParserWyrażeń
                 "real" => "Real",
                 "im" => "Img",
                 "img" => "Img",
-                "imaginary" => "Img",        
+                "imaginary" => "Img",
                 "cos" => "Cos",
                 "tan" => "Tan",
                 "cot" => "Cot",
@@ -207,9 +207,9 @@ namespace ParserWyrażeń
                 "actan" => "Atanh",
                 "rabs" => "Rabs",
                 "iabs" => "Iabs",
-                "pow" =>  "Pow",    
+                "pow" => "Pow",
                 "sqrt" => "Sqrt",
-                "abs" => "Abs", 
+                "abs" => "Abs",
                 "mod" => "Mod",
                 "min" => "Min",
                 "max " => "Max",
@@ -272,7 +272,7 @@ namespace ParserWyrażeń
         /// </summary>
         /// <param name="nazwyZmiennych">lista parametrów</param>
         /// <returns>typ parametru</returns>
-        static string NajwyższyTypParametrów(List<string> nazwyZmiennych, Dictionary<string,string> słownikZmiennych)
+        static string NajwyższyTypParametrów(List<string> nazwyZmiennych, Dictionary<string, string> słownikZmiennych)
         {
             List<int> hierarhia = new();
             foreach (string nazwa in nazwyZmiennych)

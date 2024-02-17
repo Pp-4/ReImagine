@@ -1,7 +1,6 @@
-﻿using System;
+﻿using ReImagine.Obiekty;
+using System;
 using System.Collections.Generic;
-using System.Security.Policy;
-using ReImagine.Obiekty;
 namespace ReImagine.FunkcjePomocnicze
 {
     /// <summary>

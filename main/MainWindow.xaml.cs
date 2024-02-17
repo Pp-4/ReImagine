@@ -1,23 +1,19 @@
-﻿using ReImagine.ObliczanieKompilacją;
-
+﻿
+using ReImagine.FunkcjePomocnicze;
+using ReImagine.Obiekty;
+using ReImagine.ObliczanieKompilacją;
 using System;
 using System.Collections.Generic;
-using System.Reflection;
 using System.Linq;
-
+using System.Reflection;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
-using System.Windows.Media;
 using System.Windows.Media.Imaging;
-
 using static System.Math;
-using ReImagine.Obiekty;
 using Point = ReImagine.Obiekty.Point;
-using ReImagine.FunkcjePomocnicze;
-using TerraFX.Interop.Windows;
 
-[assembly: AssemblyVersion("1.4.0.0")]
+[assembly: AssemblyVersion("1.4.0.1")]
 namespace ReImagine
 {
 
@@ -69,7 +65,7 @@ namespace ReImagine
                 Fraktal.ObliczRównanie(Ustawienia.Zmienne, Ustawienia.JuliaMode);
                 czas.Stop();
                 Maluj();
-                UpdateTextBox(0, Ustawienia.ListaWzorów[Ustawienia.WybranyWzór].równanie);
+                UpdateTextBox(0, Ustawienia.ListaWzorów[Ustawienia.WybranyWzór].równanie, false);
                 UpdateTextBox(21, $"czas renderowania :\n{czas.ElapsedMilliseconds}ms");
             }
             catch (Exception ex)
@@ -96,7 +92,7 @@ namespace ReImagine
             var temp = Mouse.GetPosition(DrawWindow);
             Ustawienia.PozFizMyszki = new(temp.X, temp.Y); //pozycja myszki na płótnie
             Ustawienia.PozLogMyszki[0] = Conv.PositionMap(Ustawienia.PozFizMyszki, Ustawienia.Kamera.FizMinMax, Ustawienia.Kamera.MinMax); //pozycja myszki na obrazie
-            UpdateTextBox(10, $"Zmienna C:\n{Ustawienia.Zmienne["C"]}", false);
+            UpdateTextBox(10, $"Wartość C: {Ustawienia.Zmienne["C"]}", false);
             UpdateTextBox(20, $"Pozycja Log Mysz:\n{Ustawienia.PozLogMyszki[0]}");
 
             if (LPM)
