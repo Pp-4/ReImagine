@@ -25,6 +25,8 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "StaryParser", "StaryParser\
 		{B7E1FC2B-8212-4643-8388-318594BA9689} = {B7E1FC2B-8212-4643-8388-318594BA9689}
 	EndProjectSection
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ilgpu learning", "ilgpu learning\ilgpu learning.csproj", "{B54083C8-C2AD-4275-96F3-2C04CB474D82}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -53,6 +55,10 @@ Global
 		{505BD794-41AA-4390-9353-694F2165FCAA}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{505BD794-41AA-4390-9353-694F2165FCAA}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{505BD794-41AA-4390-9353-694F2165FCAA}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B54083C8-C2AD-4275-96F3-2C04CB474D82}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B54083C8-C2AD-4275-96F3-2C04CB474D82}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B54083C8-C2AD-4275-96F3-2C04CB474D82}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B54083C8-C2AD-4275-96F3-2C04CB474D82}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
