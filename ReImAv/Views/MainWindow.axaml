@@ -1,0 +1,37 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+		xmlns:vm="using:ReImAv.ViewModels"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d" d:DesignWidth="600" d:DesignHeight="450"
+		x:Class="ReImAv.Views.MainWindow"
+        x:DataType="vm:MainWindowVM"
+        Title="ReImAv" MinWidth="300" MinHeight="220">
+  <DockPanel Background="#eee">
+  	<Menu Height="20" DockPanel.Dock="Top">
+  		<MenuItem Header="Ustawienia">
+  			<MenuItem Header="Paleta kolorów" Command="{Binding OpenColorsWindowCommand}"/>
+  			<MenuItem Header="Ustawienia graficzne"/>
+  		</MenuItem>
+  		<MenuItem Header="Eksport"/>
+  		<MenuItem Header="Edytor równań" Command="{Binding OpenEditorWindowCommand}"/>
+  	</Menu>
+  	<!--A panel, which informes user of what program is doing-->
+  	<TextBlock Background="#ccc" DockPanel.Dock="Bottom" TextAlignment="Center" Text="{Binding Greeting}"/>
+  	<Border Padding="10" Background="#ddd">
+  	<Grid ColumnDefinitions="3*,5,2*" RowDefinitions="20,30,30,30,30" DockPanel.Dock="Left" ShowGridLines="False">
+    	<TextBlock Grid.ColumnSpan="3" Text="Opcje renderowania" TextAlignment="Center" />
+    	<Label Grid.Row="1" Grid.Column="0" Content="Iteracje"/>
+    	<Label Grid.Row="2" Grid.Column="0" Content="% Detali"/>
+    	<Label Grid.Row="3" Grid.Column="0" Content="Niskie detale"/>
+    	<Label Grid.Row="4" Grid.Column="0" Content="Tryb Julli"/>
+        <NumericUpDown Grid.Row="1" Grid.Column="2"/>
+        <NumericUpDown Grid.Row="2" Grid.Column="2"/>
+        <ToggleSwitch Grid.Row="3" Grid.Column="2" />
+        <ToggleSwitch Grid.Row="4" Grid.Column="2" />
+  	</Grid>
+  	</Border>
+    <Canvas Background="#777">
+    </Canvas>
+  </DockPanel>
+</Window>

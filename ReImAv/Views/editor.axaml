@@ -1,0 +1,41 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d" d:DesignWidth="555" d:DesignHeight="444" Width="555" Height="444"
+        x:Class="ReImAv.Views.Editor"
+        Title="ReImAv Editor">
+    <Window.Styles>
+        <Style Selector="Button.btn">
+            <Setter Property="HorizontalAlignment" Value="Center"/>
+            <Setter Property="MinWidth" Value="50"/>
+            <Setter Property="MinHeight" Value="30"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource SystemAccentColor}"/>
+            <Setter Property="Margin" Value="5"/>
+        </Style>
+    </Window.Styles>
+  <DockPanel Background="#eee">
+  	<Grid ColumnDefinitions="*,*,*,*,*" RowDefinitions="*,*,*,*" DockPanel.Dock="Bottom" ShowGridLines="True" >
+		<Button Grid.Column="0" Grid.Row="0" Classes="btn" Content="Moduł"/>
+		<Button Grid.Column="1" Grid.Row="0" Classes="btn" Content="Argument"/>
+		<Button Grid.Column="2" Grid.Row="0" Classes="btn" Content="Sprzężenie"/>
+		<Button Grid.Column="3" Grid.Row="0" Classes="btn" Content="Rzecz"/>
+		<Button Grid.Column="4" Grid.Row="0" Classes="btn" Content="Uroj"/>
+		
+		<Button Grid.Column="0" Grid.Row="1" Classes="btn" Content="Potega"/>
+		<Button Grid.Column="1" Grid.Row="1" Classes="btn" Content="Cos"/>
+		<Button Grid.Column="2" Grid.Row="1" Classes="btn" Content="Sin"/>
+		<Button Grid.Column="3" Grid.Row="1" Classes="btn" Content="Tan"/>
+		<Button Grid.Column="4" Grid.Row="1" Classes="btn" Content="Cot"/>
+		
+		<Button Grid.Column="0" Grid.Row="2" Classes="btn" Content="Abs"/>
+		<Button Grid.Column="1" Grid.Row="2" Classes="btn" Content="Rabs"/>
+		<Button Grid.Column="2" Grid.Row="2" Classes="btn" Content="Iabs"/>
+		
+		<Button Grid.Column="2" Grid.Row="3" Classes="btn" Content="Zastosuj"/>
+  	</Grid>
+    <Canvas Background="#f7f7f7" MinWidth="300" DockPanel.Dock="Top">
+    </Canvas>
+  </DockPanel>
+</Window>

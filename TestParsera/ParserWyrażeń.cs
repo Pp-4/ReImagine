@@ -6,7 +6,8 @@ using ReImagine.Obiekty;
 using System.Diagnostics;
 using System.Reflection;
 using System.Runtime.Loader;
-
+using System.Linq;
+using System.Collections.Generic;
 namespace ParserWyrażeń
 {
     internal static class Rozszerzenia

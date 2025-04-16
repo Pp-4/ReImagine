@@ -1,0 +1,69 @@
+<Window
+  xmlns="https://github.com/avaloniaui"
+	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+  xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+  mc:Ignorable="d" d:DesignHeight="300" d:DesignWidth="500"
+  MinHeight="350" MinWidth="200" MaxHeight="350" MaxWidth="500"     
+  x:Class="ReImAv.Views.Colors"
+  Title="ReImAv Colors">
+  <DockPanel Background="#f7f7f7">
+    <DockPanel.Styles>
+      <Style Selector="TextBlock.txt">
+        <Setter Property="HorizontalAlignment" Value="Center"/>
+          <Setter Property="VerticalAlignment" Value="Center"/>
+          <Setter Property="Margin" Value="5,0"/>
+      </Style>
+      <Style Selector="Slider.sld">
+        <Setter Property="IsSnapToTickEnabled" Value="True"/>
+        <Setter Property="TickFrequency" Value="1"/>
+        <Setter Property="VerticalAlignment" Value="Top"/>
+        <Setter Property="Margin" Value="0"/>
+        <Setter Property="LargeChange" Value="15"/>
+      </Style>
+      <Style Selector="Slider.sld1">
+        <Setter Property="Minimum" Value="-100"/>
+        <Setter Property="Maximum" Value="100"/>
+      </Style>
+      <Style Selector="Slider.sld2">
+        <Setter Property="Minimum" Value="0"/>
+        <Setter Property="Maximum" Value="255"/>
+      </Style>
+      <Style Selector="TextBox.box">
+        <Setter Property="HorizontalAlignment" Value="Left"/>
+        <Setter Property="VerticalAlignment" Value="Top"/>
+        <Setter Property="Width" Value="27"/>
+      </Style>
+    </DockPanel.Styles>
+	  <Grid ColumnDefinitions="7*,20*,8*,20*,8*" RowDefinitions="5*,5*,5*,5*,3*,5*,5*,10*,7*" ShowGridLines="True" >
+		  <TextBlock x:Name="Chnnl"   Grid.Column="0" Grid.Row="0" Classes="txt" Text="Kanał"/>
+		  <TextBlock x:Name="RText"   Grid.Column="0" Grid.Row="1" Classes="txt" Text="R"/>
+		  <TextBlock x:Name="GText"   Grid.Column="0" Grid.Row="2" Classes="txt" Text="G"/>
+		  <TextBlock x:Name="BText"   Grid.Column="0" Grid.Row="3" Classes="txt" Text="B"/>
+		  <TextBlock x:Name="Multi"   Grid.Column="0" Grid.Row="5" Classes="txt" Text="Mnożnik"/>
+		  <TextBlock x:Name="Shift"   Grid.Column="0" Grid.Row="6" Classes="txt" Text="Oś X"/>
+		  <TextBlock x:Name="Przes"   Grid.Column="1" Grid.Row="0" Classes="txt" Text="Przesunięcie"/>
+      <TextBlock x:Name="Czest"   Grid.Column="3" Grid.Row="0" Classes="txt" Text="Częstotliwość"/>
+		  <Slider  x:Name="PhaseSldR" Grid.Column="1" Grid.Row="1" Classes="sld sld1"/>
+		  <Slider  x:Name="PhaseSldG" Grid.Column="1" Grid.Row="2" Classes="sld sld1"/>
+		  <Slider  x:Name="PhaseSldB" Grid.Column="1" Grid.Row="3" Classes="sld sld1"/>
+		  <Slider  x:Name="MultiSld0" Grid.Column="1" Grid.Row="5" Classes="sld sld2"/>
+		  <Slider  x:Name="ShiftSld0" Grid.Column="1" Grid.Row="6" Classes="sld sld2"/>
+		  <Slider  x:Name="FreqSldR"  Grid.Column="3" Grid.Row="1" Classes="sld sld2"/>
+      <Slider  x:Name="FreqSldG"  Grid.Column="3" Grid.Row="2" Classes="sld sld2"/>
+      <Slider  x:Name="FreqSldB"  Grid.Column="3" Grid.Row="3" Classes="sld sld2"/>
+      <TextBox x:Name="PhaseBoxR" Grid.Column="2" Grid.Row="1" Classes="box" Text="{Binding Value, ElementName=PhaseSldR}"/>
+      <TextBox x:Name="PhaseBoxG" Grid.Column="2" Grid.Row="2" Classes="box" Text="{Binding Value, ElementName=PhaseSldG}"/>
+      <TextBox x:Name="PhaseBoxB" Grid.Column="2" Grid.Row="3" Classes="box" Text="{Binding Value, ElementName=PhaseSldB}"/>
+      <TextBox x:Name="MultiBox0" Grid.Column="2" Grid.Row="5" Classes="box" Text="{Binding Value, ElementName=MultiSld0}"/>
+      <TextBox x:Name="ShiftBox0" Grid.Column="2" Grid.Row="6" Classes="box" Text="{Binding Value, ElementName=ShiftSld0}"/>
+      <TextBox x:Name="FreqBoxR"  Grid.Column="4" Grid.Row="1" Classes="box" Text="{Binding Value, ElementName=FreqSldR}"/>
+      <TextBox x:Name="FreqBoxG"  Grid.Column="4" Grid.Row="2" Classes="box" Text="{Binding Value, ElementName=FreqSldG}"/>
+      <TextBox x:Name="FreqBoxB"  Grid.Column="4" Grid.Row="3" Classes="box" Text="{Binding Value, ElementName=FreqSldB}"/>
+      <StackPanel x:Name="CanvasParent" Grid.Column="1" Grid.Row="7" Grid.ColumnSpan="3" Background="Black">
+        <Image x:Name="GradientCanvas"/>
+      </StackPanel>
+      <Button x:Name="ApplyGradient" Grid.Row="8" Grid.Column="1" Grid.ColumnSpan="3" HorizontalAlignment="Center" Content="Zastosuj"/>
+	  </Grid>
+  </DockPanel>
+</Window>
