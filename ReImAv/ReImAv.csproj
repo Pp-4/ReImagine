@@ -6,7 +6,7 @@
     <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
-    <ApplicationIcon>..\Assets/ReImagine.ico</ApplicationIcon>
+    <ApplicationIcon>Assets/ReImagine.ico</ApplicationIcon>
     <UserSecretsId>b2837bb2-3351-448e-a3f8-8d6bc8852967</UserSecretsId>
   </PropertyGroup>
 

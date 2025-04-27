@@ -3,10 +3,10 @@
 		xmlns:vm="using:ReImAv.ViewModels"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        mc:Ignorable="d" d:DesignWidth="600" d:DesignHeight="450"
+        mc:Ignorable="d" d:DesignWidth="600" d:DesignHeight="450" MinWidth="300" MinHeight="220"
 		x:Class="ReImAv.Views.MainWindow"
         x:DataType="vm:MainWindowVM"
-        Title="ReImAv" MinWidth="300" MinHeight="220">
+        Title="ReImAv">
   <DockPanel Background="#eee">
   	<Menu Height="20" DockPanel.Dock="Top">
   		<MenuItem Header="Ustawienia">

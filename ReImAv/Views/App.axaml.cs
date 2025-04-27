@@ -1,6 +1,8 @@
+using System;
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
+using Avalonia.Metadata;
 using ReImAv.ViewModels;
 
 namespace ReImAv.Views;
@@ -20,8 +22,8 @@ public partial class App : Application
             {
                 DataContext = new MainWindowVM()
             };
+            desktop.ShutdownMode = Avalonia.Controls.ShutdownMode.OnMainWindowClose;
         }
-
         base.OnFrameworkInitializationCompleted();
     }
 }

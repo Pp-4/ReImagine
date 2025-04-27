@@ -1,12 +1,12 @@
-<Window
-  xmlns="https://github.com/avaloniaui"
-	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-  xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-  xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-  mc:Ignorable="d" d:DesignHeight="300" d:DesignWidth="500"
-  MinHeight="350" MinWidth="200" MaxHeight="350" MaxWidth="500"     
-  x:Class="ReImAv.Views.Colors"
-  Title="ReImAv Colors">
+<Window xmlns="https://github.com/avaloniaui"
+	      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:ReImAv.ViewModels"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d" d:DesignHeight="300" d:DesignWidth="500" MinHeight="350" MinWidth="200" MaxHeight="350" MaxWidth="500"     
+        x:Class="ReImAv.Views.Colors"
+        x:DataType="vm:ColorsVM"
+        Title="ReImAv Colors">
   <DockPanel Background="#f7f7f7">
     <DockPanel.Styles>
       <Style Selector="TextBlock.txt">
@@ -20,6 +20,8 @@
         <Setter Property="VerticalAlignment" Value="Top"/>
         <Setter Property="Margin" Value="0"/>
         <Setter Property="LargeChange" Value="15"/>
+        <!--<Setter Property="PointerWheelChanged" Value="MouseWheelDetected"/>-->
+        
       </Style>
       <Style Selector="Slider.sld1">
         <Setter Property="Minimum" Value="-100"/>
@@ -44,14 +46,14 @@
 		  <TextBlock x:Name="Shift"   Grid.Column="0" Grid.Row="6" Classes="txt" Text="Oś X"/>
 		  <TextBlock x:Name="Przes"   Grid.Column="1" Grid.Row="0" Classes="txt" Text="Przesunięcie"/>
       <TextBlock x:Name="Czest"   Grid.Column="3" Grid.Row="0" Classes="txt" Text="Częstotliwość"/>
-		  <Slider  x:Name="PhaseSldR" Grid.Column="1" Grid.Row="1" Classes="sld sld1"/>
-		  <Slider  x:Name="PhaseSldG" Grid.Column="1" Grid.Row="2" Classes="sld sld1"/>
-		  <Slider  x:Name="PhaseSldB" Grid.Column="1" Grid.Row="3" Classes="sld sld1"/>
-		  <Slider  x:Name="MultiSld0" Grid.Column="1" Grid.Row="5" Classes="sld sld2"/>
+		  <Slider  x:Name="PhaseSldR" Grid.Column="1" Grid.Row="1" Classes="sld sld1" Value="{Binding gradient.Phase.X, Mode=TwoWay}"/>
+		  <Slider  x:Name="PhaseSldG" Grid.Column="1" Grid.Row="2" Classes="sld sld1" Value="{Binding gradient.Phase.Y, Mode=TwoWay}"/>
+		  <Slider  x:Name="PhaseSldB" Grid.Column="1" Grid.Row="3" Classes="sld sld1" Value="{Binding gradient.Phase.Z, Mode=TwoWay}"/>
+		  <Slider  x:Name="MultiSld0" Grid.Column="1" Grid.Row="5" Classes="sld sld2" />
 		  <Slider  x:Name="ShiftSld0" Grid.Column="1" Grid.Row="6" Classes="sld sld2"/>
 		  <Slider  x:Name="FreqSldR"  Grid.Column="3" Grid.Row="1" Classes="sld sld2"/>
       <Slider  x:Name="FreqSldG"  Grid.Column="3" Grid.Row="2" Classes="sld sld2"/>
-      <Slider  x:Name="FreqSldB"  Grid.Column="3" Grid.Row="3" Classes="sld sld2"/>
+      <Slider  x:Name="FreqSldB"  Grid.Column="3" Grid.Row="3" Classes="sld sld2" />
       <TextBox x:Name="PhaseBoxR" Grid.Column="2" Grid.Row="1" Classes="box" Text="{Binding Value, ElementName=PhaseSldR}"/>
       <TextBox x:Name="PhaseBoxG" Grid.Column="2" Grid.Row="2" Classes="box" Text="{Binding Value, ElementName=PhaseSldG}"/>
       <TextBox x:Name="PhaseBoxB" Grid.Column="2" Grid.Row="3" Classes="box" Text="{Binding Value, ElementName=PhaseSldB}"/>
@@ -61,7 +63,7 @@
       <TextBox x:Name="FreqBoxG"  Grid.Column="4" Grid.Row="2" Classes="box" Text="{Binding Value, ElementName=FreqSldG}"/>
       <TextBox x:Name="FreqBoxB"  Grid.Column="4" Grid.Row="3" Classes="box" Text="{Binding Value, ElementName=FreqSldB}"/>
       <StackPanel x:Name="CanvasParent" Grid.Column="1" Grid.Row="7" Grid.ColumnSpan="3" Background="Black">
-        <Image x:Name="GradientCanvas"/>
+        <Image x:Name="GradientCanvas" Source="/Assets/test.png" SizeChanged="OnResized"/>
       </StackPanel>
       <Button x:Name="ApplyGradient" Grid.Row="8" Grid.Column="1" Grid.ColumnSpan="3" HorizontalAlignment="Center" Content="Zastosuj"/>
 	  </Grid>
