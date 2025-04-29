@@ -11,7 +11,7 @@ public static class Draw
     /// <param name="czasyUcieczki">macierz wynikowa z obliczeń fraktalu</param>
     /// <param name="gradient"></param>
     /// <returns></returns>
-    public static uint[,] MapaKolorówSIMD(double[,] czasyUcieczki, FractalGradient gradient)
+    public static uint[,] MapaKolorówSIMD(double[,] czasyUcieczki, GradientSettings gradient)
     {
         int x = czasyUcieczki.GetLength(0), y = czasyUcieczki.GetLength(1);
         uint[,] wynik = new uint[x, y];

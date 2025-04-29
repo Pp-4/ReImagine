@@ -3,7 +3,9 @@
         xmlns:vm="using:ReImAv.ViewModels"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        mc:Ignorable="d" d:DesignHeight="300" d:DesignWidth="500" MinHeight="350" MinWidth="200" MaxHeight="350" MaxWidth="500"     
+        mc:Ignorable="d" d:DesignHeight="350" d:DesignWidth="400"
+        Height="350" MinHeight="350" MaxHeight="1000" 
+        Width="500" MinWidth="200" MaxWidth="1000"     
         x:Class="ReImAv.Views.Colors"
         x:DataType="vm:ColorsVM"
         Title="ReImAv Colors">
@@ -20,8 +22,6 @@
         <Setter Property="VerticalAlignment" Value="Top"/>
         <Setter Property="Margin" Value="0"/>
         <Setter Property="LargeChange" Value="15"/>
-        <!--<Setter Property="PointerWheelChanged" Value="MouseWheelDetected"/>-->
-        
       </Style>
       <Style Selector="Slider.sld1">
         <Setter Property="Minimum" Value="-100"/>
@@ -46,14 +46,14 @@
 		  <TextBlock x:Name="Shift"   Grid.Column="0" Grid.Row="6" Classes="txt" Text="Oś X"/>
 		  <TextBlock x:Name="Przes"   Grid.Column="1" Grid.Row="0" Classes="txt" Text="Przesunięcie"/>
       <TextBlock x:Name="Czest"   Grid.Column="3" Grid.Row="0" Classes="txt" Text="Częstotliwość"/>
-		  <Slider  x:Name="PhaseSldR" Grid.Column="1" Grid.Row="1" Classes="sld sld1" Value="{Binding gradient.Phase.X, Mode=TwoWay}"/>
-		  <Slider  x:Name="PhaseSldG" Grid.Column="1" Grid.Row="2" Classes="sld sld1" Value="{Binding gradient.Phase.Y, Mode=TwoWay}"/>
-		  <Slider  x:Name="PhaseSldB" Grid.Column="1" Grid.Row="3" Classes="sld sld1" Value="{Binding gradient.Phase.Z, Mode=TwoWay}"/>
-		  <Slider  x:Name="MultiSld0" Grid.Column="1" Grid.Row="5" Classes="sld sld2" />
-		  <Slider  x:Name="ShiftSld0" Grid.Column="1" Grid.Row="6" Classes="sld sld2"/>
-		  <Slider  x:Name="FreqSldR"  Grid.Column="3" Grid.Row="1" Classes="sld sld2"/>
-      <Slider  x:Name="FreqSldG"  Grid.Column="3" Grid.Row="2" Classes="sld sld2"/>
-      <Slider  x:Name="FreqSldB"  Grid.Column="3" Grid.Row="3" Classes="sld sld2" />
+		  <Slider  x:Name="PhaseSldR" Grid.Column="1" Grid.Row="1" Classes="sld sld1" Value="{Binding GradientParameters.PhaseX}"/>
+		  <Slider  x:Name="PhaseSldG" Grid.Column="1" Grid.Row="2" Classes="sld sld1" Value="{Binding GradientParameters.PhaseY}"/>
+		  <Slider  x:Name="PhaseSldB" Grid.Column="1" Grid.Row="3" Classes="sld sld1" Value="{Binding GradientParameters.PhaseZ}"/>
+		  <Slider  x:Name="MultiSld0" Grid.Column="1" Grid.Row="5" Classes="sld sld2" Value="{Binding GradientParameters.C}"/>
+		  <Slider  x:Name="ShiftSld0" Grid.Column="1" Grid.Row="6" Classes="sld sld2" Value="{Binding GradientParameters.D}"/>
+		  <Slider  x:Name="FreqSldR"  Grid.Column="3" Grid.Row="1" Classes="sld sld2" Value="{Binding GradientParameters.FrequencyX}"/>
+      <Slider  x:Name="FreqSldG"  Grid.Column="3" Grid.Row="2" Classes="sld sld2" Value="{Binding GradientParameters.FrequencyY}"/>
+      <Slider  x:Name="FreqSldB"  Grid.Column="3" Grid.Row="3" Classes="sld sld2" Value="{Binding GradientParameters.FrequencyZ}"/>
       <TextBox x:Name="PhaseBoxR" Grid.Column="2" Grid.Row="1" Classes="box" Text="{Binding Value, ElementName=PhaseSldR}"/>
       <TextBox x:Name="PhaseBoxG" Grid.Column="2" Grid.Row="2" Classes="box" Text="{Binding Value, ElementName=PhaseSldG}"/>
       <TextBox x:Name="PhaseBoxB" Grid.Column="2" Grid.Row="3" Classes="box" Text="{Binding Value, ElementName=PhaseSldB}"/>
@@ -62,8 +62,8 @@
       <TextBox x:Name="FreqBoxR"  Grid.Column="4" Grid.Row="1" Classes="box" Text="{Binding Value, ElementName=FreqSldR}"/>
       <TextBox x:Name="FreqBoxG"  Grid.Column="4" Grid.Row="2" Classes="box" Text="{Binding Value, ElementName=FreqSldG}"/>
       <TextBox x:Name="FreqBoxB"  Grid.Column="4" Grid.Row="3" Classes="box" Text="{Binding Value, ElementName=FreqSldB}"/>
-      <StackPanel x:Name="CanvasParent" Grid.Column="1" Grid.Row="7" Grid.ColumnSpan="3" Background="Black">
-        <Image x:Name="GradientCanvas" Source="/Assets/test.png" SizeChanged="OnResized"/>
+      <StackPanel x:Name="CanvasParent" Grid.Column="1" Grid.Row="7" Grid.ColumnSpan="3" Background="Black" SizeChanged="OnSizeChanged">
+        <Image x:Name="GradientCanvas" Source="{Binding GradientPreviewImage}" Stretch="None" Width="{Binding Width, ElementName=CanvasParent}" Height="{Binding Height, ElementName=CanvasParent}"/>
       </StackPanel>
       <Button x:Name="ApplyGradient" Grid.Row="8" Grid.Column="1" Grid.ColumnSpan="3" HorizontalAlignment="Center" Content="Zastosuj"/>
 	  </Grid>

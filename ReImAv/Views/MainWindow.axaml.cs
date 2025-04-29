@@ -1,5 +1,7 @@
 using System;
+using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.ApplicationLifetimes;
 namespace ReImAv.Views;
 
 public partial class MainWindow : Window
@@ -7,9 +9,16 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
-        Closed += Exit;
-    }
-    private void Exit(object? sender, EventArgs e)
-    {
+        this.Closed += (_, _) =>
+        {
+            if (Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
+            {
+                desktop.Shutdown();
+            }
+            else if (Application.Current?.ApplicationLifetime is IControlledApplicationLifetime dontknow)
+            {
+                dontknow.Shutdown();
+            }
+        };
     }
 }

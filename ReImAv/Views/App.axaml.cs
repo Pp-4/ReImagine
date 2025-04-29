@@ -21,9 +21,12 @@ public partial class App : Application
             desktop.MainWindow = new MainWindow
             {
                 DataContext = new MainWindowVM()
+                
             };
-            desktop.ShutdownMode = Avalonia.Controls.ShutdownMode.OnMainWindowClose;
+            desktop.ShutdownMode = Avalonia.Controls.ShutdownMode.OnLastWindowClose;
+            
         }
         base.OnFrameworkInitializationCompleted();
     }
+    
 }
