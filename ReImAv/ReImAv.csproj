@@ -24,12 +24,13 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\obiekty\Obiekty.csproj" />
-    <ProjectReference Include="..\ComplexMath\ComplexMath.csproj" />
+    <ProjectReference Include="../EquationCompiler/EquationCompiler.csproj" />
+    <ProjectReference Include="../obiekty/Obiekty.csproj" />
+    <ProjectReference Include="../ComplexMath/ComplexMath.csproj" />
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Models\" />
-    <AvaloniaResource Include="Assets\**" />
+    <Folder Include="Models/" />
+    <AvaloniaResource Include="Assets/**" />
   </ItemGroup>
 </Project>

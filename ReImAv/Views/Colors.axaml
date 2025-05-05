@@ -8,7 +8,7 @@
         Width="500" MinWidth="200" MaxWidth="1000"     
         x:Class="ReImAv.Views.Colors"
         x:DataType="vm:ColorsVM"
-        Title="ReImAv Colors">
+        Title="ReImAv Colors"  Closing="OnWindowClosed">
   <DockPanel Background="#f7f7f7">
     <DockPanel.Styles>
       <Style Selector="TextBlock.txt">
@@ -65,7 +65,7 @@
       <StackPanel x:Name="CanvasParent" Grid.Column="1" Grid.Row="7" Grid.ColumnSpan="3" Background="Black" SizeChanged="OnSizeChanged">
         <Image x:Name="GradientCanvas" Source="{Binding GradientPreviewImage}" Stretch="None" Width="{Binding Width, ElementName=CanvasParent}" Height="{Binding Height, ElementName=CanvasParent}"/>
       </StackPanel>
-      <Button x:Name="ApplyGradient" Grid.Row="8" Grid.Column="1" Grid.ColumnSpan="3" HorizontalAlignment="Center" Content="Zastosuj"/>
+      <Button x:Name="ApplyGradient" Grid.Row="8" Grid.Column="1" Grid.ColumnSpan="3" HorizontalAlignment="Center" Content="Zastosuj" Click="OnButtonClick"/>
 	  </Grid>
   </DockPanel>
 </Window>

@@ -31,7 +31,8 @@
         <ToggleSwitch Grid.Row="4" Grid.Column="2" />
   	</Grid>
   	</Border>
-    <Canvas Background="#777">
-    </Canvas>
+	<StackPanel x:Name="CanvasParent" Background="#777" SizeChanged="OnSizeChanged">
+    	<Image x:Name="FractalCanvas" Source="{Binding FractalImage}" Stretch="None" Width="{Binding Width, ElementName=CanvasParent}" Height="{Binding Height, ElementName=CanvasParent}"/>
+    </StackPanel>
   </DockPanel>
 </Window>

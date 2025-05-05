@@ -1,29 +1,32 @@
 ﻿using System.Diagnostics;
-using Avalonia;
-using Avalonia.Controls;
 using Avalonia.Media.Imaging;
 using ReImAv.Models;
-using ReImAv.ViewModels.Wrappers;
-using ReImAv.Views;
+using ReImAv.Views.Helper;
 namespace ReImAv.ViewModels;
 
 public partial class ColorsVM : VMBase
 {
-    private PixelSize _imgDims;
     private Bitmap? _gradientPreviewImage;
-    public GradientSettingsVM GradientParameters { get; }
-    public PixelSize ImageDims { get => _imgDims; set { if (SetProperty(ref _imgDims, value)) UpdatePreview(); } }
+    public Wrappers.GradientSettingsVM GradientParameters { get; }
     public Bitmap? GradientPreviewImage { get => _gradientPreviewImage; set => SetProperty(ref _gradientPreviewImage, value); }
-    
-    private void UpdatePreview()
+
+    internal override void UpdateImage()
     {
-        GradientPreviewImage = MatrixToAvaloniaBitmap(Draw.MapaKolorówSIMD(Draw.CreateMatrix(_imgDims.Width, _imgDims.Height), GradientParameters.Settings));
+        GradientPreviewImage = CreateBitmap.MatrixToAvaloniaBitmap(Draw.MapaKolorówSIMD(Draw.CreateMatrix(ImageDims.Width, ImageDims.Height), GradientParameters.Settings));
     }
 
-    public ColorsVM(MainWindowVM parent): base(parent)
+    public ColorsVM(MainWindowVM parent) : base(parent)
     {
         GradientParameters = new(parent.gradient);
-        GradientParameters.PropertyChanged += (s, e) => UpdatePreview();
+        GradientParameters.PropertyChanged += (s, e) => UpdateImage();
         Debug.WriteLine("and debug colors window here!!!");
+    }
+    public void SendSettingsToMain()
+    {
+        if (_parent is MainWindowVM mainWindow)
+        {
+            mainWindow.gradient = GradientParameters.Settings;
+            mainWindow.UpdateImage();
+        }
     }
 }

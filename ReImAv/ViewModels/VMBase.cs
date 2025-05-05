@@ -1,21 +1,16 @@
 ﻿using System;
 using System.Windows.Input;
-
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Media.Imaging;
-
 using CommunityToolkit.Mvvm.ComponentModel;
-
 namespace ReImAv.ViewModels;
 
-public class VMBase() : ObservableObject
+public abstract class VMBase() : ObservableObject
 {
     internal VMBase? _parent;
-    public VMBase(VMBase parent) : this()
-    {
-        _parent = parent;
-    }
+    private PixelSize _imgDims;
+    public VMBase(VMBase parent) : this() => _parent = parent;
+    public PixelSize ImageDims { get => _imgDims; set { if (SetProperty(ref _imgDims, value)) UpdateImage(); } }
     public class OpenWindow<T>(Func<T> windowFactory) : ICommand where T : Window, new()
     {
         private T? window;
@@ -38,29 +33,5 @@ public class VMBase() : ObservableObject
             this.CanExecuteChanged?.Invoke(this, EventArgs.Empty);
         }
     }
-    public static Bitmap MatrixToAvaloniaBitmap(uint[,] pixels)// convert argb int array to bitmap
-    {
-        int resX = pixels.GetUpperBound(0) + 1;
-        int resY = pixels.GetUpperBound(1) + 1;
-
-        //WriteableBitmap writableImg = new(resX, resY, 96, 96, PixelFormats.Bgr32, null); -- wersja windowsowa
-        WriteableBitmap writableImg = new(new PixelSize(resX, resY), new Vector(96, 96), Avalonia.Platform.PixelFormat.Bgra8888);
-        //lock the buffer
-        var test = writableImg.Lock();
-
-        for (int i = 0; i < resX; i++)
-        {
-            for (int j = 0; j < resY; j++)
-            {
-                IntPtr backbuffer = test.Address;
-                //the buffer is a monodimensionnal array...
-                //backbuffer += j * writableImg.BackBufferStride; -- wersja windowsowa
-                backbuffer += j * test.RowBytes;
-                backbuffer += i * 4;
-                System.Runtime.InteropServices.Marshal.WriteInt32(backbuffer, (int)pixels[i, j]);
-            }
-        }
-        test.Dispose();
-        return writableImg;
-    }
+    internal virtual void UpdateImage() => throw new NotImplementedException();
 }

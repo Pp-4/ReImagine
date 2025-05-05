@@ -43,7 +43,7 @@
     <Content Include="ReImagine.ico" />
   </ItemGroup>
 	<ItemGroup>
-		<ProjectReference Include="..\TestParsera\Parser.csproj" />
+		<ProjectReference Include="..\EquationCompiler\EquationCompiler.csproj" />
 		<ProjectReference Include="..\obiekty\Obiekty.csproj" />
 		<ProjectReference Include="..\ComplexMath\ComplexMath.csproj" />
 	</ItemGroup>

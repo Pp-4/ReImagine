@@ -1,24 +1,22 @@
-using System;
-using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Controls.ApplicationLifetimes;
+using ReImAv.ViewModels;
 namespace ReImAv.Views;
 
 public partial class MainWindow : Window
 {
+    private MainWindowVM VM => (MainWindowVM)DataContext!;
     public MainWindow()
     {
         InitializeComponent();
-        this.Closed += (_, _) =>
+    }
+    private void OnSizeChanged(object? sender, SizeChangedEventArgs e)
+    {
+        if (sender is StackPanel imageContainer)
         {
-            if (Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
-            {
-                desktop.Shutdown();
-            }
-            else if (Application.Current?.ApplicationLifetime is IControlledApplicationLifetime dontknow)
-            {
-                dontknow.Shutdown();
-            }
-        };
+            int width = (int)imageContainer.Bounds.Width;
+            int height = (int)imageContainer.Bounds.Height;
+            if (width < 1 || height < 1) throw new System.Exception("Wrong fractal image size!");
+            VM.ImageDims = new Avalonia.PixelSize(width, height);
+        }
     }
 }
